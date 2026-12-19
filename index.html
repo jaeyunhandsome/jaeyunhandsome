@@ -913,7 +913,8 @@
   const KEY_PREFIX = 'wr_item_';
   const REC_DEL_PREFIX = 'wr_rec_del_';
   const REC_SEEN_KEY = 'wr_rec_seen_v1';
-  const REC_BATCH_KEY = 'wr_rec_batch_v1';
+  const REC_BATCH_KEY = 'wr_rec_batch_v1'; // 이전 버전(단일 배치) — 처음 열 때 v2로 옮겨요
+  const REC_BATCHES_KEY = 'wr_rec_batches_v2';
   const REC_PAGE_SIZE = 30;
 
   // 공개용 v2: 예전 버전이 개인 시드(wr_seed_v1)로 채워 두었던 로컬 기록은 한 번만 깨끗이 비웁니다.
@@ -1370,6 +1371,7 @@
   let filterRecCat = sessionStorage.getItem('wr_filter_rec_cat') || 'all';
   let filterRating = sessionStorage.getItem('wr_filter_rating') || 'all';
   let searchQuery = '';
+  let lastShownRecIds = [];
 
   let editingId = null;
   let formType = 'movie';
@@ -1394,6 +1396,15 @@
     wseries: r => r.cat === 'wseries',
     wmovie: r => r.cat === 'wmovie',
     book: r => r.cat === 'book',
+  };
+  const REC_CAT_LABEL = {
+    all: '전체',
+    kr: '한국 드라마·예능',
+    kmovie: '한국 영화',
+    anime: '애니',
+    wseries: '해외 시리즈',
+    wmovie: '해외 영화',
+    book: '책',
   };
   const TYPE_PIC = {
     movie: 'data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Crect%20x%3D%273%27%20y%3D%279.5%27%20width%3D%2718%27%20height%3D%2710.5%27%20rx%3D%272%27%20fill%3D%27%2364748B%27%2F%3E%3Cpath%20d%3D%27M3.3%208.6%2019.4%205l.7%203.3L4%2011.9z%27%20fill%3D%27%23334155%27%2F%3E%3Cpath%20d%3D%27m6.9%207.3%202.3-.5.7%203-2.3.5zM11.7%206.3l2.3-.5.7%203-2.3.5zM16.5%205.3l2.3-.5.7%203-2.3.5z%27%20fill%3D%27%23E2E8F0%27%2F%3E%3C%2Fsvg%3E',
@@ -1440,20 +1451,75 @@
     try { localStorage.setItem(REC_SEEN_KEY, JSON.stringify(Array.from(set))); } catch (_) {}
   }
 
-  function recHandled(id) {
-    return !!localStorage.getItem(REC_DEL_PREFIX + id);
+  // 위시리스트에 담긴 작품 제목(소문자·공백 정리). 추천에서 담은 작품을 영구 제외하는 데 씁니다.
+  function readWishTitles() {
+    const set = new Set();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(KEY_PREFIX)) continue;
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.title) set.add(String(obj.title).trim().toLowerCase());
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return set;
   }
 
-  function loadRecBatch() {
+  // 담기(wr_rec_del_ + wr_item_) 또는 지우기(wr_rec_del_)로 처리한 작품인지 — 영구 제외 대상
+  function recHandled(id, wishTitles) {
+    if (localStorage.getItem(REC_DEL_PREFIX + id)) return true;
+    const rec = REC_BY_ID[id];
+    return !!(rec && wishTitles && wishTitles.has(String(rec.title).trim().toLowerCase()));
+  }
+
+  function readRecBatches() {
+    const out = {};
+    try {
+      const raw = localStorage.getItem(REC_BATCHES_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+          Object.keys(obj).forEach(k => {
+            if (Array.isArray(obj[k])) out[k] = obj[k].filter(id => REC_BY_ID[id]);
+          });
+          return out;
+        }
+      }
+    } catch (_) {}
+    // 이전 버전의 단일 배치(wr_rec_batch_v1)는 '전체' 배치로 옮겨 줍니다.
     try {
       const arr = JSON.parse(localStorage.getItem(REC_BATCH_KEY) || '[]');
-      if (Array.isArray(arr)) return arr.filter(id => REC_BY_ID[id] && !recHandled(id));
+      if (Array.isArray(arr) && arr.length) {
+        const valid = arr.filter(id => REC_BY_ID[id]);
+        if (valid.length) { out.all = valid; saveRecBatches(out); }
+      }
+      localStorage.removeItem(REC_BATCH_KEY);
     } catch (_) {}
-    return [];
+    return out;
   }
 
-  function saveRecBatch(ids) {
-    try { localStorage.setItem(REC_BATCH_KEY, JSON.stringify(ids)); } catch (_) {}
+  function saveRecBatches(batches) {
+    try { localStorage.setItem(REC_BATCHES_KEY, JSON.stringify(batches)); } catch (_) {}
+  }
+
+  function saveRecBatch(cat, ids) {
+    const c = resolveRecCat(cat);
+    const batches = readRecBatches();
+    if (ids && ids.length) batches[c] = ids; else delete batches[c];
+    saveRecBatches(batches);
+  }
+
+  function hasRecHistory() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k) continue;
+        if (k === REC_SEEN_KEY || k === REC_BATCH_KEY || k === REC_BATCHES_KEY || k.startsWith(REC_DEL_PREFIX)) return true;
+      }
+    } catch (_) {}
+    return false;
   }
 
   function shuffle(arr) {
@@ -1464,35 +1530,102 @@
     return arr;
   }
 
-  function unseenPoolIds() {
-    const seen = readRecSeen();
-    return POOL_IDS.filter(id => !seen.has(id) && !recHandled(id));
+  function resolveRecCat(cat) {
+    const c = cat || filterRecCat || 'all';
+    return (c === 'all' || REC_CAT_MATCH[c]) ? c : 'all';
   }
 
-  // 현재 추천 30편을 돌려줍니다. 비어 있으면 아직 안 보여준 풀에서 새로 30편(남은 만큼)을 뽑습니다.
-  function ensureRecBatch() {
-    const existing = loadRecBatch();
-    if (existing.length > 0) return existing;
+  // 분류 안의 전체 추천 id ('all'이면 210편 전체)
+  function recCatPoolIds(cat) {
+    const match = REC_CAT_MATCH[resolveRecCat(cat)] || null;
+    return match ? POOL_IDS.filter(id => match(REC_BY_ID[id])) : POOL_IDS.slice();
+  }
+
+  // 담거나 지운 작품만 빼고, 해당 분류에서 뽑을 수 있는 추천 id
+  function recAvailableIds(cat, wishTitles) {
+    const titles = wishTitles || readWishTitles();
+    return recCatPoolIds(cat).filter(id => !recHandled(id, titles));
+  }
+
+  // 이번 순환에서 아직 안 보여준 추천 id (현재 분류 기준)
+  function unseenPoolIds(cat) {
+    const c = resolveRecCat(cat);
     const seen = readRecSeen();
-    const unseen = shuffle(unseenPoolIds());
-    const picked = unseen.slice(0, REC_PAGE_SIZE);
-    if (picked.length) {
-      picked.forEach(id => seen.add(id));
-      saveRecSeen(seen);
-      saveRecBatch(picked);
+    return recAvailableIds(c).filter(id => !seen.has(id));
+  }
+
+  // 분류 [c]에서 최대 30편을 뽑아 그 분류의 배치로 저장합니다.
+  // - 담기·지우기로 영구 제외된 작품은 절대 다시 나오지 않습니다.
+  // - 안 본 작품이 모자라면 이 분류의 seen을 자동으로 비우고 새 순환을 시작합니다.
+  //   단, 방금 화면에 있던 배치(defer)는 뒤로 미뤄 바로 또 나오지 않게 합니다.
+  // - 분류 전체가 30편보다 적으면(책 2편, 해외 시리즈 20편 등) 있는 만큼 모두 보여 줍니다.
+  function drawRecBatch(cat, opts) {
+    const c = resolveRecCat(cat);
+    const keep = (opts && opts.keep) || [];
+    const defer = (opts && opts.defer) || [];
+    const available = recAvailableIds(c);
+    const target = Math.min(REC_PAGE_SIZE, available.length);
+    if (target === 0) {
+      saveRecBatch(c, []);
+      return [];
     }
-    return picked;
+    const availSet = new Set(available);
+    const chosen = [];
+    const chosenSet = new Set();
+    keep.forEach(id => {
+      if (availSet.has(id) && !chosenSet.has(id) && chosen.length < target) {
+        chosen.push(id);
+        chosenSet.add(id);
+      }
+    });
+    const seen = readRecSeen();
+    const unseen = shuffle(available.filter(id => !seen.has(id) && !chosenSet.has(id)));
+    unseen.slice(0, target - chosen.length).forEach(id => {
+      chosen.push(id);
+      chosenSet.add(id);
+    });
+    let need = target - chosen.length;
+    if (need > 0) {
+      // 한 바퀴를 다 돌았습니다. 이 분류의 seen을 초기화하고 새 순환을 시작합니다.
+      recCatPoolIds(c).forEach(id => seen.delete(id));
+      const deferSet = new Set(defer);
+      const fresh = available.filter(id => !chosenSet.has(id) && !deferSet.has(id));
+      const delayed = available.filter(id => !chosenSet.has(id) && deferSet.has(id));
+      shuffle(fresh).concat(shuffle(delayed)).slice(0, need).forEach(id => {
+        chosen.push(id);
+        chosenSet.add(id);
+      });
+    }
+    chosen.forEach(id => seen.add(id));
+    saveRecSeen(seen);
+    saveRecBatch(c, chosen);
+    return chosen;
   }
 
-  // '새 추천 30편 받기' — 지금 보이던 것을 포함해 이미 본 작품은 다시 넣지 않고 새 30편을 뽑습니다.
-  function refreshRecBatch() {
-    const seen = readRecSeen();
-    const unseen = shuffle(unseenPoolIds());
-    const picked = unseen.slice(0, REC_PAGE_SIZE);
-    picked.forEach(id => seen.add(id));
-    saveRecSeen(seen);
-    saveRecBatch(picked);
-    return picked;
+  // 현재 분류의 추천 30편을 돌려줍니다. 저장된 배치가 없거나 빠진 자리가 있으면 새로 채웁니다.
+  function ensureRecBatch(cat) {
+    const c = resolveRecCat(cat);
+    const available = recAvailableIds(c);
+    const target = Math.min(REC_PAGE_SIZE, available.length);
+    const batches = readRecBatches();
+    const stored = (batches[c] || []).filter(id => available.indexOf(id) >= 0);
+    if (target === 0) {
+      if ((batches[c] || []).length) saveRecBatch(c, []);
+      return [];
+    }
+    if (stored.length >= target) {
+      if (stored.length !== (batches[c] || []).length) saveRecBatch(c, stored);
+      return stored;
+    }
+    return drawRecBatch(c, { keep: stored, defer: lastShownRecIds });
+  }
+
+  // '새 추천 30편 받기' — 현재 분류에서 방금 보이던 작품을 뒤로 미루고 새 30편을 뽑습니다.
+  // 한 바퀴를 다 돌면 seen을 자동으로 초기화해 무한히 순환합니다.
+  function refreshRecBatch(cat) {
+    const c = resolveRecCat(cat);
+    const batches = readRecBatches();
+    return drawRecBatch(c, { keep: [], defer: batches[c] || [] });
   }
 
   function resetRecHistory() {
@@ -1505,6 +1638,7 @@
       remove.forEach(k => localStorage.removeItem(k));
       localStorage.removeItem(REC_SEEN_KEY);
       localStorage.removeItem(REC_BATCH_KEY);
+      localStorage.removeItem(REC_BATCHES_KEY);
     } catch (_) {}
   }
 
@@ -1518,9 +1652,12 @@
 
   function render() {
     const items = loadItems();
-    const recBatchIds = ensureRecBatch();
+    const recCat = resolveRecCat(filterRecCat);
+    const recBatchIds = ensureRecBatch(recCat);
     const recs = recBatchIds.map(id => REC_BY_ID[id]).filter(Boolean);
-    const remaining = unseenPoolIds().length;
+    if (filterType === 'rec') lastShownRecIds = recBatchIds.slice();
+    const availInCat = recAvailableIds(recCat).length;
+    const remaining = unseenPoolIds(recCat).length;
 
     const wishCount = items.filter(x => x.status === 'wish').length;
     const doingCount = items.filter(x => x.status === 'doing').length;
@@ -1554,11 +1691,19 @@
     const resetBtn = document.getElementById('rec-reset-btn');
     const progressEl = document.getElementById('rec-progress');
     if (refreshBtn && resetBtn && progressEl) {
-      refreshBtn.style.display = remaining > 0 ? 'inline-flex' : 'none';
-      resetBtn.style.display = remaining === 0 ? 'inline-flex' : 'none';
-      progressEl.textContent = remaining > 0
-        ? `추천 풀 ${POOL_IDS.length}편 · 남은 추천 ${remaining}편`
-        : `추천 풀 ${POOL_IDS.length}편을 모두 봤어요`;
+      const catLabel = REC_CAT_LABEL[recCat] || '';
+      const scope = recCat === 'all' ? `추천 풀 ${availInCat}편` : `${catLabel} 추천 ${availInCat}편`;
+      refreshBtn.style.display = availInCat > 0 ? 'inline-flex' : 'none';
+      resetBtn.style.display = hasRecHistory() ? 'inline-flex' : 'none';
+      if (availInCat === 0) {
+        progressEl.textContent = `${scope} · 모두 담았거나 지웠어요`;
+      } else if (availInCat <= REC_PAGE_SIZE) {
+        progressEl.textContent = `${scope} · 있는 만큼 모두 보여 드려요`;
+      } else if (remaining > 0) {
+        progressEl.textContent = `${scope} · 이번 순환에서 안 본 추천 ${remaining}편`;
+      } else {
+        progressEl.textContent = `${scope} · 한 바퀴 완료, 다음 추천부터 새 순환이 시작돼요`;
+      }
     }
 
     const q = searchQuery.trim().toLowerCase();
@@ -1573,16 +1718,19 @@
         return hay.includes(q);
       });
       if (recs.length === 0) {
+        const emptyLabel = recCat === 'all' ? '추천 풀을' : `${REC_CAT_LABEL[recCat] || recCat} 추천을`;
         listEl.innerHTML = `<div class="empty">
           <div class="empty-emoji" aria-hidden="true">🎬</div>
-          <div class="empty-title">추천 풀을 모두 봤어요</div>
-          <div class="empty-desc">지금까지 본 추천 기록을 초기화하고<br>처음부터 다시 추천받을 수 있어요.</div>
+          <div class="empty-title">${escapeHtml(emptyLabel)} 모두 담았거나 지웠어요</div>
+          <div class="empty-desc">지운 추천까지 다시 보고 싶다면 추천 기록을 초기화해 주세요.<br>내 위시리스트는 그대로 남아요.</div>
           <button class="empty-cta" type="button" data-rec-reset="1">추천 기록 초기화하고 처음부터 다시 추천받기</button>
         </div>`;
         return;
       }
       if (filteredRecs.length === 0) {
-        listEl.innerHTML = `<div class="empty">이 조건에 맞는 추천이 없어요.<br>다른 필터를 골라 보거나 <b>🔄 새 추천 30편 받기</b>를 눌러 보세요.</div>`;
+        listEl.innerHTML = q
+          ? `<div class="empty">검색어에 맞는 추천이 없어요.<br>검색어를 지우거나 <b>🔄 새 추천 30편 받기</b>를 눌러 보세요.</div>`
+          : `<div class="empty">이 조건에 맞는 추천이 없어요.<br>다른 필터를 골라 보거나 <b>🔄 새 추천 30편 받기</b>를 눌러 보세요.</div>`;
         return;
       }
       listEl.innerHTML = filteredRecs.map(r => {
@@ -1822,7 +1970,7 @@
   });
 
   document.getElementById('rec-refresh-btn').addEventListener('click', () => {
-    refreshRecBatch();
+    refreshRecBatch(filterRecCat);
     render();
   });
 
