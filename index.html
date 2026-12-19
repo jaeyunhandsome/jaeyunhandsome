@@ -18,6 +18,20 @@
     --amber: #D97706;
     --green: #16803C;
     --star: #F59E0B;
+    --line: #E3E6EB;
+    --track: #E7E9EE;
+    --tab-ink: #4D535C;
+    --wish: #1D4ED8;
+    --wish-soft: #E0ECFF;
+    --wish-dot: #3B82F6;
+    --doing: #C2410C;
+    --doing-soft: #FEF0DC;
+    --doing-dot: #F59E0B;
+    --done: #166534;
+    --done-soft: #E1F5E8;
+    --done-dot: #22C55E;
+    --star-ink: #92400E;
+    --star-soft: #FEF3C7;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -33,6 +47,20 @@
       --amber: #FBBF24;
       --green: #4ADE80;
       --star: #FBBF24;
+      --line: rgb(255 255 255 / .14);
+      --track: rgb(255 255 255 / .09);
+      --tab-ink: #C9CDD6;
+      --wish: #93C5FD;
+      --wish-soft: rgb(59 130 246 / .24);
+      --wish-dot: #60A5FA;
+      --doing: #FDBA74;
+      --doing-soft: rgb(234 88 12 / .24);
+      --doing-dot: #FBBF24;
+      --done: #86EFAC;
+      --done-soft: rgb(34 197 94 / .22);
+      --done-dot: #4ADE80;
+      --star-ink: #FCD34D;
+      --star-soft: rgb(245 158 11 / .22);
     }
   }
 
@@ -121,44 +149,84 @@
   .controls {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 12px;
   }
+
+  /* 1차 종류 탭: 큰 세그먼트 탭 바 */
   .tab-row {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: 4px;
     min-width: 0;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--track);
   }
   .chip {
     appearance: none;
     border: none;
-    background: var(--card);
-    color: var(--quiet);
+    background: transparent;
+    color: var(--tab-ink);
     font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    padding: 0 16px;
-    height: 44px;
-    border-radius: 999px;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 0 14px;
+    min-height: 48px;
+    border-radius: 14px;
     cursor: pointer;
-    flex-shrink: 0;
+    flex: 1 1 auto;
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    transition: transform 120ms ease-out, opacity 120ms ease-out;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
   }
   .chip:active { transform: scale(.97); }
   .chip.active {
     background: var(--key);
     color: var(--on-key);
+    box-shadow: 0 2px 6px rgb(17 18 20 / .22);
+  }
+  .chip.active img { filter: brightness(0) invert(1); }
+  .chip.active[data-type="rec"] img { filter: none; }
+  @media (prefers-color-scheme: dark) {
+    .chip.active img { filter: brightness(0); }
   }
 
+  /* 2차 필터 줄: 상태·별점·분류 */
   .sub-row {
     display: flex;
     gap: 8px;
     align-items: center;
     min-width: 0;
   }
+  .filter-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+  }
+  .filter-row.rating-row {
+    padding-top: 0;
+    border-top: none;
+    margin-top: -6px;
+  }
+  .sub-label {
+    flex-shrink: 0;
+    min-width: 34px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--faint);
+  }
+  .rating-row .sub-label { height: 34px; }
   .status-pills {
     display: flex;
     flex-wrap: wrap;
@@ -167,25 +235,81 @@
     flex: 1;
   }
   .pill {
+    position: relative;
     appearance: none;
-    border: none;
-    background: var(--fill);
+    border: 1px solid var(--line);
+    background: transparent;
     color: var(--quiet);
     font-family: inherit;
     font-size: 13px;
-    font-weight: 500;
-    padding: 0 14px;
-    height: 44px;
+    font-weight: 600;
+    padding: 0 11px;
+    height: 38px;
     border-radius: 999px;
     cursor: pointer;
     flex-shrink: 0;
-    transition: transform 120ms ease-out;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+  }
+  .pill::before {
+    content: "";
+    position: absolute;
+    inset: -4px -2px;
   }
   .pill:active { transform: scale(.97); }
   .pill.active {
     background: var(--key);
     color: var(--on-key);
+    border-color: var(--key);
+    font-weight: 700;
+  }
+  /* 상태별 포인트 컬러: 볼 예정 파랑 · 보는 중 주황 · 완료 초록 */
+  .pill[data-status="wish"] { --pill-ink: var(--wish); --pill-soft: var(--wish-soft); --pill-dot: var(--wish-dot); }
+  .pill[data-status="doing"] { --pill-ink: var(--doing); --pill-soft: var(--doing-soft); --pill-dot: var(--doing-dot); }
+  .pill[data-status="done"] { --pill-ink: var(--done); --pill-soft: var(--done-soft); --pill-dot: var(--done-dot); }
+  .pill[data-status="wish"]::after,
+  .pill[data-status="doing"]::after,
+  .pill[data-status="done"]::after {
+    content: "";
+    order: -1;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--pill-dot);
+    flex-shrink: 0;
+  }
+  .pill[data-status="wish"].active,
+  .pill[data-status="doing"].active,
+  .pill[data-status="done"].active {
+    background: var(--pill-soft);
+    color: var(--pill-ink);
+    border-color: var(--pill-ink);
+    box-shadow: inset 0 0 0 1px var(--pill-ink);
+  }
+  /* 3차 별점 필터 */
+  .rating-row .pill {
+    height: 34px;
+    font-size: 12px;
     font-weight: 600;
+    padding: 0 10px;
+    border-color: transparent;
+    background: var(--fill);
+  }
+  .rating-row .pill::before { inset: -5px -2px; }
+  .rating-row .pill.active {
+    background: var(--star-soft);
+    color: var(--star-ink);
+    border-color: var(--star-ink);
+    box-shadow: inset 0 0 0 1px var(--star-ink);
+  }
+  .rec-cat-pills .pill.active {
+    background: var(--star-soft);
+    color: var(--star-ink);
+    border-color: var(--star-ink);
+    box-shadow: inset 0 0 0 1px var(--star-ink);
   }
 
   .search-wrap {
@@ -765,16 +889,18 @@
       </button>
     </div>
 
-    <div class="sub-row" id="status-row">
+    <div class="sub-row filter-row" id="status-row" aria-label="상태 필터">
+      <span class="sub-label">상태</span>
       <div class="status-pills">
-        <button class="pill active" data-status="all">모두</button>
+        <button class="pill active" data-status="all">전체</button>
         <button class="pill" data-status="wish">볼 예정</button>
         <button class="pill" data-status="doing">보는 중</button>
         <button class="pill" data-status="done">완료</button>
       </div>
     </div>
 
-    <div class="sub-row" id="rating-row" style="display:none;" aria-label="별점 필터">
+    <div class="sub-row filter-row rating-row" id="rating-row" style="display:none;" aria-label="별점 필터">
+      <span class="sub-label">별점</span>
       <div class="status-pills" id="rating-pills">
         <button class="pill active" type="button" data-rating="all">전체</button>
         <button class="pill" type="button" data-rating="5.0">5.0</button>
@@ -785,8 +911,9 @@
       </div>
     </div>
 
-    <div class="sub-row" id="rec-cat-row" style="display:none;" aria-label="추천 분류 필터">
-      <div class="status-pills">
+    <div class="sub-row filter-row" id="rec-cat-row" style="display:none;" aria-label="추천 분류 필터">
+      <span class="sub-label">분류</span>
+      <div class="status-pills rec-cat-pills">
         <button class="pill active" type="button" data-rec-cat="all">전체</button>
         <button class="pill" type="button" data-rec-cat="kr">한국 드라마·예능</button>
         <button class="pill" type="button" data-rec-cat="kmovie">한국 영화</button>
