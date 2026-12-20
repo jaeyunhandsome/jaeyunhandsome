@@ -31,6 +31,7 @@
     --red: #D92D20;
     --red-bg: rgb(217 45 32 / .10);
     --green: #16803C;
+    --green-bg: rgb(22 128 60 / .10);
     --accent: #4F6EF7;
     --accent-text: #3B55E0;
     --hero-from: #162032;
@@ -55,6 +56,7 @@
       --red: #F97066;
       --red-bg: rgb(249 112 102 / .16);
       --green: #4ADE80;
+      --green-bg: rgb(74 222 128 / .16);
       --accent: #8EA6FF;
       --accent-text: #A9BCFF;
       --rail: #B6BAC4;
@@ -1627,10 +1629,180 @@
     outline-offset: 2px;
   }
 
+  /* ===== 🧊 냉장고 재료로 집밥 추천 (메뉴 돌림판 · 집밥 모드) ===== */
+  .fridge-card { gap: 12px; }
+  .fridge-chips { gap: 8px; }
+  .fr-chip {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 14px;
+    max-width: 100%;
+    min-width: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
+  }
+  .fr-chip:active { transform: scale(.97); }
+  .fr-chip[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+    font-weight: 700;
+  }
+  .fr-chip.custom[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--card);
+  }
+  .fridge-results {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+  }
+  .fr-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .fr-group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .fr-badge {
+    display: inline-flex;
+    align-items: center;
+    min-height: 26px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .fr-badge.ready { background: var(--green-bg); color: var(--green); }
+  .fr-badge.almost { background: var(--amber-bg); color: var(--amber); }
+  .fr-group-count {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .fr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .fr-recipe {
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .fr-recipe-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .fr-name {
+    margin: 0;
+    font-size: 15.5px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.3;
+    color: var(--text);
+    min-width: 0;
+  }
+  .fr-add-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 11px;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.2;
+    min-height: 44px;
+    padding: 0 12px;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .fr-add-btn:active { transform: scale(.97); }
+  .fr-add-btn.added {
+    background: var(--card);
+    color: var(--quiet);
+    cursor: default;
+  }
+  .fr-need {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--quiet);
+    overflow-wrap: anywhere;
+  }
+  .fr-need.missing { color: var(--amber); }
+  .fr-steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .fr-steps li {
+    position: relative;
+    padding-left: 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--quiet);
+    overflow-wrap: anywhere;
+  }
+  .fr-steps li::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--faint);
+  }
+  .fridge-empty {
+    margin: 0;
+    padding: 14px 12px;
+    border-radius: 14px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+  }
+
   /* 키보드 포커스 표시 */
   .mode-tab:focus-visible, .seg-tab:focus-visible, .spin-cta:focus-visible, .ghost-btn:focus-visible,
   .step-btn:focus-visible, .add-input:focus-visible, .add-btn:focus-visible, .reset-btn:focus-visible,
-  .ladder-name:focus-visible, .hub-btn:focus-visible, .add-select:focus-visible, .chip-del:focus-visible {
+  .ladder-name:focus-visible, .hub-btn:focus-visible, .add-select:focus-visible, .chip-del:focus-visible,
+  .fr-chip:focus-visible, .fr-add-btn:focus-visible {
     outline: 2px solid var(--key);
     outline-offset: 2px;
   }
@@ -1697,6 +1869,21 @@
       </div>
 
       <button id="big-spin" class="spin-cta" type="button">돌림판 돌리기</button>
+    </div>
+
+    <div class="card fridge-card" id="fridge-card" hidden>
+      <div class="card-head">
+        <h2 class="card-title">🧊 냉장고 재료로 집밥 추천</h2>
+        <button id="fridge-clear" class="reset-btn" type="button" hidden>선택 초기화</button>
+      </div>
+      <p class="hint" id="fridge-summary">냉장고에 있는 재료를 탭해 보세요. 지금 만들 수 있는 집밥을 골라드려요.</p>
+      <div class="chips fridge-chips" id="fridge-have" role="group" aria-label="냉장고 재료 선택"></div>
+      <div class="add-row">
+        <input id="fridge-new" class="add-input" type="text" placeholder="재료 직접 추가 (예: 달걀, 베이컨)" maxlength="16">
+        <button id="fridge-add-btn" class="add-btn" type="button">추가</button>
+      </div>
+      <p class="hint" id="fridge-msg" hidden></p>
+      <div class="fridge-results" id="fridge-results"></div>
     </div>
 
     <div class="card">
@@ -2115,39 +2302,39 @@
 
   // 요기요(Yogiyo) 오늘의 인기 추천 — 예약 작업이 매일 아침 이 블록(YOGIYO_DATE ~ YOGIYO_PICKS)을 새 값으로 교체한다.
   // 기준 위치: 충남 천안시 동남구 봉명동 · 요기요 '요기요 등록 맛집' 랭킹순 / 검색 인기순
-  const YOGIYO_DATE = '2026-12-19';
-  const YOGIYO_DATE_LABEL = '12월 19일(토)';
+  const YOGIYO_DATE = '2026-12-20';
+  const YOGIYO_DATE_LABEL = '12월 20일(일)';
   const YOGIYO_AREA = '충남 천안시 동남구 봉명동';
   const YOGIYO_PICKS = {
     breakfast: [
-      { name: '죽', src: '도시락/죽 랭킹 1위 청순도시락-천안본점, 2위 가장맛있는죽-성정점(4.9), 3위 보드람죽-두정점' },
-      { name: '국밥', src: '한식 랭킹 2위 전통육개장전문점육해장-천안직영점(4.9), 7위 금모래국밥전문점(4.9·리뷰 3,223), 10위 국밥참맛있는집-천안두정점' },
-      { name: '김밥', src: '"김밥" 검색 인기순 1위 김밥천국&스파게티-성정점(4.8·리뷰 274), 2위 김밥천국&스파게티-두정점, 분식 랭킹 5위 새싹꼬마김밥(5.0)' },
-      { name: '샌드위치', src: '"샌드위치" 검색 인기순 1위 에그드랍-성정점(4.9·리뷰 1,883), 2위 리본카페(5.0), 샌드위치 랭킹 1위 뽀빠이브런치-천안본점(4.8)' },
-      { name: '베이커리', src: '카페/디저트 랭킹 3위 뚜레쥬르-천안두정아크로텔점(4.9·리뷰 1,317), 1위 구일커피&와플-천안본점(689m)' },
-      { name: '브런치', src: '샌드위치·샐러드 랭킹 1위 뽀빠이브런치-천안본점(4.8·리뷰 244·954m)' },
-      { name: '커피', src: '카페/디저트 랭킹 1위 구일커피&와플-천안본점(4.7·689m), 2위 리본카페(5.0·593), 실시간 카페/디저트 할인랭킹 1위 리본카페 복숭아홍차(59%)' },
-      { name: '샐러드', src: '샐러드 랭킹 3위 THE브농샐러드&수제샌드위치(4.9), 8위 지금,과일-천안점(5.0·882), 11위 샐러디(오늘 08:10 오픈)' }
+      { name: '죽', src: '도시락/죽 랭킹 1위 청순도시락-천안본점(4.5·822m), 2위 가장맛있는죽-성정점(4.9·75), 3위 보드람죽-두정점(4.4·261)' },
+      { name: '국밥', src: '한식 랭킹 2위 전통육개장전문점육해장-천안직영점(4.9·323), 3위 시골집얼큰이뼈해장국-천안점(4.7·599), 5위 보양미역국-천안성정점(4.9·112·494m)' },
+      { name: '김밥', src: '"김밥" 검색 인기순 1위 김밥천국&스파게티-성정점(4.8·274), 2위 김밥천국&스파게티-두정점(4.6·989), 분식 랭킹 4위 새싹꼬마김밥(5.0·489)' },
+      { name: '샌드위치', src: '샌드위치 랭킹 1위·"샌드위치" 검색 인기순 1위 에그드랍-성정점(4.9·1,883), 2위 리본카페(5.0·593·671m), 4위 디에떼에스프레소(4.9·1,581)' },
+      { name: '베이커리', src: '카페/디저트 랭킹 3위 뚜레쥬르-천안두정아크로텔점(4.9·1,318), 1위 구일커피&와플-천안본점(4.7·689m), 샌드위치 랭킹 9위 허니토스트(4.9·오늘 09:00 오픈)' },
+      { name: '브런치', src: '샌드위치 랭킹 3위 THE브농샐러드&수제샌드위치(4.9·57), 샐러드 랭킹 3위 뉴욕스테이크-천안본점(4.9·117·443m), 샌드위치 랭킹 7위 스트릿캔-본점(4.8·93)' },
+      { name: '커피', src: '카페/디저트 랭킹 1위 구일커피&와플-천안본점(4.7·689m), 2위 리본카페(5.0·593·671m), 실시간 카페/디저트 할인랭킹 1위 리본카페 복숭아홍차(59%)' },
+      { name: '샐러드', src: '샐러드 랭킹 1위 리본카페(5.0·593·671m), 2위 THE브농샐러드&수제샌드위치(4.9·57), 6위 지금,과일-천안점(5.0·883), 11위 샐러디(오늘 08:05 오픈)' }
     ],
     lunch: [
-      { name: '돈까스', src: '"돈까스" 검색 인기순 1위 잇츠카츠-성정점(4.7·313), 2위 경양집-천안본점(5.0), 4위 카츠의품격-성정점(5.0)' },
-      { name: '제육볶음', src: '"제육볶음" 검색 인기순 1위 두근돼지김치찜-천안점(5.0·5,154), 2위 뚝배기삼촌(4.9·69), 3위 2030돈짜글이와제육이-본점(4.8)' },
-      { name: '짜장면', src: '중국집 랭킹 1위 홍빈24시(리뷰 11,068), 3위 록희원(4.8·1,649), 4위 24시홍차오-두정점(4.8·8,734)' },
-      { name: '짬뽕', src: '중국집 랭킹 2위·전체 랭킹 4위 짬뽕관-천안쌍용점(4.9·1,555), 4위 24시홍차오-두정점' },
-      { name: '햄버거', src: '버거 랭킹 1위 프랭크버거-천안쌍용로데오점(4.8·182), 2위 최버거(4.9·1,609), 3위 힘난다버거-천안성정점(4.9)' },
-      { name: '쌀국수', src: '아시안 랭킹 1위·전체 랭킹 5위 오리지널하노이(4.9·리뷰 1,898)' },
-      { name: '마라탕', src: '"마라탕" 검색 인기순 1위 완메이마라탕(4.9·254), 2위 라쿵푸마라탕-천안두정점(4.8·717), 아시안 랭킹 2위 탠탠마라탕-신부점(4.9·1,960)' },
-      { name: '초밥', src: '"초밥" 검색 인기순 1위 스시린-두정점(4.9·374), 2위 육회야문연어-천안두정점(4.8), 3위 광어와오징어(4.8·168)' }
+      { name: '돈까스', src: '"돈까스" 검색 인기순 1위 잇츠카츠-성정점(4.7·313·823m), 2위 경양집-천안본점(5.0·8), 4위 카츠의품격-성정점(5.0·5)' },
+      { name: '제육볶음', src: '"제육볶음" 검색 인기순 1위 두근돼지김치찜-천안점(5.0·5,159·571m), 2위 뚝배기삼촌(4.9·69), 3위 2030돈짜글이와제육이-본점(4.8·17)' },
+      { name: '짜장면', src: '중국집 랭킹 1위 홍빈24시(4.5·11,068), 3위 록희원(4.8·1,650), 4위 24시홍차오-두정점(4.8·8,739)' },
+      { name: '짬뽕', src: '중국집 랭킹 2위·전체 랭킹 3위 짬뽕관-천안쌍용점(4.9·1,558·1.1km), 8위 24시뽕도리직화짬뽕(4.9·2,840)' },
+      { name: '햄버거', src: '버거 랭킹 1위 최버거(4.9·1,609), 2위 힘난다버거-천안성정점(4.9·70), 6위 봉구스밥버거-쌍용봉명점(4.9·오늘 09:00 오픈)' },
+      { name: '쌀국수', src: '아시안 랭킹 1위·전체 랭킹 4위 오리지널하노이(4.9·1,900·2.2km)' },
+      { name: '마라탕', src: '"마라탕" 검색 인기순 1위 완메이마라탕(4.9·255·1.3km), 2위 라쿵푸마라탕-천안두정점(4.8·717), 아시안 랭킹 2위 탠탠마라탕-신부점(4.9·1,960)' },
+      { name: '초밥', src: '"초밥" 검색 인기순 1위 스시린-두정점(4.9·374·2.1km), 2위 오로지참치회(4.9·196), 7위 이세계초밥(5.0·90·오늘 08:00 오픈)' }
     ],
     dinner: [
-      { name: '치킨', src: '치킨 랭킹 1위 후라이드참잘하는집-성정두정점(4.8·9,519), 2위 BHC-쌍용1동점(4.8·1,349), 3위 순수치킨-성정두정점(4.7), 실시간 치킨 할인랭킹 1위 큰손닭강정 [1인 세트](27%)' },
-      { name: '피자', src: '피자/양식 랭킹 1위 매드피자-천안점(4.9·214), 3위 토핑몬스터피자TMPPIZZA-천안점(5.0·2,868), 4위 피자닭터-천안1호점(5.0·3,076)' },
-      { name: '족발·보쌈', src: '족발/보쌈 랭킹 1위 해족왕-천안점(4.9·12,934), 2위 해리보쌈(4.9·221), 7위 호랑이족발-천안점(5.0·480·오늘 09:30 오픈)' },
-      { name: '떡볶이', src: '"떡볶이" 검색 인기순 1위 정답떡볶이-성정두정점(4.5·460), 2위 그놈떡볶이(4.9·113), 분식 랭킹 1위 빨강호랭이-천안두정점(4.9·2,369)' },
-      { name: '감자탕', src: '"감자탕" 검색 인기순 1위 신얼큰이뼈해장국&감자탕(4.9), 2위 시골집얼큰이뼈해장국(4.9·99), 3위 노걸대-본점(4.8·5,923)' },
-      { name: '마라샹궈', src: '"마라샹궈" 검색 인기순 4위 탠탠마라탕-신부점(4.9·1,960), 12위 일품마라탕&마라샹궈-쌍용점(4.9·229·오늘 07:40 오픈)' },
-      { name: '파스타', src: '전체 랭킹 1위·피자/양식 2위 점보파스타-천안본점(4.9·752·443m), 5위 일등파스타-본점(4.9·1,414), 7위 요녀석파스타&필라프-천안점(4.9·3,894)' },
-      { name: '찜닭', src: '찜/탕 랭킹 1위 미미찜닭-천안점(4.9·761), 6위 조선닭도리탕-두정성정점(4.9·2,032)' }
+      { name: '치킨', src: '치킨 랭킹 1위 후라이드참잘하는집-성정두정점(4.8·9,521), 2위 가장맛있는치킨-성정두정점(5.0·3,211), 3위 순수치킨-성정두정점(4.7·593), 실시간 치킨 할인랭킹 1위 큰손닭강정-천안두정점 [1인 세트](27%)' },
+      { name: '피자', src: '피자/양식 랭킹 1위 매드피자-천안점(4.9·215), 2위 토핑몬스터피자TMPPIZZA-천안점(5.0·2,870), 4위 미친피자-천안점(5.0·1,533), 5위 피자닭터-천안1호점(5.0·3,078)' },
+      { name: '족발·보쌈', src: '족발/보쌈 랭킹 1위 해족왕-천안점(4.9·12,934), 2위 해리보쌈(4.9·221), 3위 바른보쌈1990-쌍용점(4.9·21), 7위 호랑이족발-천안점(5.0·480·오늘 09:30 오픈)' },
+      { name: '떡볶이', src: '"떡볶이" 검색 인기순 1위 정답떡볶이-성정두정점(4.5·461·823m), 2위 나나토핑떡볶이(5.0·8), 분식 랭킹 1위 빨강호랭이-천안두정점(4.9·2,372)' },
+      { name: '감자탕', src: '"감자탕" 검색 인기순 1위 신얼큰이뼈해장국&감자탕(4.9·21), 2위 시골집얼큰이뼈해장국(4.9·99), 3위 노걸대-본점(4.8·5,926)' },
+      { name: '마라샹궈', src: '"마라샹궈" 검색 인기순 1위 완메이마라탕(4.9·255), 4위 탠탠마라탕-신부점(4.9·1,960), 12위 일품마라탕&마라샹궈-쌍용점(4.9·229·오늘 07:40 오픈)' },
+      { name: '파스타', src: '전체 랭킹 1위·피자/양식 3위 점보파스타-천안본점(4.9·753·443m), 6위 일등파스타-본점(4.9·1,415), 8위 요녀석파스타&필라프-천안점(4.9·3,894)' },
+      { name: '찜닭', src: '찜/탕 랭킹 1위 미미찜닭-천안점(4.9·761·1.3km), 6위 조선닭도리탕-두정성정점(4.9·2,033·1.3km)' }
     ]
   };
   const MEAL_LABEL = { breakfast: '아침', lunch: '점심', dinner: '저녁' };
@@ -2287,6 +2474,7 @@
       if (entry.popular && entry.pickName) hideYogiyoPick(currentMeal, entry.pickName);
       drawWheel();
       renderChips();
+      renderFridge();
       return;
     }
     const modeList = loadModeMenus(currentMeal, entry.mode);
@@ -2294,6 +2482,7 @@
       saveModeMenus(currentMeal, entry.mode, modeList.filter((_, i) => i !== entry.idx));
       drawWheel();
       renderChips();
+      renderFridge();
     }
   }
 
@@ -2478,6 +2667,7 @@
     drawWheel();
     renderChips();
     renderHistory();
+    renderFridge();
   }
 
   function spin() {
@@ -2561,6 +2751,7 @@
       saveModeMenus(currentMeal, mode, list);
       drawWheel();
       renderChips();
+      renderFridge();
     }
     input.value = '';
   }
@@ -2583,6 +2774,577 @@
     }
     drawWheel();
     renderChips();
+    renderFridge();
+  });
+
+  // =====================================================================
+  //  🧊 냉장고 재료로 집밥 추천 — 집밥 모드에서만 보이는 재료 매칭 섹션
+  //  · 칩으로 고른 재료(+ 직접 입력한 재료)를 내장 레시피 40종과 맞춰
+  //    「지금 바로 가능」 / 「재료 1개만 더 있으면 가능」으로 정렬해 보여 준다.
+  //  · 「+ 돌림판에 추가」는 지금 고른 끼니의 집밥 후보(mr_v2_menus_{meal}_home)에 넣는다.
+  //  · 선택값은 mr_fridge_have / mr_fridge_custom 두 키에만 저장한다(기존 저장값 무변경).
+  // =====================================================================
+  const FRIDGE_HAVE_KEY = 'mr_fridge_have';
+  const FRIDGE_CUSTOM_KEY = 'mr_fridge_custom';
+  const FRIDGE_INGREDIENTS = [
+    { id: 'egg', label: '계란', aliases: ['계란', '달걀', '에그', 'egg', '계란후라이'] },
+    { id: 'rice', label: '밥', aliases: ['밥', '공기밥', '흰밥', '쌀밥', '찬밥', '쌀'] },
+    { id: 'kimchi', label: '김치', aliases: ['김치', '배추김치', '묵은지', '익은김치', '신김치'] },
+    { id: 'ham', label: '스팸/햄', aliases: ['스팸', '햄', '슬라이스햄', '통조림햄', '스팸햄', '스팸/햄'] },
+    { id: 'tuna', label: '참치캔', aliases: ['참치캔', '참치', '참치통조림', '동원참치'] },
+    { id: 'ramen', label: '라면', aliases: ['라면', '인스턴트라면', '진라면', '라면사리', '짜파게티', '너구리'] },
+    { id: 'onion', label: '양파', aliases: ['양파', '적양파'] },
+    { id: 'greenonion', label: '대파', aliases: ['대파', '파', '쪽파', '실파'] },
+    { id: 'cheese', label: '치즈', aliases: ['치즈', '슬라이스치즈', '체다치즈', '모짜렐라'] },
+    { id: 'tofu', label: '두부', aliases: ['두부', '판두부', '모두부'] },
+    { id: 'potato', label: '감자', aliases: ['감자', '알감자'] },
+    { id: 'bread', label: '식빵', aliases: ['식빵', '빵', '모닝빵', '슬라이스빵'] },
+    { id: 'milk', label: '우유', aliases: ['우유', '흰우유'] },
+    { id: 'butter', label: '버터', aliases: ['버터', '가염버터', '무염버터'] },
+    { id: 'fishcake', label: '어묵', aliases: ['어묵', '오뎅', '사각어묵', '어묵꼬치'] },
+    { id: 'sausage', label: '소시지', aliases: ['소시지', '소세지', '비엔나', '프랑크', '후랑크', '핫도그'] },
+    { id: 'chicken', label: '닭가슴살', aliases: ['닭가슴살', '닭고기', '닭다리살', '닭', '치킨'] },
+    { id: 'gochujang', label: '고추장', aliases: ['고추장', '태양초고추장'] },
+    { id: 'soy', label: '간장', aliases: ['간장', '진간장', '양조간장', '국간장'] },
+    { id: 'mayo', label: '마요네즈', aliases: ['마요네즈', '마요', '마요소스'] },
+    { id: 'ricecake', label: '떡', aliases: ['떡', '떡볶이떡', '가래떡', '쌀떡', '치즈떡'] },
+    { id: 'corn', label: '콘', aliases: ['콘', '옥수수', '스위트콘', '옥수수콘'] },
+    { id: 'ketchup', label: '케첩', aliases: ['케첩', '케찹', '토마토케첩'] },
+    { id: 'flour', label: '부침가루', aliases: ['부침가루', '밀가루', '튀김가루'] }
+  ];
+  const FRIDGE_ING_BY_ID = {};
+  FRIDGE_INGREDIENTS.forEach(ing => { FRIDGE_ING_BY_ID[ing.id] = ing; });
+
+  // 내장 집밥·야식 레시피 40종 — need(필수 재료)만 채워지면 바로 가능, 1개만 비면 「1개만 더」.
+  // 소금·후추·설탕·식용유·물 같은 기본 양념은 있다고 보고 need에 넣지 않는다.
+  const FRIDGE_RECIPES = [
+    { name: '김치볶음밥', need: ['rice', 'kimchi'], steps: [
+      '식용유를 두른 팬에 잘게 썬 김치를 2~3분 볶아 김치 기름을 내요.',
+      '찬밥과 김치국물 1~2큰술을 넣고 센 불에 고루 볶아요.',
+      '참기름 한 방울과 계란후라이를 올리면 완성!'
+    ] },
+    { name: '스팸마요덮밥', need: ['rice', 'ham', 'mayo'], steps: [
+      '스팸을 한입 크기로 썰어 노릇하게 구워요.',
+      '따뜻한 밥 위에 스팸·마요네즈·간장 반 큰술을 올려요.',
+      '계란후라이와 김가루를 올리면 단짠 덮밥 완성!'
+    ] },
+    { name: '간장계란밥', need: ['rice', 'egg', 'soy'], steps: [
+      '계란을 반숙이나 완숙으로 부쳐요.',
+      '밥에 간장 1큰술과 참기름 반 큰술을 넣고 비벼요.',
+      '계란과 김가루를 올리면 3분 완성!'
+    ] },
+    { name: '참치김치찌개', need: ['kimchi', 'tuna'], steps: [
+      '잘 익은 김치와 참치기름을 함께 3분 볶아요.',
+      '물(또는 쌀뜨물) 2컵을 붓고 10분 끓여요.',
+      '두부와 대파를 넣고 3분 더 끓이면 완성!'
+    ] },
+    { name: '계란말이', need: ['egg'], steps: [
+      '계란 3개에 소금 한 꼬집과 잘게 썬 대파를 섞어요.',
+      '약불 팬에 부어 반쯤 익으면 돌돌 말아요.',
+      '계란물을 한 번 더 부어 두툼하게 말면 완성!'
+    ] },
+    { name: '라볶이', need: ['ramen', 'ricecake', 'gochujang'], steps: [
+      '물 2컵에 고추장 1큰술·설탕 1큰술을 풀어 끓여요.',
+      '떡을 먼저 3분 끓인 뒤 라면 사리를 넣어요.',
+      '국물이 졸아들 때까지 3분 더 끓이면 완성!'
+    ] },
+    { name: '콘치즈', need: ['corn', 'cheese', 'mayo'], steps: [
+      '콘 물기를 빼고 마요네즈 1큰술과 섞어요.',
+      '팬에 펴 담고 치즈를 듬뿍 올려요.',
+      '뚜껑을 덮고 약불에서 치즈가 녹을 때까지 3분!'
+    ] },
+    { name: '치즈토스트', need: ['bread', 'cheese', 'butter'], steps: [
+      '식빵 한쪽에 버터를 바르고 팬에 노릇하게 구워요.',
+      '치즈를 올려 반으로 접고 뚜껑을 덮어 녹여요.',
+      '케첩이나 설탕을 살짝 얹으면 단짠 토스트 완성!'
+    ] },
+    { name: '두부김치', need: ['tofu', 'kimchi'], steps: [
+      '두부를 1cm 두께로 썰어 소금물에 살짝 데쳐요.',
+      '김치는 식용유에 설탕 반 큰술을 넣어 볶아요.',
+      '두부와 김치를 번갈아 담고 참기름을 뿌리면 완성!'
+    ] },
+    { name: '감자전', need: ['potato'], steps: [
+      '감자 껍질을 벗기고 강판이나 믹서로 갈아요.',
+      '물기를 살짝 따라내고 소금으로 간해요.',
+      '팬에 얇게 펴서 앞뒤로 노릇하게 부쳐요!'
+    ] },
+    { name: '어묵탕', need: ['fishcake', 'greenonion'], steps: [
+      '어묵을 한입 크기로 썰어요.',
+      '물 3컵에 어묵과 간장 1큰술을 넣고 7분 끓여요.',
+      '대파를 듬뿍 넣고 1분 더 끓이면 완성!'
+    ] },
+    { name: '소시지야채볶음', need: ['sausage', 'onion', 'ketchup'], steps: [
+      '소시지에 칼집을 내고 양파를 굵게 썰어요.',
+      '케첩 3큰술·설탕 1큰술·간장 반 큰술을 섞어요.',
+      '소시지를 먼저 볶고 양파와 소스를 넣어 센 불에 3분!'
+    ] },
+    { name: '짜파구리', need: ['ramen', 'potato'], steps: [
+      '짜파게티와 너구리(또는 라면 2개)를 각각 삶아요.',
+      '감자를 깍둑썰어 기름에 노릇하게 볶아요.',
+      '물을 버린 면에 스프와 감자를 넣어 고루 비비면 완성!'
+    ] },
+    { name: '에그마요샌드위치', need: ['egg', 'bread', 'mayo'], steps: [
+      '완숙 계란 2개를 으깨고 마요네즈 1큰술로 버무려요.',
+      '식빵 가장자리를 자르고 샐러드를 넉넉히 올려요.',
+      '랩으로 단단히 싸서 반으로 자르면 완성!'
+    ] },
+    { name: '참치마요덮밥', need: ['rice', 'tuna', 'mayo'], steps: [
+      '참치캔 기름을 빼고 마요네즈·간장 반 큰술로 버무려요.',
+      '따뜻한 밥 위에 듬뿍 올려요.',
+      '김가루와 쪽파를 뿌리면 3분 완성!'
+    ] },
+    { name: '계란볶음밥', need: ['rice', 'egg'], steps: [
+      '계란을 풀어 반쯤 익으면 밥을 넣고 센 불에 볶아요.',
+      '간장 반 큰술·소금·후추로 간해요.',
+      '대파나 스팸이 있으면 함께 볶으면 더 맛있어요!'
+    ] },
+    { name: '계란찜', need: ['egg'], steps: [
+      '계란 2개를 물 반 컵·소금 한 꼬집과 잘 섞어요.',
+      '내열 그릇에 담아 전자레인지 700W에 3분 돌려요.',
+      '대파와 참기름을 살짝 올리면 부드러운 계란찜 완성!'
+    ] },
+    { name: '김치전', need: ['kimchi', 'flour'], steps: [
+      '잘게 썬 김치에 부침가루 1컵과 김치국물을 넣어요.',
+      '물을 조금씩 넣어 되직한 반죽을 만들어요.',
+      '기름을 두른 팬에 얇게 펴서 앞뒤로 바삭하게 부쳐요!'
+    ] },
+    { name: '부대찌개', need: ['ham', 'sausage', 'kimchi'], steps: [
+      '김치·스팸·소시지를 한입 크기로 썰어요.',
+      '냄비에 김치를 볶고 고추장 반 큰술과 물 3컵을 넣어요.',
+      '햄·소시지·두부를 넣고 10분 끓이면 완성!'
+    ] },
+    { name: '두부부침', need: ['tofu'], steps: [
+      '두부를 1cm로 썰어 키친타월로 물기를 꼭 짜요.',
+      '소금을 살짝 뿌려 팬에 앞뒤로 노릇하게 부쳐요.',
+      '간장·대파·고춧가루 양념장에 찍어 먹으면 담백!'
+    ] },
+    { name: '두부조림', need: ['tofu', 'soy'], steps: [
+      '두부를 노릇하게 부쳐요.',
+      '간장 2큰술·물 3큰술·대파로 양념을 만들어요.',
+      '부친 두부에 양념을 부어 자작하게 졸이면 완성!'
+    ] },
+    { name: '어묵볶음', need: ['fishcake', 'soy'], steps: [
+      '어묵을 한입 크기로 썰어요.',
+      '간장 1큰술·설탕 1큰술·물 2큰술을 섞어요.',
+      '팬에 어묵과 양념을 넣고 국물이 사라질 때까지 볶아요!'
+    ] },
+    { name: '참치야채볶음', need: ['tuna', 'onion', 'gochujang'], steps: [
+      '양파를 채 썰어 기름에 투명해질 때까지 볶아요.',
+      '참치와 고추장 1큰술·간장 반 큰술을 넣어요.',
+      '센 불에 2분 볶고 대파를 뿌리면 밥도둑 완성!'
+    ] },
+    { name: '감자채볶음', need: ['potato', 'onion'], steps: [
+      '감자를 채 썰어 찬물에 5분 담가 전분을 빼요.',
+      '센 불에 감자를 먼저 볶고 양파·소금을 넣어요.',
+      '마지막에 참기름 한 방울 떨어뜨리면 고소해요!'
+    ] },
+    { name: '감자버터구이', need: ['potato', 'butter'], steps: [
+      '감자를 삶거나 전자레인지에 5분 익혀요.',
+      '반으로 잘라 버터를 올리고 소금·후추를 뿌려요.',
+      '팬에 앞뒤로 노릇하게 구우면 단짠 간식 완성!'
+    ] },
+    { name: '감자샐러드', need: ['potato', 'egg', 'mayo'], steps: [
+      '감자와 계란을 삶아 으깨요.',
+      '마요네즈 2큰술·소금·후추로 버무려요.',
+      '양파나 오이를 잘게 다져 넣으면 더 맛있어요!'
+    ] },
+    { name: '버터간장밥', need: ['rice', 'butter', 'soy'], steps: [
+      '따뜻한 밥에 버터 한 조각을 올려 녹여요.',
+      '간장 1큰술을 넣고 고소하게 비벼요.',
+      '계란후라이와 김가루를 올리면 든든한 한 끼!'
+    ] },
+    { name: '치즈계란말이', need: ['egg', 'cheese'], steps: [
+      '계란물을 부어 반쯤 익으면 치즈를 가운데 올려요.',
+      '돌돌 말아 계란물을 한 번 더 부어요.',
+      '약불에서 1분 더 익히면 치즈가 쭉 늘어나요!'
+    ] },
+    { name: '치즈라면', need: ['ramen', 'cheese'], steps: [
+      '라면을 평소보다 물을 조금 적게 넣고 끓여요.',
+      '불을 끄기 1분 전에 슬라이스 치즈를 올려요.',
+      '계란과 대파를 넣으면 국물이 더 부드러워요!'
+    ] },
+    { name: '떡국', need: ['ricecake', 'egg'], steps: [
+      '떡을 찬물에 5분 불려요.',
+      '물 3컵에 떡과 간장 1큰술을 넣고 10분 끓여요.',
+      '달걀지단과 대파를 올리면 완성!'
+    ] },
+    { name: '떡볶이', need: ['ricecake', 'gochujang'], steps: [
+      '물 2컵에 고추장 1큰술·설탕 1큰술·간장 반 큰술을 풀어요.',
+      '떡과 양파를 넣고 8분 끓여요.',
+      '대파를 넣고 국물이 걸쭉해질 때까지 2분 더!'
+    ] },
+    { name: '간장떡구이', need: ['ricecake', 'soy'], steps: [
+      '떡을 물에 살짝 적셔 팬에 부드럽게 구워요.',
+      '간장·설탕·물을 1:1:1로 섞어 떡에 발라요.',
+      '앞뒤로 노릇해질 때까지 한 번 더 구우면 겉바속촉!'
+    ] },
+    { name: '소시지계란후라이', need: ['sausage', 'egg'], steps: [
+      '소시지에 칼집을 내 팬에 구워요.',
+      '기름을 살짝 두르고 계란을 깨 넣어 반숙으로 부쳐요.',
+      '소금과 케첩을 곁들이면 간단 아침 완성!'
+    ] },
+    { name: '닭가슴살볶음밥', need: ['rice', 'chicken'], steps: [
+      '닭가슴살을 한입 크기로 썰어 소금·후추로 밑간해요.',
+      '팬에 닭가슴살을 익힌 뒤 밥과 대파를 넣어요.',
+      '간장 1큰술과 굴소스(또는 소금)로 간하면 완성!'
+    ] },
+    { name: '닭가슴살버터구이', need: ['chicken', 'butter'], steps: [
+      '닭가슴살을 두툼하게 썰어 소금·후추로 밑간해요.',
+      '팬에 버터를 녹이고 중불에서 앞뒤로 6~7분 구워요.',
+      '남은 버터에 간장 반 큰술을 섞어 끼얹으면 윤기 폭발!'
+    ] },
+    { name: '닭가슴살감자샐러드', need: ['chicken', 'potato', 'mayo'], steps: [
+      '닭가슴살과 감자를 삶아 한입 크기로 썰어요.',
+      '마요네즈 2큰술·소금·후추로 버무려요.',
+      '식빵에 올리면 든든한 샌드위치 완성!'
+    ] },
+    { name: '프렌치토스트', need: ['bread', 'egg', 'milk'], steps: [
+      '계란 1개·우유 반 컵·설탕 1큰술을 잘 섞어요.',
+      '식빵을 양념에 푹 적셔요.',
+      '버터를 두른 약불 팬에서 앞뒤로 노릇하게 구워요!'
+    ] },
+    { name: '우유라면', need: ['ramen', 'milk'], steps: [
+      '라면을 평소보다 물을 조금 적게 넣고 끓여요.',
+      '스프를 넣고 우유 반 컵을 부어 한소끔 끓여요.',
+      '치즈나 계란을 넣으면 고소한 국물 완성!'
+    ] },
+    { name: '콘버터밥', need: ['rice', 'corn', 'butter'], steps: [
+      '팬에 버터·콘·간장 반 큰술을 넣고 볶아요.',
+      '따뜻한 밥에 볶은 콘버터를 올려요.',
+      '후추와 김가루를 뿌리면 단짠 콘버터밥 완성!'
+    ] },
+    { name: '콘샐러드', need: ['corn', 'mayo'], steps: [
+      '콘 물기를 빼고 마요네즈 2큰술과 섞어요.',
+      '소금·후추로 간해요.',
+      '식빵에 올리거나 그대로 샐러드로 먹어요!'
+    ] }
+  ];
+
+  let fridgeMsgTimer = null;
+
+  function setFridgeMsg(text) {
+    const el = document.getElementById('fridge-msg');
+    if (!el) return;
+    if (fridgeMsgTimer) { clearTimeout(fridgeMsgTimer); fridgeMsgTimer = null; }
+    if (!text) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = text;
+    fridgeMsgTimer = setTimeout(() => {
+      el.hidden = true;
+      el.textContent = '';
+      fridgeMsgTimer = null;
+    }, 4500);
+  }
+
+  function normFridgeText(s) {
+    return String(s == null ? '' : s).replace(/[\s\/·,.()\-]/g, '').toLowerCase();
+  }
+
+  function loadFridgeList(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) return arr.filter(x => typeof x === 'string' && x.trim());
+      }
+    } catch (_) {}
+    return [];
+  }
+
+  function loadFridgeHave() {
+    const out = [];
+    loadFridgeList(FRIDGE_HAVE_KEY).forEach(id => {
+      if (FRIDGE_ING_BY_ID[id] && out.indexOf(id) < 0) out.push(id);
+    });
+    return out;
+  }
+
+  function loadFridgeCustom() {
+    const out = [];
+    loadFridgeList(FRIDGE_CUSTOM_KEY).forEach(name => {
+      const v = String(name).trim();
+      if (v && out.indexOf(v) < 0) out.push(v);
+    });
+    return out;
+  }
+
+  function saveFridgeList(key, list) {
+    try {
+      if (list.length) localStorage.setItem(key, JSON.stringify(list));
+      else localStorage.removeItem(key);
+    } catch (_) {}
+  }
+
+  // 직접 입력한 재료가 기본 재료 24종의 별칭이면 그 재료로 돌려준다. (예: 달걀 → 계란, 오뎅 → 어묵)
+  function resolveFridgeIngredient(text) {
+    const q = normFridgeText(text);
+    if (!q) return null;
+    for (let i = 0; i < FRIDGE_INGREDIENTS.length; i++) {
+      const ing = FRIDGE_INGREDIENTS[i];
+      for (let j = 0; j < ing.aliases.length; j++) {
+        if (normFridgeText(ing.aliases[j]) === q) return ing;
+      }
+    }
+    let best = null;
+    let bestLen = 0;
+    for (let i = 0; i < FRIDGE_INGREDIENTS.length; i++) {
+      const ing = FRIDGE_INGREDIENTS[i];
+      for (let j = 0; j < ing.aliases.length; j++) {
+        const na = normFridgeText(ing.aliases[j]);
+        if (na.length < 2) continue;
+        if (q.indexOf(na) >= 0 || (q.length >= 2 && na.indexOf(q) >= 0)) {
+          if (na.length > bestLen) { best = ing; bestLen = na.length; }
+        }
+      }
+    }
+    return best;
+  }
+
+  function toggleFridgeHave(id) {
+    const have = loadFridgeHave();
+    const idx = have.indexOf(id);
+    if (idx >= 0) have.splice(idx, 1);
+    else have.push(id);
+    saveFridgeList(FRIDGE_HAVE_KEY, have);
+    renderFridge();
+  }
+
+  function removeFridgeCustom(name) {
+    const customs = loadFridgeCustom().filter(n => n !== name);
+    saveFridgeList(FRIDGE_CUSTOM_KEY, customs);
+    renderFridge();
+  }
+
+  function addFridgeInput() {
+    const input = document.getElementById('fridge-new');
+    if (!input) return;
+    const raw = String(input.value || '').trim();
+    if (!raw) return;
+    const ing = resolveFridgeIngredient(raw);
+    if (ing) {
+      const have = loadFridgeHave();
+      if (have.indexOf(ing.id) < 0) {
+        have.push(ing.id);
+        saveFridgeList(FRIDGE_HAVE_KEY, have);
+        setFridgeMsg(`'${raw}' → ${ing.label} 재료로 골랐어요.`);
+      } else {
+        setFridgeMsg(`${ing.label}은(는) 이미 골라져 있어요.`);
+      }
+      input.value = '';
+      renderFridge();
+      return;
+    }
+    const customs = loadFridgeCustom();
+    if (customs.some(n => normFridgeText(n) === normFridgeText(raw))) {
+      setFridgeMsg(`'${raw}'은(는) 이미 추가한 재료예요.`);
+      input.value = '';
+      return;
+    }
+    if (customs.length >= 12) {
+      setFridgeMsg('직접 추가한 재료는 12개까지 넣을 수 있어요.');
+      return;
+    }
+    customs.push(raw);
+    saveFridgeList(FRIDGE_CUSTOM_KEY, customs);
+    input.value = '';
+    setFridgeMsg(`냉장고에 '${raw}'을(를) 추가했어요. 기본 재료 24종은 추천 매칭에, 직접 입력한 재료는 기록용으로 보관돼요.`);
+    renderFridge();
+  }
+
+  function fridgeIngLabel(id) {
+    return FRIDGE_ING_BY_ID[id] ? FRIDGE_ING_BY_ID[id].label : id;
+  }
+
+  function getFridgeMatches(have) {
+    const haveSet = {};
+    have.forEach(id => { haveSet[id] = true; });
+    const ready = [];
+    const almost = [];
+    FRIDGE_RECIPES.forEach((r, idx) => {
+      const missing = r.need.filter(id => !haveSet[id]);
+      if (missing.length === 0) ready.push({ r, idx, missing });
+      else if (missing.length === 1) almost.push({ r, idx, missing });
+    });
+    ready.sort((a, b) => (a.r.need.length - b.r.need.length) || (a.idx - b.idx));
+    return { ready, almost };
+  }
+
+  function fridgeRecipeInWheel(name) {
+    const key = normMenuName(name);
+    return loadModeMenus(currentMeal, 'home').some(n => normMenuName(n) === key);
+  }
+
+  function addFridgeRecipeToWheel(name) {
+    if (spinning) {
+      setFridgeMsg('돌림판이 돌아가는 중에는 넣을 수 없어요. 잠시 후 다시 눌러 주세요.');
+      return;
+    }
+    const list = loadModeMenus(currentMeal, 'home');
+    const key = normMenuName(name);
+    if (list.some(n => normMenuName(n) === key)) return;
+    list.push(name);
+    saveModeMenus(currentMeal, 'home', list);
+    drawWheel();
+    renderChips();
+    renderFridge();
+    setFridgeMsg(`'${name}'을(를) ${MEAL_LABEL[currentMeal]} · 집밥 돌림판 후보에 넣었어요!`);
+  }
+
+  function makeFridgeRecipeCard(entry, kind) {
+    const r = entry.r;
+    const art = document.createElement('article');
+    art.className = 'fr-recipe';
+    art.setAttribute('data-recipe', r.name);
+
+    const head = document.createElement('div');
+    head.className = 'fr-recipe-head';
+    const name = document.createElement('h3');
+    name.className = 'fr-name';
+    name.textContent = r.name;
+    head.appendChild(name);
+
+    const add = document.createElement('button');
+    add.type = 'button';
+    add.className = 'fr-add-btn';
+    add.setAttribute('data-add-recipe', r.name);
+    if (fridgeRecipeInWheel(r.name)) {
+      add.classList.add('added');
+      add.textContent = '✓ 돌림판에 있음';
+      add.disabled = true;
+    } else {
+      add.textContent = '+ 돌림판에 추가';
+      add.addEventListener('click', () => addFridgeRecipeToWheel(r.name));
+    }
+    head.appendChild(add);
+    art.appendChild(head);
+
+    const need = document.createElement('p');
+    need.className = 'fr-need' + (kind === 'almost' ? ' missing' : '');
+    if (kind === 'almost') {
+      need.textContent = `부족한 재료: ${entry.missing.map(fridgeIngLabel).join(', ')}`;
+    } else {
+      need.textContent = `필요 재료: ${r.need.map(fridgeIngLabel).join(' · ')}`;
+    }
+    art.appendChild(need);
+
+    const steps = document.createElement('ol');
+    steps.className = 'fr-steps';
+    r.steps.forEach(line => {
+      const li = document.createElement('li');
+      li.textContent = line;
+      steps.appendChild(li);
+    });
+    art.appendChild(steps);
+    return art;
+  }
+
+  function makeFridgeGroup(kind, title, items) {
+    if (!items.length) return null;
+    const group = document.createElement('div');
+    group.className = 'fr-group';
+    group.setAttribute('data-group', kind);
+
+    const head = document.createElement('div');
+    head.className = 'fr-group-head';
+    const badge = document.createElement('span');
+    badge.className = 'fr-badge ' + kind;
+    badge.textContent = title;
+    head.appendChild(badge);
+    const count = document.createElement('span');
+    count.className = 'fr-group-count';
+    count.textContent = `${items.length}개`;
+    head.appendChild(count);
+    group.appendChild(head);
+
+    const list = document.createElement('div');
+    list.className = 'fr-list';
+    items.forEach(entry => list.appendChild(makeFridgeRecipeCard(entry, kind)));
+    group.appendChild(list);
+    return group;
+  }
+
+  function renderFridgeChips(have, customs) {
+    const wrap = document.getElementById('fridge-have');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    FRIDGE_INGREDIENTS.forEach(ing => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fr-chip';
+      btn.setAttribute('data-ing', ing.id);
+      btn.setAttribute('aria-pressed', have.indexOf(ing.id) >= 0 ? 'true' : 'false');
+      btn.textContent = ing.label;
+      btn.addEventListener('click', () => toggleFridgeHave(ing.id));
+      wrap.appendChild(btn);
+    });
+    customs.forEach(name => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fr-chip custom';
+      btn.setAttribute('data-custom', name);
+      btn.setAttribute('aria-pressed', 'true');
+      btn.setAttribute('aria-label', name + ' 빼기');
+      btn.title = '직접 추가한 재료 — 탭하면 빼요';
+      btn.textContent = name + ' ×';
+      btn.addEventListener('click', () => removeFridgeCustom(name));
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderFridge() {
+    const card = document.getElementById('fridge-card');
+    if (!card) return;
+    if (currentMode !== 'home') {
+      card.hidden = true;
+      return;
+    }
+    card.hidden = false;
+
+    const have = loadFridgeHave();
+    const customs = loadFridgeCustom();
+    renderFridgeChips(have, customs);
+
+    const clearBtn = document.getElementById('fridge-clear');
+    if (clearBtn) clearBtn.hidden = (have.length === 0 && customs.length === 0);
+
+    const { ready, almost } = getFridgeMatches(have);
+
+    const summary = document.getElementById('fridge-summary');
+    if (summary) {
+      if (!have.length && !customs.length) {
+        summary.textContent = '냉장고에 있는 재료를 탭해 보세요. 지금 만들 수 있는 집밥을 골라드려요.';
+      } else {
+        const names = have.map(fridgeIngLabel).concat(customs);
+        summary.textContent = `고른 재료 ${names.length}개 (${names.join(' · ')}) · 지금 바로 ${ready.length}개 · 하나만 더 있으면 ${almost.length}개`;
+      }
+    }
+
+    const results = document.getElementById('fridge-results');
+    if (!results) return;
+    results.innerHTML = '';
+
+    const readyGroup = makeFridgeGroup('ready', '지금 바로 가능', ready);
+    if (readyGroup) results.appendChild(readyGroup);
+    const almostGroup = makeFridgeGroup('almost', '재료 1개만 더 있으면 가능', almost);
+    if (almostGroup) results.appendChild(almostGroup);
+
+    if (!readyGroup && !almostGroup) {
+      const empty = document.createElement('p');
+      empty.className = 'fridge-empty';
+      empty.textContent = '고른 재료로 만들 수 있는 레시피가 아직 없어요. 재료를 하나 더 골라 보세요!';
+      results.appendChild(empty);
+    }
+  }
+
+  document.getElementById('fridge-add-btn').addEventListener('click', addFridgeInput);
+  document.getElementById('fridge-new').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addFridgeInput();
+  });
+  document.getElementById('fridge-clear').addEventListener('click', () => {
+    try { localStorage.removeItem(FRIDGE_HAVE_KEY); } catch (_) {}
+    try { localStorage.removeItem(FRIDGE_CUSTOM_KEY); } catch (_) {}
+    setFridgeMsg('냉장고 재료 선택을 비웠어요.');
+    renderFridge();
   });
 
   renderAll();
