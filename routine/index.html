@@ -28,6 +28,7 @@
     --heat-2: #AFC2FC;
     --heat-3: #7F9AF8;
     --heat-4: #4F6EF7;
+    --track: #DDE1E7;
   }
   html[data-mode="break"] { --ring-a: #0F9F85; --ring-b: #14B8A6; }
   html[data-mode="long"] { --ring-a: #E8714A; --ring-b: #DB5890; }
@@ -53,6 +54,7 @@
       --heat-2: #3D4F8F;
       --heat-3: #5C79E4;
       --heat-4: #8EA6FF;
+      --track: rgb(255 255 255 / .18);
     }
     html[data-mode="break"] { --ring-a: #2DD4A7; --ring-b: #4FD1C5; }
     html[data-mode="long"] { --ring-a: #F59E6C; --ring-b: #F472B6; }
@@ -1128,6 +1130,217 @@
     color: var(--quiet);
   }
 
+  /* ---------- 스터디 : 집중 백색소음 믹서 ---------- */
+  .noise-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .noise-card .card-head { margin-bottom: 0; }
+  .noise-top {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .noise-play {
+    width: 100%;
+    min-height: 52px;
+    font-size: 15px;
+    letter-spacing: .01em;
+  }
+  .noise-play.playing {
+    background: var(--fill);
+    color: var(--text);
+    box-shadow: inset 0 0 0 2px var(--key);
+  }
+  .noise-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .noise-presets .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .noise-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .noise-ch {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 2px 8px 0 14px;
+  }
+  .noise-ch-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+  }
+  .noise-ch-label {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--quiet);
+  }
+  .noise-ch.on .noise-ch-label { color: var(--text); }
+  .noise-ch-emoji {
+    font-size: 16px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .noise-ch-val {
+    flex-shrink: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .noise-ch.on .noise-ch-val { color: var(--text); }
+
+  .switch {
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    background: transparent;
+    width: 52px;
+    height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .switch::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    top: 50%;
+    height: 28px;
+    margin-top: -14px;
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: inset 0 0 0 1.5px var(--quiet);
+    transition: background 160ms ease-out, box-shadow 160ms ease-out;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 50%;
+    width: 22px;
+    height: 22px;
+    margin-top: -11px;
+    border-radius: 50%;
+    background: var(--quiet);
+    transition: transform 170ms ease-out, background 160ms ease-out;
+  }
+  .switch.on::before {
+    background: var(--key);
+    box-shadow: none;
+  }
+  .switch.on::after {
+    background: var(--on-key);
+    transform: translateX(20px);
+  }
+  .switch:active::after { transform: scale(.92); }
+  .switch.on:active::after { transform: translateX(20px) scale(.92); }
+
+  .noise-range {
+    display: block;
+    appearance: none;
+    -webkit-appearance: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    background: transparent;
+    cursor: pointer;
+    --p: 70%;
+  }
+  .noise-range:focus { outline: none; }
+  .noise-range:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--accent); }
+  .noise-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--key) var(--p), var(--track) var(--p));
+  }
+  .noise-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    margin-top: -9px;
+    border-radius: 50%;
+    border: 3px solid var(--card);
+    background: var(--key);
+    box-shadow: 0 1px 4px rgb(0 0 0 / .3);
+  }
+  .noise-range::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--track);
+  }
+  .noise-range::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--key);
+  }
+  .noise-range::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    border: 3px solid var(--card);
+    background: var(--key);
+    box-shadow: 0 1px 4px rgb(0 0 0 / .3);
+  }
+
+  .noise-sync {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 8px 6px 8px 14px;
+  }
+  .noise-sync-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .noise-sync-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .noise-sync-desc {
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+  .noise-note {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--quiet);
+  }
+  .noise-card.no-audio .noise-play,
+  .noise-card.no-audio .chip,
+  .noise-card.no-audio .switch {
+    opacity: .45;
+    pointer-events: none;
+  }
+
   /* ---------- 날씨 카드 ---------- */
   .weather-card {
     padding: 14px 16px;
@@ -1877,6 +2090,75 @@
       </div>
 
       <div class="study-main">
+        <section class="card noise-card" id="noiseCard" aria-label="집중 백색소음 믹서">
+          <div class="card-head">
+            <h2 class="card-title">🎧 집중 백색소음 믹서</h2>
+            <span class="count-note" id="noiseStatus">꺼짐</span>
+          </div>
+
+          <div class="noise-top">
+            <button type="button" class="btn primary noise-play" id="noisePlayBtn" aria-pressed="false">▶ 재생</button>
+            <div class="noise-presets" role="group" aria-label="빠른 프리셋">
+              <button type="button" class="chip noise-preset" data-preset="rainy">🌧️ 비 오는 날</button>
+              <button type="button" class="chip noise-preset" data-preset="fire">🔥 모닥불</button>
+              <button type="button" class="chip noise-preset" data-preset="deep">🌙 깊은 집중</button>
+            </div>
+          </div>
+
+          <div class="noise-list" id="noiseList">
+            <div class="noise-ch" id="noiseRow_rain">
+              <div class="noise-ch-head">
+                <span class="noise-ch-label"><span class="noise-ch-emoji" aria-hidden="true">🌧️</span>빗소리</span>
+                <span class="noise-ch-val" id="noiseVal_rain">70%</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" id="noiseSw_rain" aria-label="빗소리 켜기·끄기"></button>
+              </div>
+              <input type="range" class="noise-range" id="noiseRange_rain" min="0" max="100" step="1" value="70" aria-label="빗소리 볼륨">
+            </div>
+            <div class="noise-ch" id="noiseRow_fire">
+              <div class="noise-ch-head">
+                <span class="noise-ch-label"><span class="noise-ch-emoji" aria-hidden="true">🔥</span>모닥불</span>
+                <span class="noise-ch-val" id="noiseVal_fire">70%</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" id="noiseSw_fire" aria-label="모닥불 켜기·끄기"></button>
+              </div>
+              <input type="range" class="noise-range" id="noiseRange_fire" min="0" max="100" step="1" value="70" aria-label="모닥불 볼륨">
+            </div>
+            <div class="noise-ch" id="noiseRow_cafe">
+              <div class="noise-ch-head">
+                <span class="noise-ch-label"><span class="noise-ch-emoji" aria-hidden="true">☕</span>카페·백색소음</span>
+                <span class="noise-ch-val" id="noiseVal_cafe">65%</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" id="noiseSw_cafe" aria-label="카페·백색소음 켜기·끄기"></button>
+              </div>
+              <input type="range" class="noise-range" id="noiseRange_cafe" min="0" max="100" step="1" value="65" aria-label="카페·백색소음 볼륨">
+            </div>
+            <div class="noise-ch" id="noiseRow_waves">
+              <div class="noise-ch-head">
+                <span class="noise-ch-label"><span class="noise-ch-emoji" aria-hidden="true">🌊</span>파도·바람</span>
+                <span class="noise-ch-val" id="noiseVal_waves">70%</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" id="noiseSw_waves" aria-label="파도·바람 켜기·끄기"></button>
+              </div>
+              <input type="range" class="noise-range" id="noiseRange_waves" min="0" max="100" step="1" value="70" aria-label="파도·바람 볼륨">
+            </div>
+            <div class="noise-ch" id="noiseRow_brown">
+              <div class="noise-ch-head">
+                <span class="noise-ch-label"><span class="noise-ch-emoji" aria-hidden="true">🌙</span>깊은 집중 (브라운)</span>
+                <span class="noise-ch-val" id="noiseVal_brown">65%</span>
+                <button type="button" class="switch" role="switch" aria-checked="false" id="noiseSw_brown" aria-label="깊은 집중 브라운 노이즈 켜기·끄기"></button>
+              </div>
+              <input type="range" class="noise-range" id="noiseRange_brown" min="0" max="100" step="1" value="65" aria-label="깊은 집중 볼륨">
+            </div>
+          </div>
+
+          <div class="noise-sync">
+            <div class="noise-sync-text">
+              <span class="noise-sync-title">⏱️ 타이머와 함께 켜기·끄기</span>
+              <span class="noise-sync-desc">타이머를 시작하면 자동 재생, 일시정지·종료하면 함께 멈춰요</span>
+            </div>
+            <button type="button" class="switch" role="switch" aria-checked="false" id="noiseSyncBtn" aria-label="타이머와 함께 켜기·끄기"></button>
+          </div>
+
+          <p class="noise-note" id="noiseNote">외부 오디오 파일 없이 기기에서 바로 합성해 재생해요. 고른 채널·볼륨은 자동으로 저장돼요.</p>
+        </section>
+
         <section class="card" aria-label="스터디 할 일">
           <div class="card-head">
             <h2 class="card-title">스터디 할 일</h2>
@@ -2702,6 +2984,7 @@
     ticker = setInterval(tick, 250);
     paintTimer();
     saveTimerSession();
+    noiseOnTimerStart();
   }
 
   function pauseTimer() {
@@ -2711,6 +2994,7 @@
     remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
     paintTimer();
     saveTimerSession();
+    noiseOnTimerStop();
   }
 
   function tick() {
@@ -2756,6 +3040,7 @@
     if (ticker) { clearInterval(ticker); ticker = null; }
     running = false;
     endsAt = 0;
+    noiseOnTimerStop();
 
     if (wasMode === 'focus') {
       let mins;
@@ -3273,12 +3558,568 @@
     remaining = secOf(mode);
     paintTimer();
     saveTimerSession();
+    noiseOnTimerStop();
     toast('타이머를 초기화했어요');
   });
 
   completeBtnEl.addEventListener('click', () => {
     finishTimer(true);
   });
+
+  /* =========================================================
+     🎧 집중 백색소음 믹서 (Web Audio API 순수 합성 · 외부 파일 없음)
+     noise_ch_{id}_on  : '1' | '0'  채널 켜짐
+     noise_ch_{id}_vol : '0'~'100'  채널 볼륨
+     noise_preset      : 마지막 프리셋 (rainy | fire | deep | '')
+     noise_sync_timer  : '1' 이면 타이머 시작/정지와 함께 재생/정지
+     ========================================================= */
+  const NOISE_KEY = 'noise_';
+  const NOISE_CHANNELS = [
+    { id: 'rain',  name: '빗소리',            base: 0.85, defVol: 70 },
+    { id: 'fire',  name: '모닥불',            base: 0.60, defVol: 70 },
+    { id: 'cafe',  name: '카페·백색소음',     base: 0.42, defVol: 65 },
+    { id: 'waves', name: '파도·바람',         base: 0.80, defVol: 70 },
+    { id: 'brown', name: '깊은 집중 (브라운)', base: 0.55, defVol: 65 }
+  ];
+  const NOISE_PRESETS = {
+    rainy: { rain: 80, cafe: 30 },
+    fire:  { fire: 85, cafe: 25, brown: 20 },
+    deep:  { brown: 70, cafe: 25 }
+  };
+
+  function noiseMeta(id) {
+    for (let i = 0; i < NOISE_CHANNELS.length; i++) {
+      if (NOISE_CHANNELS[i].id === id) return NOISE_CHANNELS[i];
+    }
+    return null;
+  }
+
+  const noiseState = {};
+  NOISE_CHANNELS.forEach(ch => {
+    const onRaw = getLS(NOISE_KEY + 'ch_' + ch.id + '_on');
+    const volRaw = getLS(NOISE_KEY + 'ch_' + ch.id + '_vol');
+    noiseState[ch.id] = {
+      on: onRaw === '1',
+      vol: volRaw === null ? ch.defVol : clampInt(volRaw, 0, 100, ch.defVol)
+    };
+  });
+  let noiseSync = getLS(NOISE_KEY + 'sync_timer') === '1';
+  let noisePreset = getLS(NOISE_KEY + 'preset') || '';
+  if (noisePreset && !NOISE_PRESETS[noisePreset]) noisePreset = '';
+  let noisePlaying = false;
+
+  const noiseCardEl = document.getElementById('noiseCard');
+  const noisePlayBtnEl = document.getElementById('noisePlayBtn');
+  const noiseStatusEl = document.getElementById('noiseStatus');
+  const noiseSyncBtnEl = document.getElementById('noiseSyncBtn');
+  const noiseNoteEl = document.getElementById('noiseNote');
+  const noisePresetBtns = document.querySelectorAll('.noise-preset');
+  const noiseUi = {};
+  NOISE_CHANNELS.forEach(ch => {
+    noiseUi[ch.id] = {
+      row: document.getElementById('noiseRow_' + ch.id),
+      val: document.getElementById('noiseVal_' + ch.id),
+      sw: document.getElementById('noiseSw_' + ch.id),
+      range: document.getElementById('noiseRange_' + ch.id)
+    };
+  });
+
+  let noiseCtx = null;
+  let noiseMaster = null;
+  let noiseBuffers = null;
+  const noiseNodes = {};
+
+  function noiseTarget(id) {
+    return (noiseState[id].vol / 100) * noiseMeta(id).base;
+  }
+
+  /* ---------- 노이즈 버퍼 합성 (화이트 · 핑크 · 브라운) ---------- */
+  function fillNoiseBuffer(data, kind) {
+    if (kind === 'pink') {
+      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+      for (let i = 0; i < data.length; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886 * b0 + w * 0.0555179;
+        b1 = 0.99332 * b1 + w * 0.0750759;
+        b2 = 0.96900 * b2 + w * 0.1538520;
+        b3 = 0.86650 * b3 + w * 0.3104856;
+        b4 = 0.55000 * b4 + w * 0.5329522;
+        b5 = -0.7616 * b5 - w * 0.0168980;
+        data[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362;
+        b6 = w * 0.115926;
+      }
+    } else if (kind === 'brown') {
+      let last = 0;
+      for (let i = 0; i < data.length; i++) {
+        const w = Math.random() * 2 - 1;
+        last = (last + 0.02 * w) / 1.02;
+        data[i] = last;
+      }
+    } else {
+      for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+    }
+    let sum = 0;
+    for (let i = 0; i < data.length; i++) sum += data[i] * data[i];
+    const rms = Math.sqrt(sum / data.length) || 1e-6;
+    const k = 0.3 / rms;
+    let peak = 0;
+    for (let i = 0; i < data.length; i++) {
+      data[i] *= k;
+      const a = Math.abs(data[i]);
+      if (a > peak) peak = a;
+    }
+    if (peak > 0.95) {
+      const k2 = 0.95 / peak;
+      for (let i = 0; i < data.length; i++) data[i] *= k2;
+    }
+  }
+
+  function makeNoiseBuffer(ctx, seconds, kind) {
+    const len = Math.max(1, Math.floor(ctx.sampleRate * seconds));
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    fillNoiseBuffer(buf.getChannelData(0), kind);
+    return buf;
+  }
+
+  /* ---------- AudioContext (사용자 탭 이벤트 안에서 생성·resume) ---------- */
+  function noiseEnsureCtx() {
+    const Ctor = window.AudioContext || window.webkitAudioContext;
+    if (!Ctor) return null;
+    if (!noiseCtx) {
+      try {
+        noiseCtx = new Ctor();
+        noiseMaster = noiseCtx.createGain();
+        noiseMaster.gain.value = 0.9;
+        const comp = noiseCtx.createDynamicsCompressor();
+        try {
+          comp.threshold.value = -10;
+          comp.knee.value = 8;
+          comp.ratio.value = 6;
+          comp.attack.value = 0.01;
+          comp.release.value = 0.25;
+        } catch (e) {}
+        noiseMaster.connect(comp);
+        comp.connect(noiseCtx.destination);
+        noiseBuffers = {
+          white: makeNoiseBuffer(noiseCtx, 3.1, 'white'),
+          pink: makeNoiseBuffer(noiseCtx, 5.3, 'pink'),
+          brown: makeNoiseBuffer(noiseCtx, 7.1, 'brown')
+        };
+      } catch (e) {
+        noiseCtx = null;
+        noiseMaster = null;
+        noiseBuffers = null;
+        return null;
+      }
+    }
+    if (noiseCtx.state === 'suspended' && typeof noiseCtx.resume === 'function') {
+      try { noiseCtx.resume(); } catch (e) {}
+    }
+    return noiseCtx;
+  }
+
+  /* ---------- 그래프 도우미 ---------- */
+  function noiseBiquad(ctx, type, freq, q) {
+    const f = ctx.createBiquadFilter();
+    f.type = type;
+    f.frequency.value = freq;
+    f.Q.value = q;
+    return f;
+  }
+  function noiseGain(ctx, v) {
+    const g = ctx.createGain();
+    g.gain.value = v;
+    return g;
+  }
+  function noiseLoop(ctx, buffer, offset) {
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.loop = true;
+    try { src.start(0, offset || 0); } catch (e) { try { src.start(); } catch (e2) {} }
+    return src;
+  }
+  function noiseLfo(ctx, sources, freq, depth, param) {
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const g = ctx.createGain();
+    g.gain.value = depth;
+    osc.connect(g);
+    g.connect(param);
+    osc.start();
+    sources.push(osc);
+  }
+  function noiseTicker(ctx, minGap, maxGap, play) {
+    let nextAt = ctx.currentTime + 0.08;
+    const timer = setInterval(() => {
+      if (ctx.state === 'closed') return;
+      const now = ctx.currentTime;
+      if (nextAt < now) nextAt = now + 0.03;
+      const horizon = now + 0.7;
+      let guard = 0;
+      while (nextAt < horizon && guard < 60) {
+        try { play(nextAt); } catch (e) {}
+        nextAt += minGap + Math.random() * (maxGap - minGap);
+        guard++;
+      }
+    }, 220);
+    return function stopTicker() { clearInterval(timer); };
+  }
+
+  /* ---------- 빗방울 · 모닥불 크래클 ---------- */
+  function noiseDrop(ctx, out, t) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    const f = 900 + Math.random() * 1900;
+    const dur = 0.05 + Math.random() * 0.055;
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    osc.frequency.exponentialRampToValueAtTime(f * (0.55 + Math.random() * 0.25), t + 0.045);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.018 + Math.random() * 0.05, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g);
+    g.connect(out);
+    osc.start(t);
+    osc.stop(t + dur + 0.03);
+  }
+
+  function noiseBurst(ctx, out, t, freq, q, peak, dur) {
+    const s = ctx.createBufferSource();
+    s.buffer = noiseBuffers.white;
+    const f = ctx.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = freq;
+    f.Q.value = q;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(peak, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f);
+    f.connect(g);
+    g.connect(out);
+    s.start(t, Math.random() * 2.5, dur + 0.03);
+  }
+
+  function noiseCrackle(ctx, out, t) {
+    const r = Math.random();
+    if (r < 0.16) {
+      noiseBurst(ctx, out, t, 600 + Math.random() * 800, 0.9, 0.11 + Math.random() * 0.10, 0.05 + Math.random() * 0.06);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const f0 = 105 + Math.random() * 70;
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(f0, t);
+      osc.frequency.exponentialRampToValueAtTime(f0 * 0.5, t + 0.07);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.07 + Math.random() * 0.05, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+      osc.connect(g);
+      g.connect(out);
+      osc.start(t);
+      osc.stop(t + 0.13);
+    } else if (r < 0.55) {
+      noiseBurst(ctx, out, t, 2200 + Math.random() * 2600, 1.4, 0.018 + Math.random() * 0.03, 0.012 + Math.random() * 0.02);
+    } else {
+      noiseBurst(ctx, out, t, 1000 + Math.random() * 1800, 1.2, 0.03 + Math.random() * 0.045, 0.02 + Math.random() * 0.035);
+    }
+  }
+
+  /* ---------- 채널별 사운드 그래프 ---------- */
+  function noiseBuildChannel(ctx, id) {
+    const out = ctx.createGain();
+    out.gain.value = 0;
+    const srcs = [];
+    const stops = [];
+    const b = noiseBuffers;
+    const chain = function (src, nodes, dest) {
+      let prev = src;
+      for (let i = 0; i < nodes.length; i++) { prev.connect(nodes[i]); prev = nodes[i]; }
+      prev.connect(dest);
+    };
+
+    if (id === 'rain') {
+      // 부드럽게 필터링한 화이트 노이즈 + 낮은 몸통 + 빗방울 틱
+      const hiss = noiseLoop(ctx, b.white, 0);
+      chain(hiss, [noiseBiquad(ctx, 'highpass', 480, 0.4), noiseBiquad(ctx, 'lowpass', 5200, 0.3), noiseGain(ctx, 0.85)], out);
+      srcs.push(hiss);
+      const body = noiseLoop(ctx, b.pink, 1.7);
+      chain(body, [noiseBiquad(ctx, 'lowpass', 760, 0.5), noiseGain(ctx, 0.35)], out);
+      srcs.push(body);
+      stops.push(noiseTicker(ctx, 0.09, 0.26, function (t) { noiseDrop(ctx, out, t); }));
+    } else if (id === 'fire') {
+      // 따뜻한 로우패스 브라운 노이즈 + 일렁임 + 장작 크래클
+      const roar = noiseLoop(ctx, b.brown, 0);
+      const lp = noiseBiquad(ctx, 'lowpass', 430, 0.8);
+      const rg = noiseGain(ctx, 0.9);
+      chain(roar, [lp, rg], out);
+      srcs.push(roar);
+      noiseLfo(ctx, srcs, 0.27, 0.22, rg.gain);
+      noiseLfo(ctx, srcs, 0.71, 90, lp.frequency);
+      stops.push(noiseTicker(ctx, 0.07, 0.42, function (t) { noiseCrackle(ctx, out, t); }));
+    } else if (id === 'cafe') {
+      // 핑크 노이즈 공기 + 웅성거림 밴드 + 옅은 하이 공기
+      const pink = noiseLoop(ctx, b.pink, 0);
+      chain(pink, [noiseBiquad(ctx, 'lowpass', 4200, 0.3), noiseGain(ctx, 1.0)], out);
+      srcs.push(pink);
+      const mur = noiseLoop(ctx, b.pink, 2.6);
+      const mg = noiseGain(ctx, 0.55);
+      chain(mur, [noiseBiquad(ctx, 'bandpass', 520, 1.0), mg], out);
+      srcs.push(mur);
+      noiseLfo(ctx, srcs, 0.31, 0.16, mg.gain);
+      noiseLfo(ctx, srcs, 0.117, 0.10, mg.gain);
+      const air = noiseLoop(ctx, b.white, 1.3);
+      chain(air, [noiseBiquad(ctx, 'highpass', 6500, 0.5), noiseGain(ctx, 0.1)], out);
+      srcs.push(air);
+    } else if (id === 'waves') {
+      // LFO로 밀려오고 빠지는 브라운 노이즈 + 거품 소리
+      const sea = noiseLoop(ctx, b.brown, 0);
+      const lp = noiseBiquad(ctx, 'lowpass', 520, 0.6);
+      const swell = noiseGain(ctx, 0.55);
+      chain(sea, [lp, swell], out);
+      srcs.push(sea);
+      noiseLfo(ctx, srcs, 0.085, 0.40, swell.gain);
+      noiseLfo(ctx, srcs, 0.19, 0.06, swell.gain);
+      noiseLfo(ctx, srcs, 0.11, 170, lp.frequency);
+      const foam = noiseLoop(ctx, b.white, 1.3);
+      const foG = noiseGain(ctx, 0.10);
+      chain(foam, [noiseBiquad(ctx, 'bandpass', 1500, 0.6), foG], out);
+      srcs.push(foam);
+      noiseLfo(ctx, srcs, 0.085, 0.085, foG.gain);
+    } else {
+      // 깊은 집중: 낮게 걸러낸 브라운 노이즈
+      const deep = noiseLoop(ctx, b.brown, 2.3);
+      chain(deep, [noiseBiquad(ctx, 'lowpass', 240, 0.5), noiseGain(ctx, 1.0)], out);
+      srcs.push(deep);
+      const air = noiseLoop(ctx, b.pink, 0.9);
+      chain(air, [noiseBiquad(ctx, 'lowpass', 600, 0.4), noiseGain(ctx, 0.18)], out);
+      srcs.push(air);
+    }
+
+    return {
+      gain: out,
+      stop: function () {
+        for (let i = 0; i < stops.length; i++) { try { stops[i](); } catch (e) {} }
+        for (let i = 0; i < srcs.length; i++) { try { srcs[i].stop(); } catch (e) {} }
+        try { out.disconnect(); } catch (e) {}
+      }
+    };
+  }
+
+  function noiseStartChannel(id) {
+    if (!noiseCtx || !noiseMaster) return;
+    if (noiseNodes[id]) return;
+    let rec;
+    try {
+      rec = noiseBuildChannel(noiseCtx, id);
+      rec.gain.connect(noiseMaster);
+    } catch (e) {
+      return;
+    }
+    noiseNodes[id] = rec;
+    const t = noiseCtx.currentTime;
+    try {
+      rec.gain.gain.setValueAtTime(0, t);
+      rec.gain.gain.setTargetAtTime(Math.max(0, noiseTarget(id)), t, 0.08);
+    } catch (e) {}
+  }
+
+  function noiseStopChannel(id) {
+    const rec = noiseNodes[id];
+    if (!rec) return;
+    delete noiseNodes[id];
+    const ctx = noiseCtx;
+    if (ctx && ctx.state !== 'closed') {
+      try {
+        const t = ctx.currentTime;
+        rec.gain.gain.cancelScheduledValues(t);
+        rec.gain.gain.setValueAtTime(rec.gain.gain.value, t);
+        rec.gain.gain.linearRampToValueAtTime(0, t + 0.14);
+      } catch (e) {}
+      setTimeout(function () { rec.stop(); }, 220);
+    } else {
+      rec.stop();
+    }
+  }
+
+  function noiseSetChannelVol(id) {
+    const rec = noiseNodes[id];
+    if (rec && noiseCtx) {
+      try { rec.gain.gain.setTargetAtTime(Math.max(0, noiseTarget(id)), noiseCtx.currentTime, 0.05); } catch (e) {}
+    }
+  }
+
+  function noiseSyncChannels() {
+    NOISE_CHANNELS.forEach(ch => {
+      const on = noiseState[ch.id].on;
+      if (on && !noiseNodes[ch.id]) noiseStartChannel(ch.id);
+      else if (!on && noiseNodes[ch.id]) noiseStopChannel(ch.id);
+      else if (on) noiseSetChannelVol(ch.id);
+    });
+  }
+
+  function noiseApplyPreset(presetId) {
+    const mix = NOISE_PRESETS[presetId];
+    if (!mix) return;
+    NOISE_CHANNELS.forEach(ch => {
+      const st = noiseState[ch.id];
+      const has = Object.prototype.hasOwnProperty.call(mix, ch.id);
+      st.on = has;
+      if (has) st.vol = clampInt(mix[ch.id], 0, 100, ch.defVol);
+      setLS(NOISE_KEY + 'ch_' + ch.id + '_on', st.on ? '1' : '0');
+      if (has) setLS(NOISE_KEY + 'ch_' + ch.id + '_vol', String(st.vol));
+    });
+    noisePreset = presetId;
+    setLS(NOISE_KEY + 'preset', presetId);
+  }
+
+  function noiseClearPreset() {
+    if (!noisePreset) return;
+    noisePreset = '';
+    removeLS(NOISE_KEY + 'preset');
+  }
+
+  function noiseStart(quiet) {
+    if (!NOISE_CHANNELS.some(ch => noiseState[ch.id].on)) {
+      noiseApplyPreset(NOISE_PRESETS[noisePreset] ? noisePreset : 'rainy');
+    }
+    const ctx = noiseEnsureCtx();
+    if (!ctx) {
+      if (!quiet) toast('이 기기에서는 소리를 재생할 수 없어요');
+      return false;
+    }
+    noisePlaying = true;
+    noiseSyncChannels();
+    noisePaint();
+    return true;
+  }
+
+  function noiseStop(quiet) {
+    if (!noisePlaying) return;
+    noisePlaying = false;
+    NOISE_CHANNELS.forEach(ch => { if (noiseNodes[ch.id]) noiseStopChannel(ch.id); });
+    noisePaint();
+    if (!quiet) toast('백색소음을 멈췄어요');
+  }
+
+  /* ---------- 타이머 연동 훅 ---------- */
+  function noiseOnTimerStart() {
+    if (!noiseSync || noisePlaying) return;
+    noiseStart(true);
+  }
+  function noiseOnTimerStop() {
+    if (!noiseSync || !noisePlaying) return;
+    noiseStop(true);
+  }
+
+  /* ---------- 화면 반영 ---------- */
+  function noisePaint() {
+    let onCount = 0;
+    NOISE_CHANNELS.forEach(ch => { if (noiseState[ch.id].on) onCount++; });
+    if (noisePlaying) {
+      noisePlayBtnEl.textContent = '⏸ 정지';
+      noisePlayBtnEl.classList.add('playing');
+      noiseStatusEl.textContent = '재생 중';
+    } else {
+      noisePlayBtnEl.textContent = '▶ 재생';
+      noisePlayBtnEl.classList.remove('playing');
+      noiseStatusEl.textContent = onCount > 0 ? '대기 중' : '꺼짐';
+    }
+    noisePlayBtnEl.setAttribute('aria-pressed', noisePlaying ? 'true' : 'false');
+    NOISE_CHANNELS.forEach(ch => {
+      const st = noiseState[ch.id];
+      const ui = noiseUi[ch.id];
+      ui.row.classList.toggle('on', st.on);
+      ui.sw.classList.toggle('on', st.on);
+      ui.sw.setAttribute('aria-checked', st.on ? 'true' : 'false');
+      if (String(ui.range.value) !== String(st.vol)) ui.range.value = String(st.vol);
+      try { ui.range.style.setProperty('--p', st.vol + '%'); } catch (e) {}
+      ui.val.textContent = st.vol + '%';
+    });
+    noisePresetBtns.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.preset === noisePreset);
+    });
+    noiseSyncBtnEl.classList.toggle('on', noiseSync);
+    noiseSyncBtnEl.setAttribute('aria-checked', noiseSync ? 'true' : 'false');
+  }
+
+  /* ---------- 조작 이벤트 (모든 소리 시작은 탭 이벤트 안에서) ---------- */
+  noisePlayBtnEl.addEventListener('click', () => {
+    if (noisePlaying) noiseStop(false);
+    else noiseStart(false);
+  });
+
+  noisePresetBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.dataset.preset;
+      if (!NOISE_PRESETS[id]) return;
+      noiseApplyPreset(id);
+      const ctx = noiseEnsureCtx();
+      if (!ctx) {
+        noisePaint();
+        toast('이 기기에서는 소리를 재생할 수 없어요');
+        return;
+      }
+      noisePlaying = true;
+      noiseSyncChannels();
+      noisePaint();
+    });
+  });
+
+  NOISE_CHANNELS.forEach(ch => {
+    const ui = noiseUi[ch.id];
+    ui.sw.addEventListener('click', () => {
+      const st = noiseState[ch.id];
+      const next = !st.on;
+      st.on = next;
+      setLS(NOISE_KEY + 'ch_' + ch.id + '_on', next ? '1' : '0');
+      noiseClearPreset();
+      if (next) {
+        if (!noisePlaying) {
+          if (!noiseStart(true)) toast('이 기기에서는 소리를 재생할 수 없어요');
+        } else {
+          noiseStartChannel(ch.id);
+        }
+      } else {
+        noiseStopChannel(ch.id);
+        if (noisePlaying && !NOISE_CHANNELS.some(c => noiseState[c.id].on)) noisePlaying = false;
+      }
+      noisePaint();
+    });
+    ui.range.addEventListener('input', () => {
+      const v = clampInt(ui.range.value, 0, 100, noiseState[ch.id].vol);
+      noiseState[ch.id].vol = v;
+      ui.val.textContent = v + '%';
+      try { ui.range.style.setProperty('--p', v + '%'); } catch (e) {}
+      noiseSetChannelVol(ch.id);
+    });
+    ui.range.addEventListener('change', () => {
+      const v = clampInt(ui.range.value, 0, 100, noiseState[ch.id].vol);
+      noiseState[ch.id].vol = v;
+      setLS(NOISE_KEY + 'ch_' + ch.id + '_vol', String(v));
+      noiseClearPreset();
+      noisePaint();
+    });
+  });
+
+  noiseSyncBtnEl.addEventListener('click', () => {
+    noiseSync = !noiseSync;
+    setLS(NOISE_KEY + 'sync_timer', noiseSync ? '1' : '0');
+    noisePaint();
+    toast(noiseSync ? '타이머와 함께 켜고 끌게요' : '타이머와 따로 재생할게요');
+  });
+
+  function noiseInit() {
+    const supported = !!(window.AudioContext || window.webkitAudioContext);
+    if (!supported) {
+      if (noiseCardEl) noiseCardEl.classList.add('no-audio');
+      noisePlayBtnEl.disabled = true;
+      noiseSyncBtnEl.disabled = true;
+      if (noiseNoteEl) noiseNoteEl.textContent = '이 기기에서는 소리 재생(AudioContext)을 지원하지 않아요.';
+    }
+    noisePaint();
+  }
+  noiseInit();
 
   /* =========================================================
      🌤️ 오늘 천안 날씨 (Open-Meteo 무료 공개 API)
