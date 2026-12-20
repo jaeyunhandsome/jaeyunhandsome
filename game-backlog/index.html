@@ -393,6 +393,16 @@
     background-repeat: no-repeat;
     background-size: 800% 700%;
   }
+  /* 추천에서 담은 게임 — posters/rec_sprite_1·2.jpg (12열 × 11행, 타일 240×112)에서 한 칸을 배경으로 잘라 보여 준다 */
+  .item-pic.has-photo.is-rec-sprite {
+    display: block;
+    width: 64px;
+    height: 30px;
+    border-radius: 8px;
+    background-color: var(--fill);
+    background-repeat: no-repeat;
+    background-size: 1200% 1100%;
+  }
   /* 추천 탭 카드 */
   .rec-row {
     border-radius: 14px;
@@ -1468,6 +1478,8 @@
   const REC_SPRITE_ROWS = 11;
   const REC_BY_ID = {};
   RECOMMENDED_ITEMS.forEach(r => { REC_BY_ID[r.id] = r; });
+  const REC_BY_TITLE = {};
+  RECOMMENDED_ITEMS.forEach(r => { REC_BY_TITLE[r.title] = r; });
   const POOL_IDS = RECOMMENDED_ITEMS.map(r => r.id);
   // 이전 두 배치(rec_ga·rec_gb)에 이미 나왔던 게임들 — 첫 순환에서는 먼저 보여 주지 않는다.
   const REC_LEGACY_IDS = ["rec_gp1", "rec_gp2", "rec_gp3", "rec_gp5", "rec_gp6", "rec_gp14", "rec_gp18", "rec_gp19", "rec_gp21", "rec_gp24", "rec_gp26", "rec_gp27", "rec_gp28", "rec_gp64", "rec_gp67", "rec_gp69", "rec_gp70", "rec_gp71", "rec_gp72", "rec_gp73", "rec_gp76", "rec_gp85", "rec_gp91", "rec_gp102", "rec_gp108", "rec_gp110", "rec_gp121", "rec_gp126", "rec_gp127", "rec_gp128", "rec_gp129", "rec_gp130", "rec_gp135", "rec_gp136", "rec_gp137", "rec_gp138", "rec_gp139", "rec_gp145", "rec_gp146", "rec_gp148", "rec_gp169", "rec_gp170", "rec_gp171", "rec_gp173", "rec_gp176", "rec_gp177"];
@@ -1712,13 +1724,17 @@
     const platformLabel = PLATFORM_LABEL[item.platform] || '';
     const itemPoster = POSTER_MAP[item.title] || '';
     const itemSprite = itemPoster ? null : (SPRITE_MAP[item.title] || null);
+    const recMatch = itemPoster || itemSprite ? null : (REC_BY_TITLE[item.title] || null);
+    const itemRecSprite = recMatch && Array.isArray(recMatch.s) ? recMatch : null;
     const pic = itemPoster || PLATFORM_PIC[item.platform] || PLATFORM_PIC.steam;
-    const picCls = itemPoster || itemSprite ? 'item-pic has-photo' : 'item-pic';
+    const picCls = itemPoster || itemSprite || itemRecSprite ? 'item-pic has-photo' : 'item-pic';
     const picHtml = itemPoster
       ? `<img class="${picCls}" src="${pic}" alt="" loading="lazy">`
       : itemSprite
         ? `<span class="${picCls} is-sprite" style="${spriteStyle(itemSprite)}" aria-hidden="true"></span>`
-        : `<img class="${picCls}" src="${pic}" alt="" loading="lazy">`;
+        : itemRecSprite
+          ? `<span class="${picCls} is-rec-sprite" style="${recSpriteStyle(itemRecSprite)}" aria-hidden="true"></span>`
+          : `<img class="${picCls}" src="${pic}" alt="" loading="lazy">`;
     const statusCls = STATUS_LABEL[item.status] ? item.status : 'wish';
     const statusText = STATUS_LABEL[item.status] || '찜';
     const tags = Array.isArray(item.tags) ? item.tags : [];
