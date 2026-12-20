@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>게임 백로그</title>
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #111214;
+    --on-key: #FFFFFF;
+    --red: #D9383A;
+    --amber: #D97706;
+    --green: #16803C;
+    --star: #F59E0B;
+    --line: #E3E6EB;
+    --track: #E7E9EE;
+    --tab-ink: #4D535C;
+    --wish: #1D4ED8;
+    --wish-soft: #E0ECFF;
+    --wish-dot: #3B82F6;
+    --doing: #C2410C;
+    --doing-soft: #FEF0DC;
+    --doing-dot: #F59E0B;
+    --done: #166534;
+    --done-soft: #E1F5E8;
+    --done-dot: #22C55E;
+    --star-ink: #92400E;
+    --star-soft: #FEF3C7;
+    --paused: #6D28D9;
+    --paused-soft: #EDE9FE;
+    --paused-dot: #8B5CF6;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .08);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --red: #F87171;
+      --amber: #FBBF24;
+      --green: #4ADE80;
+      --star: #FBBF24;
+      --line: rgb(255 255 255 / .14);
+      --track: rgb(255 255 255 / .09);
+      --tab-ink: #C9CDD6;
+      --wish: #93C5FD;
+      --wish-soft: rgb(59 130 246 / .24);
+      --wish-dot: #60A5FA;
+      --doing: #FDBA74;
+      --doing-soft: rgb(234 88 12 / .24);
+      --doing-dot: #FBBF24;
+      --done: #86EFAC;
+      --done-soft: rgb(34 197 94 / .22);
+      --done-dot: #4ADE80;
+      --star-ink: #FCD34D;
+      --star-soft: rgb(245 158 11 / .22);
+      --paused: #C4B5FD;
+      --paused-soft: rgb(139 92 246 / .24);
+      --paused-dot: #A78BFA;
+    }
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    max-width: 100%;
+    overflow-x: hidden;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .wrap {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 16px 16px calc(92px + env(safe-area-inset-bottom));
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow-x: clip;
+  }
+
+  /* Hero summary card */
+  .hero {
+    background: linear-gradient(135deg, #162032 0%, #1E293B 100%);
+    color: #FFFFFF;
+    border-radius: 20px;
+    padding: 20px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  .hero-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .hero-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  .hero-sub {
+    margin: 4px 0 0;
+    font-size: 13px;
+    color: rgb(255 255 255 / .72);
+  }
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .stat {
+    background: rgb(255 255 255 / .12);
+    border-radius: 12px;
+    padding: 11px 10px;
+    min-width: 0;
+  }
+  .stat-num {
+    font-size: clamp(20px, 5.4vw, 26px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+  }
+  .stat-unit {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgb(255 255 255 / .72);
+    margin-left: 2px;
+  }
+  .stat-label {
+    margin-top: 4px;
+    font-size: 12px;
+    color: rgb(255 255 255 / .72);
+    line-height: 1.25;
+  }
+
+  /* Filter & search bar */
+  .controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  /* 1차 상태 탭: 큰 세그먼트 탭 바 (6개 탭 — 좁은 화면 3+3 배열, 640px 이상 6열 한 줄) */
+  .tab-row {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 4px;
+    min-width: 0;
+    padding: 4px;
+    border-radius: 18px;
+    background: var(--track);
+  }
+  .tab-row .chip:nth-child(n) { grid-column: span 2; }
+  @media (min-width: 640px) {
+    .tab-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .tab-row .chip:nth-child(n) { grid-column: auto; }
+  }
+  .chip {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--tab-ink);
+    font-family: inherit;
+    font-size: clamp(14px, 3.9vw, 15.5px);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    padding: 0 4px;
+    min-width: 0;
+    min-height: 48px;
+    border-radius: 14px;
+    cursor: pointer;
+    width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .chip[data-tab="all"]::before { display: none; }
+  .chip[data-tab="wish"]::before { background: var(--wish-dot); }
+  .chip[data-tab="playing"]::before { background: var(--doing-dot); }
+  .chip[data-tab="ended"]::before { background: var(--done-dot); }
+  .chip[data-tab="paused"]::before { background: var(--paused-dot); }
+  .chip[data-tab="rec"]::before { background: var(--star); }
+  .chip:active { transform: scale(.97); }
+  .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+    box-shadow: 0 2px 6px rgb(17 18 20 / .22);
+  }
+
+  /* 2차 필터 줄: 플랫폼 · 별점 */
+  .sub-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+  }
+  .filter-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+  }
+  .filter-row.rating-row {
+    padding-top: 0;
+    border-top: none;
+    margin-top: -6px;
+  }
+  .sub-label {
+    flex-shrink: 0;
+    min-width: 34px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--faint);
+  }
+  .rating-row .sub-label { height: 36px; }
+  .status-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    min-width: 0;
+    flex: 1;
+  }
+  .pill {
+    position: relative;
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 0 11px;
+    height: 38px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+  }
+  .pill::before {
+    content: "";
+    position: absolute;
+    inset: -4px -2px;
+  }
+  .pill:active { transform: scale(.97); }
+  .pill.active {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+    font-weight: 700;
+  }
+  /* 3차 별점 필터: 완료 탭에서만 표시 */
+  .rating-row .pill {
+    height: 36px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 0 9px;
+    border-color: transparent;
+    background: var(--fill);
+  }
+  .rating-row .pill::before { inset: -4px -2px; }
+  .rating-row .pill.active {
+    background: var(--star-soft);
+    color: var(--star-ink);
+    border-color: var(--star-ink);
+    box-shadow: inset 0 0 0 1px var(--star-ink);
+  }
+
+  .search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    color: var(--faint);
+    pointer-events: none;
+    display: flex;
+  }
+  .search-input {
+    appearance: none;
+    border: none;
+    width: 100%;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    padding: 0 14px 0 40px;
+    outline: none;
+  }
+  .search-input::placeholder { color: var(--faint); }
+  .search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+
+  /* List card */
+  .list-card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .item-row {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    width: 100%;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    min-height: 60px;
+    transition: transform 120ms ease-out, background 120ms ease-out;
+  }
+  .item-row:active {
+    transform: scale(.985);
+    background: var(--fill);
+  }
+  .item-pic {
+    width: 36px;
+    height: 36px;
+    object-fit: contain;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .item-pic.has-photo {
+    width: 64px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--fill);
+  }
+  /* CSS 스프라이트 — posters/steam_sprite_1.jpg (8열 × 7행, 타일 240×112)에서 한 칸을 배경으로 잘라 보여 준다 */
+  .item-pic.has-photo.is-sprite {
+    display: block;
+    width: 64px;
+    height: 30px;
+    border-radius: 8px;
+    background-color: var(--fill);
+    background-image: url('posters/steam_sprite_1.jpg');
+    background-repeat: no-repeat;
+    background-size: 800% 700%;
+  }
+  /* 추천 탭 카드 */
+  .rec-row {
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-height: 60px;
+    min-width: 0;
+  }
+  .rec-pic {
+    width: 96px;
+    height: 58px;
+    border-radius: 10px;
+    object-fit: cover;
+    flex-shrink: 0;
+    background: var(--fill);
+    margin-top: 2px;
+  }
+  .rec-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .rec-add-btn {
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 120ms ease-out;
+  }
+  .rec-add-btn:active { transform: scale(.96); }
+  .rec-del-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: transform 120ms ease-out;
+  }
+  .rec-del-btn:active { transform: scale(.96); }
+  .rec-more-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin: 8px 4px 4px;
+    min-height: 46px;
+    border-radius: 14px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .rec-more-link:active { transform: scale(.98); }
+  .item-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .item-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .item-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+  .status-tag {
+    font-size: 12px;
+    font-weight: 600;
+    padding: 3px 9px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    background: var(--fill);
+    color: var(--quiet);
+  }
+  .status-tag.wish { color: var(--wish); background: var(--wish-soft); }
+  .status-tag.playing { color: var(--doing); background: var(--doing-soft); }
+  .status-tag.ended { color: var(--done); background: var(--done-soft); }
+  .status-tag.paused { color: var(--paused); background: var(--paused-soft); }
+  .item-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 12.5px;
+    color: var(--quiet);
+    min-width: 0;
+  }
+  .item-stars,
+  .item-time {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .item-stars {
+    color: var(--star);
+    font-weight: 600;
+  }
+  .item-note {
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+
+  .rating-group-head {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 14px 12px 2px;
+    margin-top: 2px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+    line-height: 1.3;
+  }
+  .rating-group-head:first-child { padding-top: 8px; }
+  .rating-group-star {
+    color: var(--star);
+    font-size: 14px;
+  }
+  .rating-group-count {
+    color: var(--quiet);
+    font-weight: 600;
+  }
+  .empty {
+    padding: 36px 16px;
+    text-align: center;
+    color: var(--quiet);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* Floating add button */
+  .fab-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: calc(16px + env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    z-index: 20;
+    padding: 0 16px;
+  }
+  .fab {
+    pointer-events: auto;
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    height: 48px;
+    padding: 0 22px;
+    border-radius: 999px;
+    box-shadow: 0 8px 28px rgb(0 0 0 / .18);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .fab:active { transform: scale(.97); }
+
+  /* Modal sheet */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / .45);
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 50;
+  }
+  .backdrop.open { display: flex; }
+  .sheet {
+    background: var(--card);
+    width: 100%;
+    max-width: 520px;
+    border-radius: 24px 24px 0 0;
+    padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+    box-shadow: 0 8px 28px rgb(0 0 0 / .2);
+    max-height: 90vh;
+    overflow-y: auto;
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+  }
+  @media (min-width: 640px) {
+    .backdrop { align-items: center; padding: 20px; }
+    .sheet { border-radius: 24px; padding: 24px; }
+  }
+
+  .sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .sheet-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .icon-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .icon-btn:active { transform: scale(.95); }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .field-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .seg-row {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 8px;
+  }
+  .seg-row.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .seg-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 44px;
+    height: 44px;
+    padding: 0 4px;
+    border-radius: 12px;
+    cursor: pointer;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: transform 120ms ease-out;
+  }
+  .seg-btn:active { transform: scale(.97); }
+  .seg-btn.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .seg-row.four .seg-btn { font-size: 14px; }
+
+  .tag-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-width: 0;
+  }
+  .tag-chip {
+    position: relative;
+    appearance: none;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+  }
+  .tag-chip::before {
+    content: "";
+    position: absolute;
+    inset: -4px -2px;
+  }
+  .tag-chip:active { transform: scale(.97); }
+  .tag-chip.active {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+    font-weight: 700;
+  }
+
+  .input, .textarea {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    border-radius: 12px;
+    padding: 12px 14px;
+    width: 100%;
+    outline: none;
+  }
+  .input { height: 46px; }
+  .textarea {
+    min-height: 84px;
+    resize: vertical;
+    line-height: 1.45;
+  }
+  .input:focus, .textarea:focus { box-shadow: 0 0 0 2px var(--key); }
+  .input::placeholder, .textarea::placeholder { color: var(--faint); }
+
+  .star-picker {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 4px;
+    min-width: 0;
+  }
+  .star-btn {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--faint);
+    width: 42px;
+    height: 44px;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    flex-shrink: 0;
+    transition: transform 120ms ease-out;
+  }
+  .star-btn::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+  }
+  .star-btn:active { transform: scale(.95); }
+  .star-wrap {
+    position: relative;
+    width: 20px;
+    height: 20px;
+    display: block;
+    pointer-events: none;
+  }
+  .star-base {
+    color: var(--faint);
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+  .star-fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 0%;
+    overflow: hidden;
+    color: var(--star);
+  }
+  .star-fill svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+  .star-btn.full .star-fill { width: 100%; }
+  .star-btn.half .star-fill { width: 50%; }
+  .star-val {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 30px;
+    text-align: center;
+  }
+  .star-clear {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13px;
+    padding: 0 8px;
+    height: 44px;
+    cursor: pointer;
+  }
+
+  .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+  }
+  .btn-primary {
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    height: 48px;
+    border-radius: 14px;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-primary:active { transform: scale(.98); }
+  .btn-danger {
+    appearance: none;
+    border: none;
+    background: var(--fill);
+    color: var(--red);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    height: 48px;
+    padding: 0 16px;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .btn-danger.armed {
+    background: var(--red);
+    color: #FFFFFF;
+  }
+  .btn-danger:active { transform: scale(.98); }
+
+  .glyph {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 380px) {
+    .hero { padding: 16px; }
+    .hero-stats { gap: 6px; }
+    .stat { padding: 10px 8px; }
+    .rec-pic { width: 84px; height: 52px; }
+  }
+  .hub-nav { display: flex; }
+  .hub-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 0 0 1px var(--fill);
+    transition: transform 120ms ease-out;
+  }
+  .hub-back:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="hub-nav" aria-label="사이트 이동">
+    <a class="hub-back" href="../">← 전체 앱</a>
+  </nav>
+  <section class="hero" aria-label="요약">
+    <div class="hero-top">
+      <div>
+        <h1 class="hero-title">내 게임 백로그</h1>
+        <p class="hero-sub">엔딩과 별점까지 한곳에 기록</p>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num" id="stat-all">0<span class="stat-unit">개</span></div>
+        <div class="stat-label">전체</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-playing">0<span class="stat-unit">개</span></div>
+        <div class="stat-label">하는 중</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-ended">0<span class="stat-unit">개</span></div>
+        <div class="stat-label">완료</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num" id="stat-avg">-</div>
+        <div class="stat-label">평균 ★</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="controls" aria-label="필터 및 검색">
+    <div class="tab-row" role="tablist" aria-label="상태">
+      <button class="chip active" data-tab="all" role="tab" aria-selected="true" type="button">전체</button>
+      <button class="chip" data-tab="wish" role="tab" aria-selected="false" type="button">찜</button>
+      <button class="chip" data-tab="playing" role="tab" aria-selected="false" type="button">하는 중</button>
+      <button class="chip" data-tab="ended" role="tab" aria-selected="false" type="button">완료</button>
+      <button class="chip" data-tab="paused" role="tab" aria-selected="false" type="button">잠시 중단</button>
+      <button class="chip" data-tab="rec" role="tab" aria-selected="false" type="button">추천 <span id="rec-count"></span></button>
+    </div>
+
+    <div class="sub-row filter-row" id="platform-row" aria-label="플랫폼 필터">
+      <span class="sub-label">플랫폼</span>
+      <div class="status-pills">
+        <button class="pill active" data-platform="all" type="button">전체</button>
+        <button class="pill" data-platform="steam" type="button">Steam · PC</button>
+        <button class="pill" data-platform="mobile" type="button">모바일</button>
+        <button class="pill" data-platform="console" type="button">콘솔</button>
+      </div>
+    </div>
+
+    <div class="sub-row filter-row rating-row" id="rating-row" style="display:none;" aria-label="별점 필터">
+      <span class="sub-label">별점</span>
+      <div class="status-pills" id="rating-pills">
+        <button class="pill active" data-rating="all" type="button">전체</button>
+        <button class="pill" data-rating="5.0" type="button">5.0</button>
+        <button class="pill" data-rating="4.5" type="button">4.5</button>
+        <button class="pill" data-rating="4.0" type="button">4.0</button>
+        <button class="pill" data-rating="le3.5" type="button">3.5 이하</button>
+        <button class="pill" data-rating="none" type="button">미평가</button>
+      </div>
+    </div>
+
+    <div class="search-wrap">
+      <span class="search-icon"><svg class="glyph" aria-hidden="true"><use href="#glyph-search"></use></svg></span>
+      <input class="search-input" id="search-input" type="search" placeholder="제목, 태그, 한줄평 검색">
+    </div>
+  </section>
+
+  <section class="list-card" id="list-card" aria-label="게임 목록"></section>
+</div>
+
+<div class="fab-wrap">
+  <button class="fab" id="add-btn" type="button">
+    <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+    새 게임 추가
+  </button>
+</div>
+
+<div class="backdrop" id="backdrop" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 class="sheet-title" id="sheet-title">새 게임 추가</h2>
+      <button class="icon-btn" id="close-sheet" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="form-title">게임 제목</label>
+      <input class="input" id="form-title" type="text" placeholder="예: ELDEN RING">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">플랫폼</div>
+      <div class="seg-row">
+        <button class="seg-btn active" type="button" data-form-platform="steam">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%222.5%22%20y%3D%224%22%20width%3D%2219%22%20height%3D%2212.5%22%20rx%3D%222%22%20fill%3D%22%234F6EF7%22%2F%3E%3Crect%20x%3D%224.5%22%20y%3D%226.2%22%20width%3D%2215%22%20height%3D%228.1%22%20rx%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M8.5%2019.5h7l1-2.8h-9z%22%20fill%3D%22%231E293B%22%2F%3E%3C%2Fsvg%3E" alt="" style="width:18px;height:18px;object-fit:contain;">Steam · PC
+        </button>
+        <button class="seg-btn" type="button" data-form-platform="mobile">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%227%22%20y%3D%222.5%22%20width%3D%2210%22%20height%3D%2219%22%20rx%3D%222.5%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%228.6%22%20y%3D%225%22%20width%3D%226.8%22%20height%3D%2212%22%20rx%3D%221%22%20fill%3D%22%2393C5FD%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2219%22%20r%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E" alt="" style="width:18px;height:18px;object-fit:contain;">모바일
+        </button>
+        <button class="seg-btn" type="button" data-form-platform="console">
+          <img src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7.2%207.5h9.6c2.4%200%204.2%201.8%204.6%204.2l.7%204.4c.3%201.7-.9%203-2.4%203-1%200-1.8-.5-2.5-1.4l-1.2-1.6H8l-1.2%201.6c-.7.9-1.5%201.4-2.5%201.4-1.5%200-2.7-1.3-2.4-3l.7-4.4C3%209.3%204.8%207.5%207.2%207.5z%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%226.4%22%20y%3D%2210.4%22%20width%3D%224%22%20height%3D%221.2%22%20rx%3D%22.6%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%227.8%22%20y%3D%229%22%20width%3D%221.2%22%20height%3D%224%22%20rx%3D%22.6%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2214.3%22%20cy%3D%2210.6%22%20r%3D%221%22%20fill%3D%22%23F87171%22%2F%3E%3Ccircle%20cx%3D%2216.2%22%20cy%3D%2212.4%22%20r%3D%221%22%20fill%3D%22%2360A5FA%22%2F%3E%3C%2Fsvg%3E" alt="" style="width:18px;height:18px;object-fit:contain;">콘솔
+        </button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">상태</div>
+      <div class="seg-row four">
+        <button class="seg-btn active" type="button" data-form-status="wish">찜</button>
+        <button class="seg-btn" type="button" data-form-status="playing">하는 중</button>
+        <button class="seg-btn" type="button" data-form-status="ended">완료</button>
+        <button class="seg-btn" type="button" data-form-status="paused">잠시 중단</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">장르 · 태그 (눌러서 선택)</div>
+      <div class="tag-chips" id="tag-chips">
+        <button class="tag-chip" type="button" data-tag="RPG" aria-pressed="false">RPG</button>
+        <button class="tag-chip" type="button" data-tag="액션" aria-pressed="false">액션</button>
+        <button class="tag-chip" type="button" data-tag="어드벤처" aria-pressed="false">어드벤처</button>
+        <button class="tag-chip" type="button" data-tag="오픈월드" aria-pressed="false">오픈월드</button>
+        <button class="tag-chip" type="button" data-tag="로그라이크" aria-pressed="false">로그라이크</button>
+        <button class="tag-chip" type="button" data-tag="퍼즐" aria-pressed="false">퍼즐</button>
+        <button class="tag-chip" type="button" data-tag="멀티" aria-pressed="false">멀티</button>
+        <button class="tag-chip" type="button" data-tag="협동" aria-pressed="false">협동</button>
+        <button class="tag-chip" type="button" data-tag="전략" aria-pressed="false">전략</button>
+        <button class="tag-chip" type="button" data-tag="시뮬레이션" aria-pressed="false">시뮬레이션</button>
+        <button class="tag-chip" type="button" data-tag="호러" aria-pressed="false">호러</button>
+        <button class="tag-chip" type="button" data-tag="인디" aria-pressed="false">인디</button>
+      </div>
+      <input class="input" id="form-tags-custom" type="text" placeholder="직접 입력 · 쉼표로 구분 (선택)">
+    </div>
+
+    <div class="field-group">
+      <div class="field-label">별점 · 별 왼쪽을 누르면 0.5점 (선택)</div>
+      <div class="star-picker" id="star-picker">
+        <button class="star-btn" type="button" data-star="1" aria-label="1점"><span class="star-wrap"><svg class="star-base"><use href="#glyph-star"></use></svg><span class="star-fill"><svg><use href="#glyph-star"></use></svg></span></span></button>
+        <button class="star-btn" type="button" data-star="2" aria-label="2점"><span class="star-wrap"><svg class="star-base"><use href="#glyph-star"></use></svg><span class="star-fill"><svg><use href="#glyph-star"></use></svg></span></span></button>
+        <button class="star-btn" type="button" data-star="3" aria-label="3점"><span class="star-wrap"><svg class="star-base"><use href="#glyph-star"></use></svg><span class="star-fill"><svg><use href="#glyph-star"></use></svg></span></span></button>
+        <button class="star-btn" type="button" data-star="4" aria-label="4점"><span class="star-wrap"><svg class="star-base"><use href="#glyph-star"></use></svg><span class="star-fill"><svg><use href="#glyph-star"></use></svg></span></span></button>
+        <button class="star-btn" type="button" data-star="5" aria-label="5점"><span class="star-wrap"><svg class="star-base"><use href="#glyph-star"></use></svg><span class="star-fill"><svg><use href="#glyph-star"></use></svg></span></span></button>
+        <span class="star-val" id="star-val">-</span>
+        <button class="star-clear" type="button" id="star-clear">지우기</button>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="form-time">플레이 시간 (선택)</label>
+      <input class="input" id="form-time" type="text" placeholder="예: 42시간 30분">
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="form-note">한 줄 감상 메모 (선택)</label>
+      <textarea class="textarea" id="form-note" placeholder="엔딩 소감이나 기억해 두고 싶은 점을 적어보세요"></textarea>
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn-danger" id="delete-btn" type="button" style="display:none;">삭제</button>
+      <button class="btn-primary" id="save-btn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const KEY_PREFIX = 'gb_item_';
+  const DELETED_PREFIX = 'gb_del_';
+
+  const PLATFORM_LABEL = { steam: 'Steam · PC', mobile: '모바일', console: '콘솔' };
+  const PLATFORM_PIC = {
+    steam: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%222.5%22%20y%3D%224%22%20width%3D%2219%22%20height%3D%2212.5%22%20rx%3D%222%22%20fill%3D%22%234F6EF7%22%2F%3E%3Crect%20x%3D%224.5%22%20y%3D%226.2%22%20width%3D%2215%22%20height%3D%228.1%22%20rx%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M8.5%2019.5h7l1-2.8h-9z%22%20fill%3D%22%231E293B%22%2F%3E%3C%2Fsvg%3E',
+    mobile: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%227%22%20y%3D%222.5%22%20width%3D%2210%22%20height%3D%2219%22%20rx%3D%222.5%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%228.6%22%20y%3D%225%22%20width%3D%226.8%22%20height%3D%2212%22%20rx%3D%221%22%20fill%3D%22%2393C5FD%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2219%22%20r%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E',
+    console: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7.2%207.5h9.6c2.4%200%204.2%201.8%204.6%204.2l.7%204.4c.3%201.7-.9%203-2.4%203-1%200-1.8-.5-2.5-1.4l-1.2-1.6H8l-1.2%201.6c-.7.9-1.5%201.4-2.5%201.4-1.5%200-2.7-1.3-2.4-3l.7-4.4C3%209.3%204.8%207.5%207.2%207.5z%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%226.4%22%20y%3D%2210.4%22%20width%3D%224%22%20height%3D%221.2%22%20rx%3D%22.6%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%227.8%22%20y%3D%229%22%20width%3D%221.2%22%20height%3D%224%22%20rx%3D%22.6%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2214.3%22%20cy%3D%2210.6%22%20r%3D%221%22%20fill%3D%22%23F87171%22%2F%3E%3Ccircle%20cx%3D%2216.2%22%20cy%3D%2212.4%22%20r%3D%221%22%20fill%3D%22%2360A5FA%22%2F%3E%3C%2Fsvg%3E'
+  };
+  const STATUS_LABEL = { wish: '찜', playing: '하는 중', ended: '완료', paused: '잠시 중단' };
+  const TAG_PRESETS = ['RPG', '액션', '어드벤처', '오픈월드', '로그라이크', '퍼즐', '멀티', '협동', '전략', '시뮬레이션', '호러', '인디'];
+
+  // Steam 라이브러리·찜 목록 연동으로 실제 소장·찜 게임은 모두 gb_item_* 저장 값으로 불러옵니다. (초기 샘플 없음 — 예전 찜 샘플 6종은 gb_item_steam_wish_*로 들어옴)
+  const STARTER_ITEMS = [];
+
+  const REC_DEL_PREFIX = 'gb_rec_del_';
+
+  // 게임 표지/배너 (posters/*.jpg, 240px 폭) — 키는 게임 제목
+  const POSTER_MAP = {
+    'Ori and the Will of the Wisps': 'posters/ori_will_of_the_wisps.jpg',
+    'It Takes Two': 'posters/it_takes_two.jpg',
+    'Terraria': 'posters/terraria.jpg',
+    'Stardew Valley': 'posters/stardew_valley.jpg',
+    'Core Keeper': 'posters/core_keeper.jpg',
+    'Grand Theft Auto V 레거시': 'posters/gta_v_legacy.jpg',
+    'The Binding of Isaac: Rebirth': 'posters/binding_of_isaac_rebirth.jpg',
+    'PUBG: BATTLEGROUNDS': 'posters/pubg_battlegrounds.jpg',
+    'Dying Light': 'posters/dying_light.jpg',
+    'Wallpaper Engine': 'posters/wallpaper_engine.jpg',
+    'Grand Theft Auto V 인핸스드': 'posters/gta_v_enhanced.jpg',
+    'Dying Light 2: Reloaded Edition': 'posters/dying_light_2.jpg',
+    'Lossless Scaling': 'posters/lossless_scaling.jpg',
+    'Castle Crashers': 'posters/castle_crashers.jpg',
+    'Lethal Company': 'posters/lethal_company.jpg',
+    'tModLoader': 'posters/tmodloader.jpg',
+    'Garry\'s Mod': 'posters/garrys_mod.jpg',
+    '산나비': 'posters/sannabi.jpg',
+    'Sons Of The Forest': 'posters/sons_of_the_forest.jpg',
+    'Red Dead Redemption 2': 'posters/red_dead_redemption_2.jpg',
+    'Human Fall Flat': 'posters/human_fall_flat.jpg',
+    'PEAK': 'posters/peak.jpg',
+    'Left 4 Dead 2': 'posters/left_4_dead_2.jpg',
+    'Ori and the Blind Forest: Definitive Edition': 'posters/ori_blind_forest_de.jpg',
+    'Zombie Army 4: Dead War': 'posters/zombie_army_4.jpg',
+    'Project Zomboid': 'posters/project_zomboid.jpg',
+    'A Way Out': 'posters/a_way_out.jpg',
+    'Split Fiction': 'posters/split_fiction.jpg',
+    'Dying Light: The Beast': 'posters/dying_light_the_beast.jpg',
+    'Wuthering Waves': 'posters/wuthering_waves.jpg',
+    'ARK: Survival Evolved': 'posters/ark_survival_evolved.jpg',
+    'Styx: Shards of Darkness': 'posters/styx_shards_of_darkness.jpg',
+    'Cyberpunk 2077': 'posters/cyberpunk_2077.jpg',
+    'Sea of Thieves: 2026 Edition': 'posters/sea_of_thieves_2026.jpg',
+    'DogeFight': 'posters/dogefight.jpg',
+    'Burg': 'posters/burg.jpg',
+    'Project Winter': 'posters/project_winter.jpg',
+    'KYORA': 'posters/kyora.jpg',
+    'DON\'T GET GOT': 'posters/dont_get_got.jpg',
+    'Together After Dark': 'posters/together_after_dark.jpg',
+    'ELDEN RING': 'posters/elden_ring.jpg',
+    'Gretel & Hansel': 'posters/gretel_hansel.jpg',
+    'MONSTER HUNTER RISE': 'posters/monster_hunter_rise.jpg',
+    'SOS OPS!': 'posters/sos_ops.jpg',
+    'Monster Hunter: World': 'posters/monster_hunter_world.jpg',
+    'Palworld / 팰월드': 'posters/palworld.jpg',
+    '데이브 더 다이버': 'posters/dave_the_diver.jpg',
+    'Stray': 'posters/stray.jpg',
+    '서브노티카: 빌로우 제로': 'posters/subnautica_below_zero.jpg',
+    'Satisfactory': 'posters/satisfactory.jpg',
+    'Kerbal Space Program': 'posters/kerbal_space_program.jpg',
+    '아머드 코어 VI 루비콘의 화염': 'posters/armored_core_vi.jpg',
+    'Risk of Rain 2': 'posters/risk_of_rain_2.jpg',
+    'Monster Hunter Wilds': 'posters/monster_hunter_wilds.jpg',
+    'Sea of Stars': 'posters/sea_of_stars.jpg',
+    '페르소나4 더 골든': 'posters/persona_4_golden.jpg',
+    '메타포: 리판타지오': 'posters/metaphor_refantazio.jpg',
+    'CrossCode': 'posters/crosscode.jpg',
+    'Hi-Fi RUSH': 'posters/hi_fi_rush.jpg',
+    'ENDER MAGNOLIA: Bloom in the Mist': 'posters/ender_magnolia.jpg',
+    'Loop Hero': 'posters/loop_hero.jpg',
+    'Moonlighter': 'posters/moonlighter.jpg',
+    'Skul: The Hero Slayer': 'posters/skul_the_hero_slayer.jpg',
+    'Into the Breach': 'posters/into_the_breach.jpg',
+    'Grounded': 'posters/grounded.jpg',
+    'Phasmophobia': 'posters/phasmophobia.jpg',
+    'Unrailed!': 'posters/unrailed.jpg',
+    'Ghost Trick': 'posters/ghost_trick.jpg',
+    'DREDGE': 'posters/dredge.jpg',
+    'The Witness': 'posters/the_witness.jpg',
+    '젤다의 전설: 티어스 오브 더 킹덤': 'posters/zelda_totk.jpg',
+    '슈퍼 마리오브라더스 원더': 'posters/super_mario_bros_wonder.jpg',
+    '메트로이드 드레드': 'posters/metroid_dread.jpg',
+    '별의 커비 디스커버리': 'posters/kirby_forgotten_land.jpg',
+    '젠레스 존 제로': 'posters/zenless_zone_zero.jpg',
+    'Among Us': 'posters/among_us.jpg',
+    '마블스냅': 'posters/marvel_snap.jpg'
+  };
+
+  // 2026-12-20 — 포스터 파일이 없던 51개 게임의 Steam header_image(240×112)를 1장으로 묶은 CSS 스프라이트
+  // posters/steam_sprite_1.jpg = 8열 × 7행 (1920×784). 값은 [열, 행] (0부터). 배경 크기는 CSS에서 800% 700%.
+  const SPRITE_COLS = 8;
+  const SPRITE_ROWS = 7;
+  const SPRITE_MAP = {
+    'Left 4 Dead': [0, 0],
+    'Tomb Raider': [1, 0],
+    'Batman™: Arkham Origins': [2, 0],
+    'PAYDAY 2': [3, 0],
+    'No More Room in Hell': [4, 0],
+    'Euro Truck Simulator 2': [5, 0],
+    'The Forest': [6, 0],
+    'Ori and the Blind Forest': [7, 0],
+    'Enter the Gungeon': [0, 1],
+    'Don\'t Starve Together': [1, 1],
+    '프로스트펑크': [2, 1],
+    'Poly Bridge': [3, 1],
+    'Dead Island Riptide Definitive Edition': [4, 1],
+    'Rise of the Tomb Raider': [5, 1],
+    'Undertale': [6, 1],
+    'ARK: Survival Of The Fittest': [7, 1],
+    'PICO PARK:Classic Edition': [0, 2],
+    'Totally Accurate Battle Simulator': [1, 2],
+    'Warhammer: Vermintide 2': [2, 2],
+    'Mirror': [3, 2],
+    'Hand Simulator': [4, 2],
+    'Drunken Wrestlers 2': [5, 2],
+    'We Were Here Too': [6, 2],
+    'SAS: Zombie Assault 4': [7, 2],
+    'Shadow of the Tomb Raider': [0, 3],
+    'Death\'s Door': [1, 3],
+    'Reventure': [2, 3],
+    '불과 얼음의 춤 (A Dance of Fire and Ice)': [3, 3],
+    'ALTF4': [4, 3],
+    'Apex 레전드™': [5, 3],
+    'Tell Me Why': [6, 3],
+    'Puzzle Together': [7, 3],
+    'Just Act Natural': [0, 4],
+    'Capcom Arcade Stadium': [1, 4],
+    'Goose Goose Duck': [2, 4],
+    'POLE': [3, 4],
+    'Brotato': [4, 4],
+    'One-armed cook': [5, 4],
+    'VEILED EXPERTS FINAL BETA': [6, 4],
+    'Dark and Darker': [7, 4],
+    'THE FINALS': [0, 5],
+    'THE FINALS PLAYTEST': [1, 5],
+    'One-armed robber': [2, 5],
+    'Delta Force Alpha Test': [3, 5],
+    'The Bonerooms': [4, 5],
+    '블루 아카이브': [5, 5],
+    'PUKEY GODDESS SHOT TRICK': [6, 5],
+    'Stitchlings': [7, 5],
+    'Gang of Frogs Playtest': [0, 6],
+    'Fancy Haptics': [1, 6],
+    'Dub Night Live': [2, 6]
+  };
+
+  // 2026-12-20 2차 배치 — 추천 게임 30편 (rec_gb1~rec_gb30, 전편 15세 이용가 이하)
+  const RECOMMENDED_ITEMS = [
+    { id: 'rec_gb1', appid: 1332010, title: 'Stray', platform: 'steam', tags: ['어드벤처', 'SF', '인디'], note: '12세 이용가 · 말을 할 줄 모르는 고양이가 되어 네온빛 사이버펑크 도시를 누비며 로봇 친구와 집으로 돌아갈 길을 찾는 SF 어드벤처' },
+    { id: 'rec_gb2', appid: 848450, title: '서브노티카: 빌로우 제로', platform: 'steam', tags: ['어드벤처', '시뮬레이션', 'SF'], note: '12세 이용가 · 얼어붙은 외계 바다 행성에서 잠수하고 기지를 지으며 수수께끼를 파헤치는 SF 생존 어드벤처' },
+    { id: 'rec_gb3', appid: 526870, title: 'Satisfactory', platform: 'steam', tags: ['시뮬레이션', '전략', 'SF'], note: '12세 이용가 · 외계 행성에 공장을 짓고 컨베이어와 기차로 생산 라인을 자동화하는 1인칭 공장 시뮬레이션' },
+    { id: 'rec_gb4', appid: 220200, title: 'Kerbal Space Program', platform: 'steam', tags: ['시뮬레이션', 'SF'], note: '전체이용가 · 초록 꼬마 우주비행사와 함께 로켓을 직접 조립해 태양계 곳곳을 개척하는 우주 시뮬레이션' },
+    { id: 'rec_gb5', appid: 1888160, title: '아머드 코어 VI 루비콘의 화염', platform: 'steam', tags: ['액션', 'SF'], note: '12세 이용가 · 거대 메카를 조종해 불타는 행성 루비콘에서 고속 전투를 벌이는 프롬소프트의 SF 액션' },
+    { id: 'rec_gb6', appid: 632360, title: 'Risk of Rain 2', platform: 'steam', tags: ['액션', '로그라이크', '협동'], note: '12세 이용가 · 매번 달라지는 외계 행성에서 아이템을 쌓아 올리며 친구와 함께 버티는 SF 로그라이트 슈터' },
+    { id: 'rec_gb7', appid: 2246340, title: 'Monster Hunter Wilds', platform: 'steam', tags: ['액션', 'RPG', '협동'], note: '15세 이용가 · 변화무쌍한 자연을 무대로 거대 몬스터를 사냥하는 몬스터 헌터 시리즈 최신 액션 RPG' },
+    { id: 'rec_gb8', appid: 1244090, title: 'Sea of Stars', platform: 'steam', tags: ['RPG', '어드벤처', '인디'], note: '12세 이용가 · 태양과 달의 힘을 이어받은 두 아이의 모험을 그린 턴제 JRPG, 픽셀 아트와 음악이 인상적' },
+    { id: 'rec_gb9', appid: 1113000, title: '페르소나4 더 골든', platform: 'steam', tags: ['RPG', '추리'], note: '15세 이용가 · 시골 마을의 연쇄 살인 사건을 파헤치는 고교생들의 1년을 그린 학원 미스터리 JRPG' },
+    { id: 'rec_gb10', appid: 2679460, title: '메타포: 리판타지오', platform: 'steam', tags: ['RPG', '어드벤처'], note: '15세 이용가 · 왕이 죽은 판타지 왕국에서 왕좌를 노리는 주인공 일행의 여정을 그린 아틀러스의 판타지 RPG' },
+    { id: 'rec_gb11', appid: 368340, title: 'CrossCode', platform: 'steam', tags: ['RPG', '액션', '퍼즐'], note: '12세 이용가 · 가상현실 MMO 세계를 무대로 빠른 손맛의 액션과 퍼즐 던전을 풀어 나가는 액션 RPG' },
+    { id: 'rec_gb12', appid: 1817230, title: 'Hi-Fi RUSH', platform: 'steam', tags: ['액션', '인디'], note: '12세 이용가 · 리듬에 맞춰 적을 때려부수는 경쾌한 액션, 음악과 전투 박자가 통째로 맞물린다' },
+    { id: 'rec_gb13', appid: 2725260, title: 'ENDER MAGNOLIA: Bloom in the Mist', platform: 'steam', tags: ['액션', '어드벤처', 'RPG'], note: '15세 이용가 · 인공생명체 호문쿨루스가 된 소녀가 멸망 직전의 세계를 여행하는 다크 판타지 메트로배니아' },
+    { id: 'rec_gb14', appid: 1282730, title: 'Loop Hero', platform: 'steam', tags: ['로그라이크', '전략', '인디'], note: '전체이용가 · 카드를 놓아 길을 만들면 영웅이 알아서 싸운다, 시간의 루프를 끊는 로그라이크' },
+    { id: 'rec_gb15', appid: 606150, title: 'Moonlighter', platform: 'steam', tags: ['액션', 'RPG', '시뮬레이션'], note: '전체이용가 · 낮에는 가게를 열어 아이템을 팔고 밤에는 던전에 들어가 모험하는 로그라이트 경영 액션 RPG' },
+    { id: 'rec_gb16', appid: 1147560, title: 'Skul: The Hero Slayer', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '12세 이용가 · 머리에 쓰는 해골마다 능력이 바뀌는 스컬이 되어 싸우는 국산 로그라이트 액션' },
+    { id: 'rec_gb17', appid: 590380, title: 'Into the Breach', platform: 'steam', tags: ['전략', '로그라이크', 'SF'], note: '12세 이용가 · 거대 괴수에 맞서 소형 메카 부대를 이끄는, 한 수 한 수가 치열한 턴제 전략 로그라이크' },
+    { id: 'rec_gb18', appid: 962130, title: 'Grounded', platform: 'steam', tags: ['어드벤처', '협동', '시뮬레이션'], note: '12세 이용가 · 몸이 개미만큼 작아진 아이들이 거대해진 정원에서 살아남는 4인 협동 생존 어드벤처' },
+    { id: 'rec_gb19', appid: 739630, title: 'Phasmophobia', platform: 'steam', tags: ['협동', '멀티', '호러'], note: '15세 이용가 · 친구들과 유령의 집을 조사하고 증거를 모아 귀신을 쫓는 4인 협동 공포 게임' },
+    { id: 'rec_gb20', appid: 1016920, title: 'Unrailed!', platform: 'steam', tags: ['협동', '멀티', '인디'], note: '전체이용가 · 멈추지 않는 기차를 지키려고 친구들과 레일을 깔며 허둥대는 협동 파티 게임' },
+    { id: 'rec_gb21', appid: 1967430, title: 'Ghost Trick', platform: 'steam', tags: ['어드벤처', '퍼즐', '추리'], note: '12세 이용가 · 죽은 영혼이 시간을 되돌리는 능력으로 자신의 살인 사건을 풀어 가는 추리 어드벤처' },
+    { id: 'rec_gb22', appid: 1562430, title: 'DREDGE', platform: 'steam', tags: ['어드벤처', 'RPG', '인디'], note: '15세 이용가 · 조용한 어촌 마을에서 낚시를 하며 수면 아래의 기이한 비밀을 파헤치는 어드벤처' },
+    { id: 'rec_gb23', appid: 210970, title: 'The Witness', platform: 'steam', tags: ['퍼즐', '어드벤처'], note: '전체이용가 · 아름다운 무인도 전체가 하나의 퍼즐로 얽힌 1인칭 퍼즐 어드벤처의 명작' },
+    { id: 'rec_gb24', title: '젤다의 전설: 티어스 오브 더 킹덤', platform: 'console', tags: ['액션', '어드벤처', '오픈월드'], note: '12세 이용가 · 하늘과 땅, 지하까지 이어지는 하이랄을 누비며 잃어버린 왕국을 되찾는 오픈월드 어드벤처' },
+    { id: 'rec_gb25', title: '슈퍼 마리오브라더스 원더', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 원더플라워에 닿을 때마다 변하는 기발한 코스를 최대 4명이 함께 달리는 2D 마리오 신작' },
+    { id: 'rec_gb26', title: '메트로이드 드레드', platform: 'console', tags: ['액션', '어드벤처'], note: '12세 이용가 · 미지의 행성에서 무적의 E.M.M.I.에게 쫓기며 탐험하는 메트로이드 시리즈 최신 2D 액션' },
+    { id: 'rec_gb27', title: '별의 커비 디스커버리', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 문명과 자연이 뒤섞인 새로운 세계에서 잃어버린 웨이들 디를 구하는 3D 액션, 2인 협동 지원' },
+    { id: 'rec_gb28', title: '젠레스 존 제로', platform: 'mobile', tags: ['액션', 'RPG', '오픈월드'], note: '15세 이용가 · 도시 뉴에리두를 무대로 호요버스가 만든 스타일리시 액션 RPG (PC·PS5 크로스플랫폼)' },
+    { id: 'rec_gb29', title: 'Among Us', platform: 'mobile', tags: ['멀티', '협동', '추리'], note: '15세 이용가 · 우주선에 숨어든 임포스터를 찾아내는 최대 15인 소셜 추리 파티 게임 (PC·콘솔 크로스플랫폼)' },
+    { id: 'rec_gb30', title: '마블스냅', platform: 'mobile', tags: ['전략', '멀티'], note: '12세 이용가 · 마블 히어로 카드로 세 지역을 두고 짧고 빠르게 겨루는 3분 수집형 카드 배틀 (PC 크로스플랫폼)' }
+  ];
+
+  const savedTab = sessionStorage.getItem('gb_filter_tab');
+  let filterTab = ['all', 'wish', 'playing', 'ended', 'paused', 'rec'].includes(savedTab) ? savedTab : 'all';
+  const savedPlatform = sessionStorage.getItem('gb_filter_platform');
+  let filterPlatform = ['all', 'steam', 'mobile', 'console'].includes(savedPlatform) ? savedPlatform : 'all';
+  const savedRating = sessionStorage.getItem('gb_filter_rating');
+  let filterRating = ['all', '5.0', '4.5', '4.0', 'le3.5', 'none'].includes(savedRating) ? savedRating : 'all';
+  let searchQuery = '';
+
+  let editingId = null;
+  let formPlatform = 'steam';
+  let formStatus = 'wish';
+  let formRating = 0;
+  let formTags = new Set();
+  let deleteArmed = false;
+
+  function loadItems() {
+    const map = new Map();
+    for (const s of STARTER_ITEMS) {
+      if (!localStorage.getItem(DELETED_PREFIX + s.id)) {
+        map.set(s.id, { ...s, tags: [...s.tags] });
+      }
+    }
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(KEY_PREFIX)) {
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.id && !localStorage.getItem(DELETED_PREFIX + obj.id)) {
+            map.set(obj.id, obj);
+          }
+        } catch (_) {}
+      }
+    }
+    const order = { playing: 0, wish: 1, paused: 2, ended: 3 };
+    return Array.from(map.values()).sort((a, b) => {
+      const oa = order[a.status] !== undefined ? order[a.status] : 9;
+      const ob = order[b.status] !== undefined ? order[b.status] : 9;
+      if (oa !== ob) return oa - ob;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+  }
+
+  function loadRecs() {
+    return RECOMMENDED_ITEMS.filter(r => !localStorage.getItem(REC_DEL_PREFIX + r.id));
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function spriteStyle(pos) {
+    const x = SPRITE_COLS > 1 ? (pos[0] / (SPRITE_COLS - 1)) * 100 : 0;
+    const y = SPRITE_ROWS > 1 ? (pos[1] / (SPRITE_ROWS - 1)) * 100 : 0;
+    return `background-position:${x.toFixed(4)}% ${y.toFixed(4)}%;`;
+  }
+
+  function buildItemRow(item) {
+    const platformLabel = PLATFORM_LABEL[item.platform] || '';
+    const itemPoster = POSTER_MAP[item.title] || '';
+    const itemSprite = itemPoster ? null : (SPRITE_MAP[item.title] || null);
+    const pic = itemPoster || PLATFORM_PIC[item.platform] || PLATFORM_PIC.steam;
+    const picCls = itemPoster || itemSprite ? 'item-pic has-photo' : 'item-pic';
+    const picHtml = itemPoster
+      ? `<img class="${picCls}" src="${pic}" alt="" loading="lazy">`
+      : itemSprite
+        ? `<span class="${picCls} is-sprite" style="${spriteStyle(itemSprite)}" aria-hidden="true"></span>`
+        : `<img class="${picCls}" src="${pic}" alt="" loading="lazy">`;
+    const statusCls = STATUS_LABEL[item.status] ? item.status : 'wish';
+    const statusText = STATUS_LABEL[item.status] || '찜';
+    const tags = Array.isArray(item.tags) ? item.tags : [];
+
+    const metaParts = [];
+    if (platformLabel) metaParts.push(`<span>${escapeHtml(platformLabel)}</span>`);
+    if (tags.length) metaParts.push(`<span class="item-tags">${escapeHtml(tags.join(' · '))}</span>`);
+    if (Number(item.rating) > 0) {
+      metaParts.push(`<span class="item-stars"><svg class="glyph" style="width:13px;height:13px;"><use href="#glyph-star"></use></svg>${Number(item.rating).toFixed(1)}</span>`);
+    }
+    if (item.playtime) {
+      metaParts.push(`<span class="item-time"><svg class="glyph" style="width:13px;height:13px;"><use href="#glyph-clock"></use></svg>${escapeHtml(item.playtime)}</span>`);
+    }
+    const metaHtml = metaParts.length ? `<div class="item-meta">${metaParts.join('')}</div>` : '';
+    const noteHtml = item.note ? `<div class="item-note">${escapeHtml(item.note)}</div>` : '';
+
+    return `
+        <button class="item-row" type="button" data-id="${escapeHtml(item.id)}">
+          ${picHtml}
+          <div class="item-body">
+            <div class="item-head">
+              <span class="item-title">${escapeHtml(item.title)}</span>
+              <span class="status-tag ${statusCls}">${statusText}</span>
+            </div>
+            ${metaHtml}
+            ${noteHtml}
+          </div>
+        </button>
+      `;
+  }
+
+  function buildRecRow(rec) {
+    const platformLabel = PLATFORM_LABEL[rec.platform] || '';
+    const pic = POSTER_MAP[rec.title] || PLATFORM_PIC[rec.platform] || PLATFORM_PIC.steam;
+    const tags = Array.isArray(rec.tags) ? rec.tags : [];
+    const metaParts = [];
+    if (platformLabel) metaParts.push(`<span>${escapeHtml(platformLabel)}</span>`);
+    if (tags.length) metaParts.push(`<span class="item-tags">${escapeHtml(tags.join(' · '))}</span>`);
+
+    return `
+        <div class="rec-row" data-rec-id="${escapeHtml(rec.id)}">
+          <img class="rec-pic" src="${pic}" alt="" loading="lazy">
+          <div class="item-body">
+            <div class="item-head">
+              <span class="item-title">${escapeHtml(rec.title)}</span>
+            </div>
+            <div class="item-meta">${metaParts.join('')}</div>
+            <div class="item-note">${escapeHtml(rec.note || '')}</div>
+            <div class="rec-actions">
+              <button class="rec-add-btn" type="button" data-rec-add="${escapeHtml(rec.id)}">+ 담기</button>
+              <button class="rec-del-btn" type="button" data-rec-del="${escapeHtml(rec.id)}">
+                <svg class="glyph" style="width:15px;height:15px;" aria-hidden="true"><use href="#glyph-x"></use></svg>지우기
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+  }
+
+  function render() {
+    const items = loadItems();
+    const recs = loadRecs();
+
+    const totalCount = items.length;
+    const playingCount = items.filter(x => x.status === 'playing').length;
+    const endedCount = items.filter(x => x.status === 'ended').length;
+    const rated = items.filter(x => Number(x.rating) > 0);
+    const avg = rated.length ? rated.reduce((sum, x) => sum + Number(x.rating), 0) / rated.length : 0;
+
+    document.getElementById('stat-all').innerHTML = `${totalCount}<span class="stat-unit">개</span>`;
+    document.getElementById('stat-playing').innerHTML = `${playingCount}<span class="stat-unit">개</span>`;
+    document.getElementById('stat-ended').innerHTML = `${endedCount}<span class="stat-unit">개</span>`;
+    document.getElementById('stat-avg').textContent = rated.length ? avg.toFixed(1) : '-';
+    document.getElementById('rec-count').textContent = recs.length ? recs.length : '';
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      const on = btn.dataset.tab === filterTab;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', String(on));
+    });
+    document.querySelectorAll('[data-platform]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.platform === filterPlatform);
+    });
+    document.querySelectorAll('[data-rating]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.rating === filterRating);
+    });
+    document.getElementById('rating-row').style.display = filterTab === 'ended' ? 'flex' : 'none';
+
+    const q = searchQuery.trim().toLowerCase();
+    const listEl = document.getElementById('list-card');
+
+    if (filterTab === 'rec') {
+      const moreLink = '';
+      const filteredRecs = recs.filter(r => {
+        if (filterPlatform !== 'all' && r.platform !== filterPlatform) return false;
+        if (q) {
+          const hay = `${r.title} ${PLATFORM_LABEL[r.platform] || ''} ${(Array.isArray(r.tags) ? r.tags : []).join(' ')} ${r.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      if (filteredRecs.length === 0) {
+        listEl.innerHTML = `<div class="empty">조건에 맞는 추천 게임이 없어요.<br>필터를 바꿔 보세요.</div>${moreLink}`;
+        return;
+      }
+      listEl.innerHTML = filteredRecs.map(buildRecRow).join('') + moreLink;
+      return;
+    }
+
+    const filtered = items.filter(item => {
+      if (filterTab !== 'all' && item.status !== filterTab) return false;
+      if (filterPlatform !== 'all' && item.platform !== filterPlatform) return false;
+      if (filterTab === 'ended' && filterRating !== 'all') {
+        const r = Number(item.rating) || 0;
+        if (filterRating === 'none') { if (r > 0) return false; }
+        else if (filterRating === 'le3.5') { if (!(r > 0 && r <= 3.5)) return false; }
+        else if (r !== Number(filterRating)) return false;
+      }
+      if (q) {
+        const hay = `${item.title} ${PLATFORM_LABEL[item.platform] || ''} ${(Array.isArray(item.tags) ? item.tags : []).join(' ')} ${item.note || ''} ${item.playtime || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="empty">조건에 맞는 게임이 없어요.<br>필터를 바꾸거나 아래 <b>새 게임 추가</b>를 눌러 보세요.</div>`;
+      return;
+    }
+
+    if (filterTab === 'ended') {
+      const ratingKeyOf = it => {
+        const r = Number(it.rating) || 0;
+        return r > 0 ? r.toFixed(1) : 'none';
+      };
+      const sorted = filtered
+        .map((it, idx) => ({ it, idx }))
+        .sort((a, b) => {
+          const ra = Number(a.it.rating) || 0;
+          const rb = Number(b.it.rating) || 0;
+          const va = ra > 0 ? ra : -1;
+          const vb = rb > 0 ? rb : -1;
+          if (va !== vb) return vb - va;
+          const ta = a.it.updatedAt || 0;
+          const tb = b.it.updatedAt || 0;
+          if (ta !== tb) return tb - ta;
+          return a.idx - b.idx;
+        })
+        .map(x => x.it);
+      const counts = new Map();
+      sorted.forEach(it => {
+        const key = ratingKeyOf(it);
+        counts.set(key, (counts.get(key) || 0) + 1);
+      });
+      const chunks = [];
+      let lastKey = null;
+      sorted.forEach(it => {
+        const key = ratingKeyOf(it);
+        if (key !== lastKey) {
+          lastKey = key;
+          const label = key === 'none' ? '미평가' : key;
+          chunks.push(`<div class="rating-group-head"><span class="rating-group-star" aria-hidden="true">★</span><span>${label}</span><span class="rating-group-count">(${counts.get(key)}개)</span></div>`);
+        }
+        chunks.push(buildItemRow(it));
+      });
+      listEl.innerHTML = chunks.join('');
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(item => buildItemRow(item)).join('');
+  }
+
+  function syncSheetControls() {
+    document.querySelectorAll('[data-form-platform]').forEach(b => {
+      b.classList.toggle('active', b.dataset.formPlatform === formPlatform);
+    });
+    document.querySelectorAll('[data-form-status]').forEach(b => {
+      b.classList.toggle('active', b.dataset.formStatus === formStatus);
+    });
+    document.querySelectorAll('#tag-chips .tag-chip').forEach(b => {
+      const on = formTags.has(b.dataset.tag);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    document.querySelectorAll('#star-picker .star-btn').forEach(b => {
+      const n = Number(b.dataset.star);
+      b.classList.toggle('full', formRating >= n);
+      b.classList.toggle('half', formRating >= n - 0.5 && formRating < n);
+    });
+    document.getElementById('star-val').textContent = formRating > 0 ? formRating.toFixed(1) : '-';
+  }
+
+  function collectTags() {
+    const out = [];
+    document.querySelectorAll('#tag-chips .tag-chip').forEach(b => {
+      if (b.classList.contains('active')) out.push(b.dataset.tag);
+    });
+    const custom = document.getElementById('form-tags-custom').value.split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    for (const t of custom) {
+      if (!out.includes(t)) out.push(t);
+    }
+    return out;
+  }
+
+  function openSheet(item) {
+    deleteArmed = false;
+    const delBtn = document.getElementById('delete-btn');
+    delBtn.classList.remove('armed');
+    delBtn.textContent = '삭제';
+
+    if (item) {
+      editingId = item.id;
+      document.getElementById('sheet-title').textContent = '게임 수정';
+      formPlatform = PLATFORM_LABEL[item.platform] ? item.platform : 'steam';
+      formStatus = STATUS_LABEL[item.status] ? item.status : 'wish';
+      formRating = Number(item.rating || 0);
+      const itemTags = Array.isArray(item.tags) ? item.tags : [];
+      formTags = new Set(itemTags.filter(t => TAG_PRESETS.includes(t)));
+      document.getElementById('form-tags-custom').value = itemTags.filter(t => !TAG_PRESETS.includes(t)).join(', ');
+      document.getElementById('form-title').value = item.title || '';
+      document.getElementById('form-time').value = item.playtime || '';
+      document.getElementById('form-note').value = item.note || '';
+      delBtn.style.display = 'inline-flex';
+    } else {
+      editingId = null;
+      document.getElementById('sheet-title').textContent = '새 게임 추가';
+      formPlatform = filterPlatform !== 'all' ? filterPlatform : 'steam';
+      formStatus = ['wish', 'playing', 'ended', 'paused'].includes(filterTab) ? filterTab : 'wish';
+      formRating = 0;
+      formTags = new Set();
+      document.getElementById('form-tags-custom').value = '';
+      document.getElementById('form-title').value = '';
+      document.getElementById('form-time').value = '';
+      document.getElementById('form-note').value = '';
+      delBtn.style.display = 'none';
+    }
+    syncSheetControls();
+    document.getElementById('backdrop').classList.add('open');
+  }
+
+  function closeSheet() {
+    document.getElementById('backdrop').classList.remove('open');
+  }
+
+  document.querySelectorAll('[data-tab]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterTab = btn.dataset.tab;
+      sessionStorage.setItem('gb_filter_tab', filterTab);
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-platform]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterPlatform = btn.dataset.platform;
+      sessionStorage.setItem('gb_filter_platform', filterPlatform);
+      render();
+    });
+  });
+
+  document.querySelectorAll('[data-rating]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      filterRating = btn.dataset.rating;
+      sessionStorage.setItem('gb_filter_rating', filterRating);
+      render();
+    });
+  });
+
+  document.getElementById('search-input').addEventListener('input', e => {
+    searchQuery = e.target.value;
+    render();
+  });
+
+  document.getElementById('list-card').addEventListener('click', e => {
+    const addRecBtn = e.target.closest('[data-rec-add]');
+    if (addRecBtn) {
+      const recId = addRecBtn.dataset.recAdd;
+      const rec = RECOMMENDED_ITEMS.find(x => x.id === recId);
+      if (rec) {
+        const newId = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+        const obj = {
+          id: newId,
+          title: rec.title,
+          platform: rec.platform,
+          status: 'wish',
+          tags: rec.tags,
+          rating: 0,
+          playtime: '',
+          note: rec.note,
+          updatedAt: Date.now()
+        };
+        localStorage.setItem(KEY_PREFIX + newId, JSON.stringify(obj));
+        localStorage.setItem(REC_DEL_PREFIX + recId, '1');
+        if (rec.platform === 'steam') {
+          localStorage.setItem('gb_steam_wish_pending_' + rec.id, JSON.stringify({
+            id: rec.id,
+            appid: rec.appid || null,
+            title: rec.title,
+            addedAt: Date.now()
+          }));
+        }
+        render();
+      }
+      return;
+    }
+
+    const delRecBtn = e.target.closest('[data-rec-del]');
+    if (delRecBtn) {
+      localStorage.setItem(REC_DEL_PREFIX + delRecBtn.dataset.recDel, '1');
+      render();
+      return;
+    }
+
+    const row = e.target.closest('.item-row');
+    if (!row) return;
+    const id = row.dataset.id;
+    const item = loadItems().find(x => x.id === id);
+    if (item) openSheet(item);
+  });
+
+  document.getElementById('add-btn').addEventListener('click', () => openSheet(null));
+  document.getElementById('close-sheet').addEventListener('click', closeSheet);
+  document.getElementById('backdrop').addEventListener('click', e => {
+    if (e.target.id === 'backdrop') closeSheet();
+  });
+
+  document.querySelectorAll('[data-form-platform]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      formPlatform = btn.dataset.formPlatform;
+      syncSheetControls();
+    });
+  });
+  document.querySelectorAll('[data-form-status]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      formStatus = btn.dataset.formStatus;
+      syncSheetControls();
+    });
+  });
+  document.querySelectorAll('#tag-chips .tag-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const tag = btn.dataset.tag;
+      if (formTags.has(tag)) formTags.delete(tag);
+      else formTags.add(tag);
+      syncSheetControls();
+    });
+  });
+  document.querySelectorAll('#star-picker .star-btn').forEach(btn => {
+    btn.addEventListener('click', e => {
+      const n = Number(btn.dataset.star);
+      const rect = btn.getBoundingClientRect();
+      const isLeftHalf = e.clientX && (e.clientX - rect.left) < rect.width / 2;
+      let next = isLeftHalf ? n - 0.5 : n;
+      if (formRating === next) {
+        next = (next === n) ? n - 0.5 : 0;
+      }
+      formRating = next;
+      syncSheetControls();
+    });
+  });
+  document.getElementById('star-clear').addEventListener('click', () => {
+    formRating = 0;
+    syncSheetControls();
+  });
+
+  document.getElementById('save-btn').addEventListener('click', () => {
+    const titleInput = document.getElementById('form-title');
+    const title = titleInput.value.trim();
+    if (!title) {
+      titleInput.focus();
+      return;
+    }
+    const id = editingId || ('item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6));
+    const obj = {
+      id,
+      title,
+      platform: formPlatform,
+      status: formStatus,
+      tags: collectTags(),
+      rating: formRating,
+      playtime: document.getElementById('form-time').value.trim(),
+      note: document.getElementById('form-note').value.trim(),
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(KEY_PREFIX + id, JSON.stringify(obj));
+    localStorage.removeItem(DELETED_PREFIX + id);
+    closeSheet();
+    render();
+  });
+
+  document.getElementById('delete-btn').addEventListener('click', () => {
+    if (!editingId) return;
+    const delBtn = document.getElementById('delete-btn');
+    if (!deleteArmed) {
+      deleteArmed = true;
+      delBtn.classList.add('armed');
+      delBtn.textContent = '정말 삭제';
+      return;
+    }
+    localStorage.removeItem(KEY_PREFIX + editingId);
+    if (STARTER_ITEMS.some(s => s.id === editingId)) {
+      localStorage.setItem(DELETED_PREFIX + editingId, '1');
+    }
+    closeSheet();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

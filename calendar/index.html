@@ -60,22 +60,6 @@
   }
   * { box-sizing: border-box; }
   [hidden] { display: none !important; }
-  .hub-nav { display: flex; }
-  .hub-back {
-    display: inline-flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 14px;
-    border-radius: 999px;
-    background: var(--card);
-    color: var(--text);
-    font-size: 13.5px;
-    font-weight: 700;
-    text-decoration: none;
-    box-shadow: 0 0 0 1px var(--fill);
-    transition: transform 120ms ease-out;
-  }
-  .hub-back:active { transform: scale(.97); }
   body {
     margin: 0;
     background: var(--ground);
@@ -178,7 +162,7 @@
   /* ===== 상단 탭 ===== */
   .app-tabs {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
     background: var(--card);
     border-radius: 16px;
@@ -191,18 +175,21 @@
     background: transparent;
     color: var(--quiet);
     font-family: inherit;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     min-height: 48px;
     min-width: 0;
-    padding: 0 8px;
+    padding: 0 4px;
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 4px;
     white-space: nowrap;
     cursor: pointer;
     transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  @media (max-width: 380px) {
+    .app-tab { font-size: 13px; gap: 3px; padding: 0 3px; }
   }
   .app-tab:active { transform: scale(.97); }
   .app-tab.active {
@@ -858,17 +845,365 @@
     transition: transform 120ms ease-out;
   }
   .btn-danger:active { transform: scale(.97); }
+
+  /* ===== 🗓️ 시간표 (대학 가상 시간표 빌더) ===== */
+  .tt-free-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tt-free-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgb(255 255 255 / .72);
+  }
+  .tt-free-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tt-free-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 26px;
+    height: 24px;
+    padding: 0 8px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / .14);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .tt-free-badge.none {
+    background: rgb(255 255 255 / .10);
+    color: rgb(255 255 255 / .72);
+    font-weight: 600;
+  }
+  .tt-plan-nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 4px;
+  }
+  .tt-plan-nav .chip {
+    width: 100%;
+    min-width: 0;
+    background: transparent;
+    color: var(--quiet);
+    border-radius: 12px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .tt-plan-nav .chip.active {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .tt-chip-count {
+    font-size: 12px;
+    font-weight: 700;
+    opacity: .62;
+  }
+  .tt-overlap-banner {
+    margin: 0;
+    background: var(--red-bg);
+    color: var(--red);
+    border-radius: 14px;
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .tt-card { gap: 12px; }
+  .tt-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+  }
+  .tt-plan-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .tt-sat-toggle {
+    align-self: center;
+    font-size: 13px;
+    padding: 0 10px;
+    flex-shrink: 0;
+  }
+  .tt-grid {
+    display: grid;
+    grid-template-columns: 40px repeat(5, minmax(0, 1fr));
+    grid-template-rows: 22px repeat(11, 44px);
+    column-gap: 3px;
+    row-gap: 2px;
+    min-width: 0;
+  }
+  .tt-grid.sat { grid-template-columns: 40px repeat(6, minmax(0, 1fr)); }
+  .tt-corner { grid-column: 1; grid-row: 1; }
+  .tt-day-head {
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    line-height: 1;
+  }
+  .tt-day-head.today { color: var(--key); }
+  .tt-day-head.today::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--key);
+  }
+  .tt-track {
+    background: var(--fill);
+    border-radius: 10px;
+    z-index: 0;
+  }
+  .tt-period {
+    grid-column: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 3px 0 0 2px;
+    line-height: 1.1;
+    z-index: 1;
+  }
+  .tt-period-num { font-size: 12px; font-weight: 700; color: var(--quiet); }
+  .tt-period-time { font-size: 9.5px; font-weight: 500; color: var(--faint); letter-spacing: -0.02em; }
+  .tt-block {
+    appearance: none;
+    border: 0;
+    margin: 1px;
+    padding: 4px 3px;
+    border-radius: 9px;
+    background: var(--ttc-bg);
+    color: var(--ttc-fg);
+    font-family: inherit;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 1px;
+    overflow: hidden;
+    min-width: 0;
+    cursor: pointer;
+    z-index: 2;
+    transition: transform 120ms ease-out;
+  }
+  .tt-block:active { transform: scale(.97); }
+  .tt-block-name {
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+  }
+  .tt-block-room {
+    font-size: 9px;
+    font-weight: 600;
+    line-height: 1.15;
+    opacity: .82;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .tt-block.tt-conflict { box-shadow: inset 0 0 0 2px var(--red); }
+  .tt-hint {
+    margin: 0;
+    padding: 0 4px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .tt-list-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .tt-course-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .tt-course {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    text-align: left;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    border-radius: 14px;
+    padding: 10px 12px;
+    min-height: 58px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .tt-course:active { transform: scale(.985); }
+  .tt-course.tt-conflict { box-shadow: inset 0 0 0 2px var(--red); }
+  .tt-course-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    flex-shrink: 0;
+    background: var(--ttc-solid);
+  }
+  .tt-course-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .tt-course-name { font-size: 15px; font-weight: 700; line-height: 1.3; }
+  .tt-course-meta { font-size: 12px; color: var(--quiet); line-height: 1.35; }
+  .tt-add-btn, .tt-sample-btn { width: 100%; justify-content: center; }
+  .tt-c-blue   { --ttc-bg: rgb(37 99 235 / .14);  --ttc-fg: #1E40AF; --ttc-solid: #2563EB; }
+  .tt-c-green  { --ttc-bg: rgb(5 150 105 / .16);  --ttc-fg: #065F46; --ttc-solid: #059669; }
+  .tt-c-violet { --ttc-bg: rgb(124 58 237 / .14); --ttc-fg: #5B21B6; --ttc-solid: #7C3AED; }
+  .tt-c-orange { --ttc-bg: rgb(234 88 12 / .15);  --ttc-fg: #9A3412; --ttc-solid: #EA580C; }
+  .tt-c-pink   { --ttc-bg: rgb(219 39 119 / .13); --ttc-fg: #9D174D; --ttc-solid: #DB2777; }
+  .tt-c-teal   { --ttc-bg: rgb(13 148 136 / .15); --ttc-fg: #115E59; --ttc-solid: #0D9488; }
+  .tt-c-red    { --ttc-bg: rgb(220 38 38 / .13);  --ttc-fg: #991B1B; --ttc-solid: #DC2626; }
+  .tt-c-slate  { --ttc-bg: rgb(71 85 105 / .15);  --ttc-fg: #334155; --ttc-solid: #475569; }
+  @media (prefers-color-scheme: dark) {
+    .tt-c-blue   { --ttc-bg: rgb(96 165 250 / .22);  --ttc-fg: #BFDBFE; --ttc-solid: #60A5FA; }
+    .tt-c-green  { --ttc-bg: rgb(52 211 153 / .20);  --ttc-fg: #A7F3D0; --ttc-solid: #34D399; }
+    .tt-c-violet { --ttc-bg: rgb(167 139 250 / .22); --ttc-fg: #DDD6FE; --ttc-solid: #A78BFA; }
+    .tt-c-orange { --ttc-bg: rgb(251 146 60 / .22);  --ttc-fg: #FED7AA; --ttc-solid: #FB923C; }
+    .tt-c-pink   { --ttc-bg: rgb(244 114 182 / .22); --ttc-fg: #FBCFE8; --ttc-solid: #F472B6; }
+    .tt-c-teal   { --ttc-bg: rgb(45 212 191 / .20);  --ttc-fg: #99F6E4; --ttc-solid: #2DD4BF; }
+    .tt-c-red    { --ttc-bg: rgb(248 113 113 / .22); --ttc-fg: #FECACA; --ttc-solid: #F87171; }
+    .tt-c-slate  { --ttc-bg: rgb(148 163 184 / .22); --ttc-fg: #E2E8F0; --ttc-solid: #94A3B8; }
+  }
+  .tt-two-col {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tt-credit-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .tt-color-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tt-color-opt {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    min-height: 44px;
+    min-width: 0;
+    padding: 0 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .tt-color-opt:active { transform: scale(.97); }
+  .tt-color-opt.active { background: var(--key); color: var(--on-key); }
+  .tt-color-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--ttc-solid);
+    flex-shrink: 0;
+  }
+  .tt-color-opt.active .tt-color-dot { box-shadow: 0 0 0 2px var(--on-key); }
+  .tt-block-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .tt-block-row {
+    display: grid;
+    grid-template-columns: 62px minmax(0, 1fr) auto minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 6px;
+  }
+  .tt-block-row .select {
+    min-width: 0;
+    padding: 0 6px;
+    min-height: 44px;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: center;
+    text-align-last: center;
+  }
+  .tt-block-remove { width: 44px; height: 44px; }
+  .tt-block-preview {
+    grid-column: 1 / -1;
+    margin: -4px 0 0;
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.3;
+  }
+  .tt-block-add { width: 100%; justify-content: center; }
+  .tt-sheet-warn {
+    margin: 0;
+    background: var(--red-bg);
+    color: var(--red);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .hub-nav { display: flex; }
+  .hub-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 0 0 1px var(--fill);
+    transition: transform 120ms ease-out;
+  }
+  .hub-back:active { transform: scale(.97); }
 </style>
 </head>
 <body>
-<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true" focusable="false">
-  <symbol id="glyph-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
-  <symbol id="glyph-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
-  <symbol id="glyph-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
-  <symbol id="glyph-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></symbol>
-  <symbol id="glyph-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></symbol>
-  <symbol id="glyph-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
-</svg>
 <div class="wrap">
   <nav class="hub-nav" aria-label="사이트 이동">
     <a class="hub-back" href="../">← 전체 앱</a>
@@ -880,13 +1215,14 @@
     </div>
     <button class="btn-primary" id="addBtn" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
-      <span>일정 추가</span>
+      <span id="addBtnLabel">일정 추가</span>
     </button>
   </header>
 
   <nav class="app-tabs" role="tablist" aria-label="미니앱 탭">
     <button class="app-tab active" id="tabCalendar" type="button" role="tab" aria-selected="true" data-tab="calendar"><span aria-hidden="true">📅</span><span>내 캘린더</span></button>
     <button class="app-tab" id="tabAdmission" type="button" role="tab" aria-selected="false" data-tab="admission"><span aria-hidden="true">🎓</span><span>충원일정</span></button>
+    <button class="app-tab" id="tabTimetable" type="button" role="tab" aria-selected="false" data-tab="timetable"><span aria-hidden="true">🗓️</span><span>시간표</span></button>
   </nav>
 
   <!-- ===== 📅 내 캘린더 ===== -->
@@ -925,6 +1261,7 @@
       <button class="link-btn" id="restoreDefaultsBtn" type="button" hidden></button>
     </section>
 
+  
   </section>
 
   <!-- ===== 🎓 충원일정 ===== -->
@@ -965,6 +1302,52 @@
 
     <main class="grid" id="cardGrid"></main>
 
+  
+  </section>
+
+  <!-- ===== 🗓️ 시간표 (대학 가상 시간표 빌더) ===== -->
+  <section class="tab-panel" id="panel-timetable" role="tabpanel" aria-label="시간표" hidden>
+    <section class="hero tt-hero" id="ttHero">
+      <div class="hero-top">
+        <div>
+          <p class="hero-label" id="ttHeroLabel">시간표 1안</p>
+          <p class="hero-figure" id="ttHeroCredits">0학점</p>
+          <p class="hero-sub" id="ttHeroSub">과목 0개 · 주 0시간 수업</p>
+        </div>
+      </div>
+      <div class="tt-free-row">
+        <span class="tt-free-label">공강 요일</span>
+        <div class="tt-free-badges" id="ttFreeBadges"></div>
+      </div>
+    </section>
+
+    <nav class="tt-plan-nav" id="ttPlanNav" aria-label="시간표 플랜 선택"></nav>
+
+    <p class="tt-overlap-banner" id="ttOverlapBanner" role="alert" hidden></p>
+
+    <section class="cal-card tt-card" aria-label="주간 시간표">
+      <div class="tt-card-head">
+        <h2 class="tt-plan-title" id="ttPlanTitle">1안 시간표</h2>
+        <button class="check-opt tt-sat-toggle" id="ttSatToggle" type="button" role="checkbox" aria-checked="false">
+          <span class="check-box" aria-hidden="true"><svg class="glyph"><use href="#glyph-check"></use></svg></span>
+          <span>토요일 포함</span>
+        </button>
+      </div>
+      <div class="tt-grid" id="ttGrid" role="grid" aria-label="주간 시간표"></div>
+      <p class="tt-hint" id="ttGridHint"></p>
+    </section>
+
+    <section class="cal-card tt-list-card" aria-label="시간표 과목 목록">
+      <div class="tt-list-head">
+        <h2 class="day-title">과목 목록</h2>
+        <span class="day-count" id="ttCourseCount"></span>
+      </div>
+      <div class="tt-course-list" id="ttCourseList"></div>
+      <button class="btn-secondary tt-add-btn" id="ttAddCourseBtn" type="button">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        <span>과목 추가</span>
+      </button>
+    </section>
   </section>
 </div>
 
@@ -980,7 +1363,7 @@
 
     <div class="field-group">
       <label for="fUniv">대학명</label>
-      <input class="input" id="fUniv" type="text" placeholder="예: ○○대학교">
+      <input class="input" id="fUniv" type="text" placeholder="예: 공주대">
     </div>
     <div class="field-group">
       <label for="fTitle">일정 이름</label>
@@ -1042,6 +1425,7 @@
       </button>
     </div>
 
+
     <div class="field-group">
       <label for="cTitle">일정 이름</label>
       <input class="input" id="cTitle" type="text" placeholder="예: 친구 생일">
@@ -1092,6 +1476,56 @@
   </div>
 </div>
 
+<!-- 🗓️ 시간표 과목 Sheet -->
+<div class="sheet-backdrop" id="ttSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="ttSheetTitle">
+    <div class="sheet-header">
+      <h2 id="ttSheetTitle">과목 추가</h2>
+      <button class="icon-btn" id="closeTtSheetBtn" type="button" aria-label="닫기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg>
+      </button>
+    </div>
+
+    <div class="field-group">
+      <label for="ttName">과목명</label>
+      <input class="input" id="ttName" type="text" placeholder="예: 생명과학개론">
+    </div>
+    <div class="tt-two-col">
+      <div class="field-group">
+        <label for="ttRoom">강의실</label>
+        <input class="input" id="ttRoom" type="text" placeholder="예: 공학관 201">
+      </div>
+      <div class="field-group">
+        <label for="ttProf">교수명</label>
+        <input class="input" id="ttProf" type="text" placeholder="예: 김교수">
+      </div>
+    </div>
+    <div class="field-group">
+      <label>학점</label>
+      <div class="status-grid tt-credit-grid" id="ttCreditGrid"></div>
+    </div>
+    <div class="field-group">
+      <label>색상</label>
+      <div class="tt-color-grid" id="ttColorGrid"></div>
+    </div>
+    <div class="field-group">
+      <label>요일 · 시간 (교시)</label>
+      <div class="tt-block-list" id="ttBlockList"></div>
+      <button class="btn-secondary tt-block-add" id="ttAddBlockBtn" type="button">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
+        <span>시간 블록 추가</span>
+      </button>
+    </div>
+
+    <p class="tt-sheet-warn" id="ttSheetWarn" role="alert" hidden></p>
+
+    <div class="sheet-footer">
+      <button class="btn-danger" id="ttDeleteBtn" type="button" style="display:none;">삭제</button>
+      <button class="btn-primary" id="ttSaveBtn" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
 <script>
 (function() {
   const KIND_LABELS = {
@@ -1101,8 +1535,239 @@
     etc: "기타"
   };
 
-  // 공개용: 방문자가 직접 추가한 충원일정만 담깁니다(기본 시드 없음).
-  const DEFAULT_ITEMS = [];
+  const DEFAULT_ITEMS = [
+    {
+      id: "dankook_gongju_suncheon_final",
+      univ: "단국대 · 공주대 · 순천향대",
+      title: "최종합격자 발표",
+      kind: "etc",
+      start: "2026-12-18T08:00",
+      end: "2026-12-18T09:00",
+      status: "대기",
+      waitNum: "",
+      memo: "발표 결과 확인 후 예비 번호나 등록 안내 기록"
+    },
+    {
+      id: "suncheonhyang_1_web",
+      univ: "순천향대",
+      title: "충원 1차 발표",
+      kind: "web",
+      start: "2026-12-24T10:00",
+      end: "2026-12-24T10:30",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 입학처 홈페이지(https://ipsi.sch.ac.kr) 직접 확인"
+    },
+    {
+      id: "suncheonhyang_1_reg",
+      univ: "순천향대",
+      title: "충원 1차 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-24T10:00",
+      end: "2026-12-26T10:00",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 12/26 10:00 마감"
+    },
+    {
+      id: "gongju_1_web",
+      univ: "공주대",
+      title: "충원 1차 발표",
+      kind: "web",
+      start: "2026-12-24T10:00",
+      end: "2026-12-24T10:30",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 홈페이지 공고 · 개별통보 없음"
+    },
+    {
+      id: "gongju_1_reg",
+      univ: "공주대",
+      title: "충원 1차 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-24T10:00",
+      end: "2026-12-24T15:00",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 12/24 15:00 마감"
+    },
+    {
+      id: "hoseo_all",
+      univ: "호서대",
+      title: "충원일정",
+      kind: "etc",
+      start: "2026-12-24T10:00",
+      end: "2026-12-29T18:00",
+      status: "대기",
+      waitNum: "",
+      memo: ""
+    },
+    {
+      id: "gongju_2_web",
+      univ: "공주대",
+      title: "충원 2차 발표",
+      kind: "web",
+      start: "2026-12-24T21:00",
+      end: "2026-12-24T21:30",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 홈페이지 공고 · 개별통보 없음"
+    },
+    {
+      id: "gongju_2_reg",
+      univ: "공주대",
+      title: "충원 2차 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-24T21:00",
+      end: "2026-12-27T15:00",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 12/27 15:00 마감"
+    },
+    {
+      id: "suncheonhyang_2_web",
+      univ: "순천향대",
+      title: "충원 2차 발표",
+      kind: "web",
+      start: "2026-12-26T14:00",
+      end: "2026-12-26T14:30",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 입학처 홈페이지(https://ipsi.sch.ac.kr) 직접 확인"
+    },
+    {
+      id: "suncheonhyang_2_reg",
+      univ: "순천향대",
+      title: "충원 2차 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-26T14:00",
+      end: "2026-12-27T11:00",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 12/27 11:00 마감"
+    },
+    {
+      id: "suncheonhyang_3_web",
+      univ: "순천향대",
+      title: "충원 3차 발표",
+      kind: "web",
+      start: "2026-12-27T14:00",
+      end: "2026-12-27T14:30",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 입학처 홈페이지(https://ipsi.sch.ac.kr) 직접 확인"
+    },
+    {
+      id: "suncheonhyang_3_reg",
+      univ: "순천향대",
+      title: "충원 3차 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-27T14:00",
+      end: "2026-12-28T09:00",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 12/28 09:00 마감"
+    },
+    {
+      id: "gongju_3_call",
+      univ: "공주대",
+      title: "충원 3차 전화통보",
+      kind: "call",
+      start: "2026-12-28T10:00",
+      end: "2026-12-28T19:00",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 개별 전화 충원 · 3회 이상 미응답 시 등록 포기 간주"
+    },
+    {
+      id: "suncheonhyang_call_1228",
+      univ: "순천향대",
+      title: "충원 4차 이후 전화통보 (1일차)",
+      kind: "call",
+      start: "2026-12-28T14:00",
+      end: "2026-12-28T21:00",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 실시간 충원 · 발신번호 041-530-XXXX · 문서등록은 전화 통보 시 안내된 시간까지"
+    },
+    {
+      id: "gongju_3_reg",
+      univ: "공주대",
+      title: "충원 3차 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-28T18:00",
+      end: "2026-12-28T20:00",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 12/28 20:00 마감"
+    },
+    {
+      id: "suncheonhyang_call_1229",
+      univ: "순천향대",
+      title: "충원 4차 이후 전화통보 (2일차·통보마감)",
+      kind: "call",
+      start: "2026-12-29T09:00",
+      end: "2026-12-29T18:00",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 18:00 통보 마감 · 발신번호 041-530-XXXX"
+    },
+    {
+      id: "gongju_4_call",
+      univ: "공주대",
+      title: "충원 4차 전화통보",
+      kind: "call",
+      start: "2026-12-29T09:00",
+      end: "2026-12-29T11:30",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 개별 전화 충원 · 3회 이상 미응답 시 등록 포기 간주"
+    },
+    {
+      id: "gongju_4_reg",
+      univ: "공주대",
+      title: "충원 4차 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-29T11:30",
+      end: "2026-12-29T13:00",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 12/29 13:00 마감"
+    },
+    {
+      id: "gongju_5_call",
+      univ: "공주대",
+      title: "충원 5차(최종) 전화통보",
+      kind: "call",
+      start: "2026-12-29T14:00",
+      end: "2026-12-29T18:00",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 개별 전화 충원 · 3회 이상 미응답 시 등록 포기 간주"
+    },
+    {
+      id: "gongju_5_reg",
+      univ: "공주대",
+      title: "충원 5차(최종) 문서등록 기간",
+      kind: "reg",
+      start: "2026-12-29T18:00",
+      end: "2026-12-30T16:00",
+      status: "예비",
+      waitNum: "136번",
+      memo: "자율전공학부(천안) · 12/30 16:00 마감"
+    },
+    {
+      id: "suncheonhyang_final_reg",
+      univ: "순천향대",
+      title: "충원 최종등록 마감",
+      kind: "reg",
+      start: "2026-12-30T15:00",
+      end: "2026-12-30T16:00",
+      status: "예비",
+      waitNum: "13번",
+      memo: "의약바이오스쿨 · 16:00 최종 등록 마감"
+    }
+  ];
 
   const ITEM_PREFIX = "univ_item_";
   const IDS_KEY = "univ_item_ids";
@@ -1217,8 +1882,7 @@
     other: { label: "기타" }
   };
 
-  // 공개용 기본 일정: 한국 공휴일·대체공휴일과 주요 절기·명절(2026년 12월 ~ 2027년 12월).
-  // 방문자가 추가한 일정은 브라우저 localStorage에만 저장된다.
+  // 공휴일·기념일·절기 달력 (공개용: 개인 일정 제외)
   const DEFAULT_CAL_EVENTS = [
     { id: "h01", title: "동지", start: "2026-12-22T00:00", end: "2026-12-22T23:59", allDay: true, category: "anniv", memo: "" },
     { id: "h02", title: "기독탄신일", start: "2026-12-25T00:00", end: "2026-12-25T23:59", allDay: true, category: "holiday", memo: "" },
@@ -1258,6 +1922,14 @@
     { id: "h36", title: "동지", start: "2027-12-22T00:00", end: "2027-12-22T23:59", allDay: true, category: "anniv", memo: "" },
     { id: "h37", title: "기독탄신일", start: "2027-12-25T00:00", end: "2027-12-25T23:59", allDay: true, category: "holiday", memo: "" },
     { id: "h38", title: "대체공휴일 (기독탄신일)", start: "2027-12-27T00:00", end: "2027-12-27T23:59", allDay: true, category: "holiday", memo: "" }
+    { id: "a_902", title: "소비자의날", start: "2026-12-03T00:00", end: "2026-12-03T23:59", allDay: true, category: "anniv", memo: "" },
+    { id: "a_966", title: "국민주권의 날", start: "2026-12-03T00:00", end: "2026-12-03T23:59", allDay: true, category: "anniv", memo: "" },
+    { id: "a_887", title: "무역의날", start: "2026-12-05T00:00", end: "2026-12-05T23:59", allDay: true, category: "anniv", memo: "" },
+    { id: "a_422", title: "대설", start: "2026-12-07T00:00", end: "2026-12-07T23:59", allDay: true, category: "anniv", memo: "" },
+    { id: "a_765", title: "크리스마스 이브", start: "2026-12-24T00:00", end: "2026-12-24T23:59", allDay: true, category: "anniv", memo: "" },
+    { id: "a_889", title: "원자력안전및진흥의날", start: "2026-12-27T00:00", end: "2026-12-27T23:59", allDay: true, category: "anniv", memo: "" },
+    { id: "a_777", title: "섣달 그믐날", start: "2026-12-31T00:00", end: "2026-12-31T23:59", allDay: true, category: "anniv", memo: "" },
+    { id: "a_883", title: "2.28민주운동기념일", start: "2027-02-28T00:00", end: "2027-02-28T23:59", allDay: true, category: "anniv", memo: "" }
   ];
 
   function lsGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
@@ -1395,7 +2067,10 @@
   // 화면 상태
   // =====================================================================
   let currentTab = "calendar";
-  try { currentTab = sessionStorage.getItem("cal_tab") === "admission" ? "admission" : "calendar"; } catch (e) {}
+  try {
+    const savedTab = sessionStorage.getItem("cal_tab");
+    if (savedTab === "admission" || savedTab === "timetable") currentTab = savedTab;
+  } catch (e) {}
 
   let viewYear = 0;
   let viewMonth = 0;
@@ -1415,16 +2090,18 @@
   let calAllDay = false;
   let calReadOnly = false;
 
-  function setCalReadOnly() {
-    calReadOnly = false;
+  function setCalReadOnly(ro) {
+    calReadOnly = !!ro;
     ["cTitle", "cDate", "cEndDate", "cStartTime", "cEndTime", "cMemo"].forEach(id => {
       const el = document.getElementById(id);
-      if (el) el.disabled = false;
+      if (el) el.disabled = calReadOnly;
     });
     const allDayBtn = document.getElementById("cAllDay");
-    if (allDayBtn) allDayBtn.disabled = false;
-    document.querySelectorAll("#cCatGrid .status-opt").forEach(btn => { btn.disabled = false; });
-    document.getElementById("calSaveBtn").style.display = "inline-flex";
+    if (allDayBtn) allDayBtn.disabled = calReadOnly;
+    document.querySelectorAll("#cCatGrid .status-opt").forEach(btn => { btn.disabled = calReadOnly; });
+    const note = document.getElementById("calGoogleNote");
+    if (note) note.hidden = !calReadOnly;
+    document.getElementById("calSaveBtn").style.display = calReadOnly ? "none" : "inline-flex";
   }
 
   const monthGridEl = document.getElementById("monthGrid");
@@ -1511,6 +2188,7 @@
       dayListEl.innerHTML = dayEvents.map(ev => {
         const multi = eventStartKey(ev) !== eventEndKey(ev);
         const metaParts = [CAL_CATS[ev.category].label];
+        if (ev.source === "google") metaParts.push("Google 캘린더");
         if (multi) metaParts.push(`${fmtShort(eventStartKey(ev))} ~ ${fmtShort(eventEndKey(ev))}`);
         if (ev.memo) metaParts.push(ev.memo);
         return `<button class="ev-row" type="button" data-id="${escapeHtml(ev.id)}">` +
@@ -1558,8 +2236,9 @@
   function openCalSheet(ev, dateKey) {
     editingCalId = ev ? ev.id : null;
     editingCalSource = ev ? ev.source : "custom";
-    setCalReadOnly();
-    document.getElementById("calSheetTitle").textContent = ev ? "일정 수정" : "일정 추가";
+    const isGoogle = !!(ev && ev.source === "google");
+    setCalReadOnly(isGoogle);
+    document.getElementById("calSheetTitle").textContent = isGoogle ? "일정 보기" : (ev ? "일정 수정" : "일정 추가");
     document.getElementById("cTitle").value = ev ? ev.title : "";
     const sk = ev ? eventStartKey(ev) : (dateKey || selectedKey);
     const ek = ev ? eventEndKey(ev) : sk;
@@ -1574,7 +2253,7 @@
     setCalCategory(ev ? (ev.category || "personal") : "personal");
 
     const delBtn = document.getElementById("calDeleteBtn");
-    delBtn.style.display = ev ? "inline-flex" : "none";
+    delBtn.style.display = (ev && !isGoogle) ? "inline-flex" : "none";
     delBtn.textContent = ev && ev.source === "default" ? "숨기기" : "삭제";
 
     const resetBtn = document.getElementById("calResetDefaultBtn");
@@ -1676,9 +2355,7 @@
     } else {
       document.getElementById("heroLabel").textContent = "충원일정 요약";
       document.getElementById("heroFigure").textContent = `${items.length}건`;
-      document.getElementById("heroSub").textContent = items.length === 0
-        ? "일정을 추가하면 다가오는 충원일정을 알려 드려요"
-        : "모든 일정이 마무리되었거나 대기 중이에요";
+      document.getElementById("heroSub").textContent = "모든 일정이 마무리되었거나 대기 중이에요";
     }
 
     const filtered = items.filter(item => {
@@ -1694,9 +2371,7 @@
     if (filtered.length === 0) {
       const empty = document.createElement("p");
       empty.className = "empty";
-      empty.textContent = items.length === 0
-        ? "아직 등록한 충원일정이 없어요. 오른쪽 위 ‘일정 추가’로 대학별 일정과 예비 번호를 적어 두세요."
-        : "해당하는 일정이 없어요";
+      empty.textContent = "해당하는 일정이 없어요";
       gridEl.appendChild(empty);
       return;
     }
@@ -1754,9 +2429,8 @@
     document.getElementById("sheetTitle").textContent = item ? "일정 수정" : "새 충원일정 추가";
     document.getElementById("fUniv").value = item ? item.univ : "";
     document.getElementById("fTitle").value = item ? item.title : "";
-    const todayKey = dayKeyOf(new Date());
-    document.getElementById("fStart").value = item ? item.start : todayKey + "T10:00";
-    document.getElementById("fEnd").value = item ? item.end : todayKey + "T18:00";
+    document.getElementById("fStart").value = item ? item.start : "2026-12-24T10:00";
+    document.getElementById("fEnd").value = item ? item.end : "2026-12-24T18:00";
     document.getElementById("fWaitNum").value = item ? (item.waitNum || "") : "";
     document.getElementById("fMemo").value = item ? (item.memo || "") : "";
     document.getElementById("deleteBtn").style.display = item ? "inline-flex" : "none";
@@ -1782,22 +2456,555 @@
   }
 
   // =====================================================================
+  // 🗓️ 시간표 (대학 가상 시간표 빌더)
+  // =====================================================================
+  const TT_PLANS_KEY = "tt_plans_v1";
+  const TT_ACTIVE_KEY = "tt_active_plan";
+  const TT_SAT_KEY = "tt_show_sat";
+  const TT_PLAN_IDS_PREFIX = "tt_plan_ids_";
+  const TT_COURSE_PREFIX = "tt_course_";
+  const TT_PERIODS = 11;
+  const TT_FIRST_HOUR = 9; // 1교시 09:00~10:00 ... 11교시 19:00~20:00
+
+  const TT_DEFAULT_PLANS = [
+    { id: "p1", label: "1안" },
+    { id: "p2", label: "2안" },
+    { id: "p3", label: "3안" }
+  ];
+  const TT_DAYS = [
+    { v: 1, short: "월", long: "월요일" },
+    { v: 2, short: "화", long: "화요일" },
+    { v: 3, short: "수", long: "수요일" },
+    { v: 4, short: "목", long: "목요일" },
+    { v: 5, short: "금", long: "금요일" },
+    { v: 6, short: "토", long: "토요일" }
+  ];
+  const TT_COLORS = [
+    { id: "blue", label: "파랑" },
+    { id: "green", label: "초록" },
+    { id: "violet", label: "보라" },
+    { id: "orange", label: "주황" },
+    { id: "pink", label: "분홍" },
+    { id: "teal", label: "청록" },
+    { id: "red", label: "빨강" },
+    { id: "slate", label: "남색" }
+  ];
+  const TT_SAMPLE = [
+    { name: "생명과학개론", room: "생명관 201", prof: "김교수", credits: 3, color: "blue", blocks: [{ day: 1, start: 2, end: 3 }, { day: 3, start: 2, end: 3 }] },
+    { name: "일반화학", room: "자연관 105", prof: "박교수", credits: 3, color: "green", blocks: [{ day: 1, start: 4, end: 5 }, { day: 3, start: 4, end: 5 }] },
+    { name: "대학영어", room: "인문관 302", prof: "이교수", credits: 2, color: "orange", blocks: [{ day: 2, start: 3, end: 4 }] },
+    { name: "미적분학", room: "자연관 204", prof: "최교수", credits: 3, color: "violet", blocks: [{ day: 2, start: 6, end: 7 }, { day: 4, start: 6, end: 7 }] },
+    { name: "생명과학실험", room: "실험동 1층", prof: "정교수", credits: 1, color: "pink", blocks: [{ day: 4, start: 2, end: 4 }] }
+  ];
+
+  let ttEditingId = null;
+  let ttDraft = null;
+  let ttDraftConfirm = false;
+
+  const ttSheetEl = document.getElementById("ttSheet");
+  const ttGridEl = document.getElementById("ttGrid");
+  const ttCourseListEl = document.getElementById("ttCourseList");
+  const ttPlanNavEl = document.getElementById("ttPlanNav");
+  const ttBlockListEl = document.getElementById("ttBlockList");
+
+  function ttLoadPlans() {
+    const raw = lsGet(TT_PLANS_KEY);
+    if (raw) {
+      try {
+        const arr = JSON.parse(raw);
+        if (Array.isArray(arr)) {
+          const clean = arr.filter(p => p && p.id).map(p => ({ id: String(p.id), label: String(p.label || p.id) }));
+          if (clean.length) return clean;
+        }
+      } catch (e) {}
+    }
+    return TT_DEFAULT_PLANS.map(p => ({ ...p }));
+  }
+  function ttSavePlans(plans) { lsSet(TT_PLANS_KEY, JSON.stringify(plans)); }
+
+  function ttCurrentPlanId(plans) {
+    const raw = lsGet(TT_ACTIVE_KEY);
+    if (raw && plans.some(p => p.id === raw)) return raw;
+    return plans[0].id;
+  }
+  function ttShowSatOn() { return lsGet(TT_SAT_KEY) === "1"; }
+
+  function ttReadPlanIds(planId) {
+    const raw = lsGet(TT_PLAN_IDS_PREFIX + planId);
+    if (!raw) return [];
+    try {
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
+    } catch (e) { return []; }
+  }
+  function ttWritePlanIds(planId, ids) { lsSet(TT_PLAN_IDS_PREFIX + planId, JSON.stringify(ids)); }
+
+  function ttNormalizeCourse(raw, id) {
+    const blocks = (Array.isArray(raw && raw.blocks) ? raw.blocks : []).map(b => {
+      let day = parseInt(b && b.day, 10);
+      if (!(day >= 1 && day <= 6)) day = 1;
+      let start = parseInt(b && b.start, 10);
+      if (!(start >= 1 && start <= TT_PERIODS)) start = 1;
+      let end = parseInt(b && b.end, 10);
+      if (!(end >= 1 && end <= TT_PERIODS)) end = start;
+      if (end < start) end = start;
+      return { day, start, end };
+    });
+    let credits = parseInt(raw && raw.credits, 10);
+    if (!(credits >= 1 && credits <= 3)) credits = 1;
+    const color = raw && TT_COLORS.some(c => c.id === raw.color) ? raw.color : "blue";
+    return {
+      id: String((raw && raw.id) || id),
+      name: String((raw && raw.name) || "과목"),
+      room: String((raw && raw.room) || ""),
+      prof: String((raw && raw.prof) || ""),
+      credits, color, blocks
+    };
+  }
+
+  function ttLoadCourses(planId) {
+    const out = [];
+    ttReadPlanIds(planId).forEach(id => {
+      const raw = lsGet(TT_COURSE_PREFIX + id);
+      if (!raw) return;
+      try {
+        const p = JSON.parse(raw);
+        if (p) out.push(ttNormalizeCourse(p, id));
+      } catch (e) {}
+    });
+    return out;
+  }
+
+  function ttDayShort(v) {
+    const d = TT_DAYS.find(x => x.v === v);
+    return d ? d.short : "";
+  }
+  function ttDayLong(v) {
+    const d = TT_DAYS.find(x => x.v === v);
+    return d ? d.long : "";
+  }
+  function ttHourLabel(h) { return pad2(h) + ":00"; }
+  function ttPeriodTime(p) { return ttHourLabel(TT_FIRST_HOUR + p - 1); }
+  function ttPeriodEndTime(p) { return ttHourLabel(TT_FIRST_HOUR + p); }
+  function ttTimeRange(start, end) { return ttPeriodTime(start) + "~" + ttPeriodEndTime(end); }
+  function ttPeriodRangeText(start, end) {
+    return start === end ? `${start}교시` : `${start}~${end}교시`;
+  }
+  function ttBlockLabel(b) {
+    return `${ttDayShort(b.day)} ${ttPeriodRangeText(b.start, b.end)}`;
+  }
+  function ttScheduleLabel(course) {
+    if (!course.blocks.length) return "시간 미정";
+    return course.blocks.slice().sort((a, b) => (a.day - b.day) || (a.start - b.start)).map(ttBlockLabel).join(" · ");
+  }
+
+  function ttFindConflicts(courses) {
+    const items = [];
+    courses.forEach(c => {
+      (c.blocks || []).forEach((b, bi) => items.push({ c, b, bi }));
+    });
+    const out = [];
+    for (let i = 0; i < items.length; i++) {
+      for (let j = i + 1; j < items.length; j++) {
+        const a = items[i], b = items[j];
+        if (a.c.id === b.c.id && a.bi === b.bi) continue;
+        if (a.b.day !== b.b.day) continue;
+        const s = Math.max(a.b.start, b.b.start);
+        const e = Math.min(a.b.end, b.b.end);
+        if (s <= e) {
+          out.push({
+            day: a.b.day, start: s, end: e,
+            aId: a.c.id, aBi: a.bi, aName: a.c.name,
+            bId: b.c.id, bBi: b.bi, bName: b.c.name
+          });
+        }
+      }
+    }
+    return out;
+  }
+
+  function ttConflictLabel(c) {
+    const when = `${ttDayShort(c.day)} ${ttPeriodRangeText(c.start, c.end)}`;
+    if (c.aId === c.bId) return `${when} · ${c.aName} 같은 과목 블록끼리 겹침`;
+    return `${when} · ${c.aName} ↔ ${c.bName}`;
+  }
+
+  function renderTtPlanNav(plans, activeId) {
+    if (!ttPlanNavEl) return;
+    ttPlanNavEl.innerHTML = plans.map(p => {
+      const count = ttReadPlanIds(p.id).length;
+      const active = p.id === activeId;
+      return `<button class="chip tt-plan-chip${active ? " active" : ""}" type="button" data-plan="${escapeHtml(p.id)}" aria-pressed="${active ? "true" : "false"}">` +
+        `<span>${escapeHtml(p.label)}</span><span class="tt-chip-count">${count}</span>` +
+      `</button>`;
+    }).join("");
+  }
+
+  function renderTtGrid(courses, showSat, conflicts) {
+    if (!ttGridEl) return;
+    ttGridEl.classList.toggle("sat", showSat);
+    const days = showSat ? TT_DAYS.slice(0, 6) : TT_DAYS.slice(0, 5);
+    const todayDow = new Date().getDay(); // 0=일 ... 6=토
+    const conflictKeys = {};
+    conflicts.forEach(c => {
+      conflictKeys[c.aId + "|" + c.aBi] = true;
+      conflictKeys[c.bId + "|" + c.bBi] = true;
+    });
+
+    let html = "";
+    html += `<div class="tt-corner" aria-hidden="true"></div>`;
+    days.forEach(d => {
+      const isToday = todayDow === d.v;
+      html += `<div class="tt-day-head${isToday ? " today" : ""}">${d.short}</div>`;
+    });
+    days.forEach((d, i) => {
+      html += `<div class="tt-track" style="grid-column:${i + 2};grid-row:2 / span ${TT_PERIODS};" aria-hidden="true"></div>`;
+    });
+    for (let p = 1; p <= TT_PERIODS; p++) {
+      html += `<div class="tt-period" style="grid-row:${p + 1};grid-column:1;" aria-hidden="true">` +
+        `<span class="tt-period-num">${p}</span><span class="tt-period-time">${ttPeriodTime(p)}</span>` +
+      `</div>`;
+    }
+    courses.forEach(c => {
+      c.blocks.forEach((b, bi) => {
+        const dayIdx = days.findIndex(d => d.v === b.day);
+        if (dayIdx < 0) return;
+        const conflict = !!conflictKeys[c.id + "|" + bi];
+        const span = b.end - b.start + 1;
+        const roomLine = (span >= 2 && c.room) ? `<span class="tt-block-room">${escapeHtml(c.room)}</span>` : "";
+        const aria = `${c.name}, ${ttDayLong(b.day)} ${ttPeriodRangeText(b.start, b.end)} ${ttTimeRange(b.start, b.end)}`;
+        html += `<button class="tt-block tt-c-${c.color}${conflict ? " tt-conflict" : ""}" type="button" data-course="${escapeHtml(c.id)}" ` +
+          `style="grid-column:${dayIdx + 2};grid-row:${b.start + 1} / ${b.end + 2};" aria-label="${escapeHtml(aria)}">` +
+          `<span class="tt-block-name">${escapeHtml(c.name)}</span>${roomLine}` +
+        `</button>`;
+      });
+    });
+    ttGridEl.innerHTML = html;
+  }
+
+  function renderTtCourseList(courses, conflicts) {
+    if (!ttCourseListEl) return;
+    document.getElementById("ttCourseCount").textContent = courses.length ? `${courses.length}개` : "";
+    if (!courses.length) {
+      ttCourseListEl.innerHTML =
+        '<p class="day-empty">아직 등록한 과목이 없어요</p>' +
+        '<button class="btn-secondary tt-sample-btn" type="button" id="ttSampleBtn">예시 과목으로 채워 보기</button>';
+      return;
+    }
+    ttCourseListEl.innerHTML = courses.map(c => {
+      const conflict = conflicts.some(x => x.aId === c.id || x.bId === c.id);
+      const where = [c.room, c.prof].filter(Boolean).join(" · ");
+      return `<button class="tt-course${conflict ? " tt-conflict" : ""}" type="button" data-course="${escapeHtml(c.id)}">` +
+        `<span class="tt-course-dot tt-c-${c.color}" aria-hidden="true"></span>` +
+        `<span class="tt-course-body">` +
+          `<span class="tt-course-name">${escapeHtml(c.name)}</span>` +
+          `<span class="tt-course-meta">${escapeHtml(c.credits + "학점 · " + ttScheduleLabel(c))}</span>` +
+          (where ? `<span class="tt-course-meta">${escapeHtml(where)}</span>` : "") +
+        `</span>` +
+        (conflict ? `<span class="badge badge-red">겹침</span>` : "") +
+        `<svg class="glyph ev-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>` +
+      `</button>`;
+    }).join("");
+  }
+
+  function renderTimetable() {
+    const plans = ttLoadPlans();
+    const activeId = ttCurrentPlanId(plans);
+    const plan = plans.find(p => p.id === activeId) || plans[0];
+    const showSat = ttShowSatOn();
+    const courses = ttLoadCourses(plan.id);
+    const conflicts = ttFindConflicts(courses);
+
+    document.getElementById("ttHeroLabel").textContent = `시간표 ${plan.label}`;
+    const totalCredits = courses.reduce((sum, c) => sum + c.credits, 0);
+    const totalPeriods = courses.reduce((sum, c) => sum + c.blocks.reduce((s, b) => s + (b.end - b.start + 1), 0), 0);
+    document.getElementById("ttHeroCredits").textContent = `${totalCredits}학점`;
+    document.getElementById("ttHeroSub").textContent = `과목 ${courses.length}개 · 주 ${totalPeriods}시간 수업`;
+
+    const activeDays = showSat ? TT_DAYS : TT_DAYS.slice(0, 5);
+    const freeDays = activeDays.filter(d => !courses.some(c => c.blocks.some(b => b.day === d.v)));
+    const freeEl = document.getElementById("ttFreeBadges");
+    if (freeDays.length) {
+      freeEl.innerHTML = freeDays.map(d => `<span class="tt-free-badge">${d.short}</span>`).join("");
+    } else {
+      freeEl.innerHTML = '<span class="tt-free-badge none">공강 없음</span>';
+    }
+
+    renderTtPlanNav(plans, activeId);
+
+    const banner = document.getElementById("ttOverlapBanner");
+    if (conflicts.length) {
+      banner.hidden = false;
+      banner.textContent = `시간 겹침 ${conflicts.length}건 · ` + conflicts.map(ttConflictLabel).join(" / ");
+    } else {
+      banner.hidden = true;
+      banner.textContent = "";
+    }
+
+    document.getElementById("ttPlanTitle").textContent = `${plan.label} 시간표`;
+    const satBtn = document.getElementById("ttSatToggle");
+    satBtn.setAttribute("aria-checked", showSat ? "true" : "false");
+
+    renderTtGrid(courses, showSat, conflicts);
+
+    const hint = document.getElementById("ttGridHint");
+    if (!courses.length) {
+      hint.textContent = "아직 수업이 없어요. 아래 [+ 과목 추가]로 시간표를 짜 보세요.";
+    } else {
+      hint.textContent = "수업 블록을 누르면 과목을 수정할 수 있어요.";
+    }
+
+    renderTtCourseList(courses, conflicts);
+  }
+
+  // ---- 시간표 과목 Sheet ----
+  function ttNextColor(courses) {
+    const used = {};
+    courses.forEach(c => { used[c.color] = true; });
+    const free = TT_COLORS.find(col => !used[col.id]);
+    return free ? free.id : "blue";
+  }
+
+  function renderTtCreditGrid() {
+    const el = document.getElementById("ttCreditGrid");
+    if (!el || !ttDraft) return;
+    let html = "";
+    for (let n = 1; n <= 3; n++) {
+      html += `<button class="status-opt${ttDraft.credits === n ? " active" : ""}" type="button" data-credit="${n}" aria-pressed="${ttDraft.credits === n ? "true" : "false"}">${n}학점</button>`;
+    }
+    el.innerHTML = html;
+  }
+
+  function renderTtColorGrid() {
+    const el = document.getElementById("ttColorGrid");
+    if (!el || !ttDraft) return;
+    el.innerHTML = TT_COLORS.map(col => {
+      const active = ttDraft.color === col.id;
+      return `<button class="tt-color-opt${active ? " active" : ""}" type="button" data-color="${col.id}" aria-label="${col.label}" aria-pressed="${active ? "true" : "false"}">` +
+        `<span class="tt-color-dot tt-c-${col.id}" aria-hidden="true"></span><span>${col.label}</span>` +
+      `</button>`;
+    }).join("");
+  }
+
+  function ttPeriodOptions(selected) {
+    let s = "";
+    for (let p = 1; p <= TT_PERIODS; p++) {
+      s += `<option value="${p}"${p === selected ? " selected" : ""}>${p}교시</option>`;
+    }
+    return s;
+  }
+
+  function renderTtBlocks() {
+    if (!ttBlockListEl || !ttDraft) return;
+    ttBlockListEl.innerHTML = ttDraft.blocks.map((b, idx) => {
+      const dayOpts = TT_DAYS.map(d => `<option value="${d.v}"${d.v === b.day ? " selected" : ""}>${d.short}</option>`).join("");
+      return `<div class="tt-block-row">` +
+        `<select class="select tt-mini" data-bidx="${idx}" data-field="day" aria-label="요일">${dayOpts}</select>` +
+        `<select class="select tt-mini" data-bidx="${idx}" data-field="start" aria-label="시작 교시">${ttPeriodOptions(b.start)}</select>` +
+        `<span class="time-tilde" aria-hidden="true">~</span>` +
+        `<select class="select tt-mini" data-bidx="${idx}" data-field="end" aria-label="종료 교시">${ttPeriodOptions(b.end)}</select>` +
+        `<button class="icon-btn tt-block-remove" type="button" data-remove="${idx}" aria-label="시간 블록 삭제"><svg class="glyph" aria-hidden="true"><use href="#glyph-x"></use></svg></button>` +
+        `<p class="tt-block-preview">${escapeHtml(ttDayLong(b.day) + " " + ttPeriodRangeText(b.start, b.end) + " · " + ttTimeRange(b.start, b.end))}</p>` +
+      `</div>`;
+    }).join("");
+  }
+
+  function ttOtherCourses() {
+    const plans = ttLoadPlans();
+    const planId = ttCurrentPlanId(plans);
+    return ttLoadCourses(planId).filter(c => c.id !== ttEditingId);
+  }
+
+  function ttDraftCourse() {
+    if (!ttDraft) return null;
+    const nameInput = document.getElementById("ttName");
+    const name = ((nameInput && nameInput.value) || ttDraft.name || "").trim() || "새 과목";
+    return {
+      id: ttEditingId || "__draft__",
+      name,
+      room: (document.getElementById("ttRoom").value || "").trim(),
+      prof: (document.getElementById("ttProf").value || "").trim(),
+      credits: ttDraft.credits,
+      color: ttDraft.color,
+      blocks: ttDraft.blocks.map(b => ({ day: b.day, start: b.start, end: b.end }))
+    };
+  }
+
+  function ttDraftConflicts() {
+    const draft = ttDraftCourse();
+    if (!draft) return [];
+    return ttFindConflicts(ttOtherCourses().concat([draft]));
+  }
+
+  function updateTtSheetWarning() {
+    const warnEl = document.getElementById("ttSheetWarn");
+    const saveBtn = document.getElementById("ttSaveBtn");
+    if (!warnEl || !saveBtn || !ttDraft) return;
+    const conflicts = ttDraftConflicts();
+    if (!conflicts.length) {
+      warnEl.hidden = true;
+      warnEl.textContent = "";
+      saveBtn.textContent = "저장";
+      return;
+    }
+    warnEl.hidden = false;
+    warnEl.textContent = "시간이 겹쳐요 · " + conflicts.map(ttConflictLabel).join(" / ") +
+      (ttDraftConfirm ? " · 한 번 더 누르면 그대로 저장해요." : " · 시간을 조정하거나 저장을 한 번 더 누르면 그대로 저장돼요.");
+    saveBtn.textContent = ttDraftConfirm ? "겹침 무시하고 저장" : "저장";
+  }
+
+  function ttCloseSheet() {
+    if (!ttSheetEl) return;
+    ttSheetEl.classList.remove("open");
+    ttEditingId = null;
+    ttDraft = null;
+    ttDraftConfirm = false;
+  }
+
+  function ttOpenSheet(course) {
+    const plans = ttLoadPlans();
+    const planId = ttCurrentPlanId(plans);
+    const existing = ttLoadCourses(planId);
+    ttDraftConfirm = false;
+    if (course) {
+      ttEditingId = course.id;
+      ttDraft = {
+        name: course.name,
+        room: course.room,
+        prof: course.prof,
+        credits: course.credits,
+        color: course.color,
+        blocks: course.blocks.map(b => ({ day: b.day, start: b.start, end: b.end }))
+      };
+    } else {
+      ttEditingId = null;
+      ttDraft = {
+        name: "",
+        room: "",
+        prof: "",
+        credits: 3,
+        color: ttNextColor(existing),
+        blocks: [{ day: 1, start: 1, end: 1 }]
+      };
+    }
+    document.getElementById("ttSheetTitle").textContent = course ? "과목 수정" : "과목 추가";
+    document.getElementById("ttName").value = ttDraft.name;
+    document.getElementById("ttRoom").value = ttDraft.room;
+    document.getElementById("ttProf").value = ttDraft.prof;
+    document.getElementById("ttDeleteBtn").style.display = course ? "inline-flex" : "none";
+    renderTtCreditGrid();
+    renderTtColorGrid();
+    renderTtBlocks();
+    updateTtSheetWarning();
+    ttSheetEl.classList.add("open");
+  }
+
+  function saveTtSheet() {
+    if (!ttDraft) return;
+    ttDraft.name = (document.getElementById("ttName").value || "").trim() || "과목";
+    ttDraft.room = (document.getElementById("ttRoom").value || "").trim();
+    ttDraft.prof = (document.getElementById("ttProf").value || "").trim();
+    ttDraft.blocks = ttDraft.blocks.map(b => {
+      let day = parseInt(b.day, 10); if (!(day >= 1 && day <= 6)) day = 1;
+      let start = parseInt(b.start, 10); if (!(start >= 1 && start <= TT_PERIODS)) start = 1;
+      let end = parseInt(b.end, 10); if (!(end >= 1 && end <= TT_PERIODS)) end = start;
+      if (end < start) end = start;
+      return { day, start, end };
+    });
+    if (!ttDraft.blocks.length) return;
+
+    const conflicts = ttDraftConflicts();
+    if (conflicts.length && !ttDraftConfirm) {
+      ttDraftConfirm = true;
+      updateTtSheetWarning();
+      return;
+    }
+
+    const plans = ttLoadPlans();
+    const planId = ttCurrentPlanId(plans);
+    ttSavePlans(plans);
+    let id = ttEditingId;
+    if (!id) {
+      id = "c_" + Date.now();
+      while (lsGet(TT_COURSE_PREFIX + id) != null) id += "1";
+    }
+    const course = {
+      id,
+      name: ttDraft.name,
+      room: ttDraft.room,
+      prof: ttDraft.prof,
+      credits: ttDraft.credits,
+      color: ttDraft.color,
+      blocks: ttDraft.blocks
+    };
+    lsSet(TT_COURSE_PREFIX + id, JSON.stringify(course));
+    const ids = ttReadPlanIds(planId);
+    if (ids.indexOf(id) === -1) {
+      ids.push(id);
+      ttWritePlanIds(planId, ids);
+    }
+    ttCloseSheet();
+    renderTimetable();
+  }
+
+  function deleteTtCourse() {
+    if (!ttEditingId) return;
+    const plans = ttLoadPlans();
+    const planId = ttCurrentPlanId(plans);
+    lsRemove(TT_COURSE_PREFIX + ttEditingId);
+    ttWritePlanIds(planId, ttReadPlanIds(planId).filter(x => x !== ttEditingId));
+    ttCloseSheet();
+    renderTimetable();
+  }
+
+  function addTtSample() {
+    const plans = ttLoadPlans();
+    const planId = ttCurrentPlanId(plans);
+    if (ttReadPlanIds(planId).length) return;
+    ttSavePlans(plans);
+    const ids = [];
+    const stamp = Date.now();
+    TT_SAMPLE.forEach((s, i) => {
+      const id = "s_" + stamp + "_" + i;
+      const course = {
+        id, name: s.name, room: s.room, prof: s.prof,
+        credits: s.credits, color: s.color,
+        blocks: s.blocks.map(b => ({ day: b.day, start: b.start, end: b.end }))
+      };
+      lsSet(TT_COURSE_PREFIX + id, JSON.stringify(course));
+      ids.push(id);
+    });
+    ttWritePlanIds(planId, ids);
+    renderTimetable();
+  }
+
+  // =====================================================================
   // 탭 전환
   // =====================================================================
   function setTab(tab) {
-    currentTab = tab === "admission" ? "admission" : "calendar";
+    currentTab = tab === "admission" ? "admission" : (tab === "timetable" ? "timetable" : "calendar");
     try { sessionStorage.setItem("cal_tab", currentTab); } catch (e) {}
     const isCal = currentTab === "calendar";
+    const isAdm = currentTab === "admission";
+    const isTt = currentTab === "timetable";
     document.getElementById("panel-calendar").hidden = !isCal;
-    document.getElementById("panel-admission").hidden = isCal;
+    document.getElementById("panel-admission").hidden = !isAdm;
+    document.getElementById("panel-timetable").hidden = !isTt;
     const tc = document.getElementById("tabCalendar");
     const ta = document.getElementById("tabAdmission");
+    const tt = document.getElementById("tabTimetable");
     tc.classList.toggle("active", isCal);
-    ta.classList.toggle("active", !isCal);
+    ta.classList.toggle("active", isAdm);
+    tt.classList.toggle("active", isTt);
     tc.setAttribute("aria-selected", isCal ? "true" : "false");
-    ta.setAttribute("aria-selected", isCal ? "false" : "true");
-    document.getElementById("headerIcon").textContent = isCal ? "📅" : "🎓";
-    if (isCal) renderCalendar(); else renderAdmission();
+    ta.setAttribute("aria-selected", isAdm ? "true" : "false");
+    tt.setAttribute("aria-selected", isTt ? "true" : "false");
+    document.getElementById("headerIcon").textContent = isCal ? "📅" : (isAdm ? "🎓" : "🗓️");
+    const addLabel = document.getElementById("addBtnLabel");
+    if (addLabel) addLabel.textContent = isTt ? "과목 추가" : "일정 추가";
+    if (isCal) renderCalendar();
+    else if (isAdm) renderAdmission();
+    else renderTimetable();
   }
 
   function openAdmissionItemFromCalendar(itemId) {
@@ -1811,9 +3018,11 @@
   // =====================================================================
   document.getElementById("tabCalendar").addEventListener("click", () => setTab("calendar"));
   document.getElementById("tabAdmission").addEventListener("click", () => setTab("admission"));
+  document.getElementById("tabTimetable").addEventListener("click", () => setTab("timetable"));
 
   document.getElementById("addBtn").addEventListener("click", () => {
     if (currentTab === "admission") openSheet(null);
+    else if (currentTab === "timetable") ttOpenSheet(null);
     else openCalSheet(null, selectedKey);
   });
 
@@ -1929,6 +3138,105 @@
       detailSheet.classList.remove("open");
       refreshAll();
     }
+  });
+
+  // 🗓️ 시간표 이벤트
+  document.getElementById("ttAddCourseBtn").addEventListener("click", () => ttOpenSheet(null));
+  document.getElementById("closeTtSheetBtn").addEventListener("click", ttCloseSheet);
+  ttSheetEl.addEventListener("click", e => {
+    if (e.target === ttSheetEl) ttCloseSheet();
+  });
+  document.getElementById("ttSaveBtn").addEventListener("click", saveTtSheet);
+  document.getElementById("ttDeleteBtn").addEventListener("click", deleteTtCourse);
+  document.getElementById("ttSatToggle").addEventListener("click", () => {
+    const next = ttShowSatOn() ? "0" : "1";
+    lsSet(TT_SAT_KEY, next);
+    renderTimetable();
+  });
+  document.getElementById("ttAddBlockBtn").addEventListener("click", () => {
+    if (!ttDraft || ttDraft.blocks.length >= 8) return;
+    ttDraft.blocks.push({ day: 1, start: 1, end: 1 });
+    ttDraftConfirm = false;
+    renderTtBlocks();
+    updateTtSheetWarning();
+  });
+  document.getElementById("ttName").addEventListener("input", () => {
+    if (!ttDraft) return;
+    ttDraftConfirm = false;
+    updateTtSheetWarning();
+  });
+  document.getElementById("ttCreditGrid").addEventListener("click", e => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-credit]") : null;
+    if (!btn || !ttDraft) return;
+    const n = parseInt(btn.dataset.credit, 10);
+    if (!(n >= 1 && n <= 3)) return;
+    ttDraft.credits = n;
+    ttDraftConfirm = false;
+    renderTtCreditGrid();
+    updateTtSheetWarning();
+  });
+  document.getElementById("ttColorGrid").addEventListener("click", e => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-color]") : null;
+    if (!btn || !ttDraft) return;
+    const colorId = btn.dataset.color;
+    if (!TT_COLORS.some(c => c.id === colorId)) return;
+    ttDraft.color = colorId;
+    renderTtColorGrid();
+  });
+  ttBlockListEl.addEventListener("change", e => {
+    const t = e.target;
+    if (!t || !t.dataset || !ttDraft) return;
+    const idx = parseInt(t.dataset.bidx, 10);
+    const field = t.dataset.field;
+    const b = ttDraft.blocks[idx];
+    if (!b || !field) return;
+    const val = parseInt(t.value, 10);
+    if (field === "day") {
+      if (val >= 1 && val <= 6) b.day = val;
+    } else if (field === "start") {
+      if (val >= 1 && val <= TT_PERIODS) b.start = val;
+      if (b.end < b.start) b.end = b.start;
+    } else if (field === "end") {
+      if (val >= 1 && val <= TT_PERIODS) b.end = val;
+      if (b.end < b.start) b.start = b.end;
+    }
+    ttDraftConfirm = false;
+    renderTtBlocks();
+    updateTtSheetWarning();
+  });
+  ttBlockListEl.addEventListener("click", e => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-remove]") : null;
+    if (!btn || !ttDraft) return;
+    const idx = parseInt(btn.dataset.remove, 10);
+    if (!(idx >= 0) || ttDraft.blocks.length <= 1) return;
+    ttDraft.blocks.splice(idx, 1);
+    ttDraftConfirm = false;
+    renderTtBlocks();
+    updateTtSheetWarning();
+  });
+  ttPlanNavEl.addEventListener("click", e => {
+    const chip = e.target && e.target.closest ? e.target.closest(".tt-plan-chip") : null;
+    if (!chip || !chip.dataset || !chip.dataset.plan) return;
+    const plans = ttLoadPlans();
+    if (!plans.some(p => p.id === chip.dataset.plan)) return;
+    lsSet(TT_ACTIVE_KEY, chip.dataset.plan);
+    renderTimetable();
+  });
+  ttGridEl.addEventListener("click", e => {
+    const blk = e.target && e.target.closest ? e.target.closest(".tt-block") : null;
+    if (!blk || !blk.dataset || !blk.dataset.course) return;
+    const plans = ttLoadPlans();
+    const course = ttLoadCourses(ttCurrentPlanId(plans)).find(c => c.id === blk.dataset.course);
+    if (course) ttOpenSheet(course);
+  });
+  ttCourseListEl.addEventListener("click", e => {
+    const sampleBtn = e.target && e.target.closest ? e.target.closest("#ttSampleBtn") : null;
+    if (sampleBtn) { addTtSample(); return; }
+    const row = e.target && e.target.closest ? e.target.closest(".tt-course") : null;
+    if (!row || !row.dataset || !row.dataset.course) return;
+    const plans = ttLoadPlans();
+    const course = ttLoadCourses(ttCurrentPlanId(plans)).find(c => c.id === row.dataset.course);
+    if (course) ttOpenSheet(course);
   });
 
   setTab(currentTab);

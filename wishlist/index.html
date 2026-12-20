@@ -853,6 +853,234 @@
   .empty-desc { font-size: 13px; color: var(--quiet); line-height: 1.55; }
   .empty-cta { appearance: none; border: none; background: var(--key); color: var(--on-key); font-family: inherit; font-size: 14px; font-weight: 700; min-height: 44px; padding: 10px 20px; border-radius: 999px; margin-top: 14px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-align: center; line-height: 1.35; transition: transform 120ms ease-out; }
   .empty-cta:active { transform: scale(.97); }
+  /* 🍿 오늘 뭐 보지? 3질문 한 편 추천기 */
+  .mood-card {
+    background: var(--card);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .mood-head {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    width: 100%;
+    min-height: 68px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+    transition: background 140ms ease-out, transform 120ms ease-out;
+  }
+  .mood-head:active { background: var(--fill); transform: scale(.995); }
+  .mood-head-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .mood-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text);
+  }
+  .mood-sub {
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.35;
+  }
+  .mood-chevron {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+    color: var(--quiet);
+    transition: transform 180ms ease-out;
+  }
+  .mood-head[aria-expanded="true"] .mood-chevron { transform: rotate(180deg); }
+  .mood-body {
+    border-top: 1px solid var(--line);
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+  }
+  .mood-body[hidden] { display: none; }
+  .mood-q { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .mood-q-label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .mood-q-num {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--quiet);
+    background: var(--fill);
+    border-radius: 6px;
+    padding: 2px 6px;
+    line-height: 1.3;
+  }
+  .mood-opts { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+  .mood-opt {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.3;
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+  }
+  .mood-opt:active { transform: scale(.97); }
+  .mood-opt.active {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+    font-weight: 700;
+  }
+  .mood-draw-btn {
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    width: 100%;
+    min-height: 50px;
+    border-radius: 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 120ms ease-out;
+  }
+  .mood-draw-btn:active { transform: scale(.98); }
+  .mood-result { display: flex; flex-direction: column; gap: 10px; }
+  .mood-result:empty { display: none; }
+  .mood-result-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 14px;
+    min-width: 0;
+    animation: mood-pop 240ms ease-out;
+  }
+  @keyframes mood-pop {
+    from { opacity: 0; transform: translateY(6px) scale(.985); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mood-result-card { animation: none; }
+  }
+  .mood-poster {
+    width: 86px;
+    height: 120px;
+    border-radius: 12px;
+    object-fit: cover;
+    background: var(--card);
+    flex-shrink: 0;
+  }
+  .mood-poster.no-photo {
+    object-fit: contain;
+    padding: 16px;
+  }
+  .mood-result-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .mood-result-tags { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mood-tag {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--quiet);
+    background: var(--card);
+    border-radius: 999px;
+    padding: 3px 8px;
+    line-height: 1.3;
+  }
+  .mood-result-title { font-size: 18px; font-weight: 700; line-height: 1.3; }
+  .mood-result-note { font-size: 13px; color: var(--quiet); line-height: 1.45; }
+  .mood-reason {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .mood-reason-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .mood-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mood-act-btn {
+    appearance: none;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    text-align: center;
+    transition: transform 120ms ease-out;
+  }
+  .mood-act-btn:active { transform: scale(.97); }
+  .mood-act-btn.primary {
+    background: var(--key);
+    color: var(--on-key);
+    border-color: var(--key);
+  }
+  .mood-act-btn:disabled { cursor: default; opacity: .72; }
+  .mood-act-btn:disabled:active { transform: none; }
+  .mood-act-btn.primary:disabled {
+    background: var(--fill);
+    color: var(--quiet);
+    border-color: var(--line);
+    opacity: 1;
+  }
+  .mood-empty {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 14px;
+    text-align: center;
+    font-size: 13.5px;
+    line-height: 1.5;
+    color: var(--quiet);
+  }
 </style>
 </head>
 <body>
@@ -954,6 +1182,45 @@
     </div>
   </section>
 
+
+  <section class="mood-card" id="mood-card" style="display:none;" aria-label="오늘의 한 편 추천기">
+    <button class="mood-head" id="mood-toggle" type="button" aria-expanded="false" aria-controls="mood-body">
+      <span class="mood-head-main">
+        <span class="mood-title">🍿 오늘 뭐 보지? 3질문 한 편 뽑기</span>
+        <span class="mood-sub" id="mood-sub">3가지만 고르면 딱 한 편 골라 줄게</span>
+      </span>
+      <svg class="mood-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 9.5 12 15l5.5-5.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="mood-body" id="mood-body" hidden>
+      <div class="mood-q">
+        <div class="mood-q-label" id="mood-q1-label"><span class="mood-q-num">Q1</span>지금 기분</div>
+        <div class="mood-opts" role="group" aria-labelledby="mood-q1-label">
+          <button class="mood-opt" type="button" data-mood-q1="light" aria-pressed="false">😄 가볍게·코미디</button>
+          <button class="mood-opt" type="button" data-mood-q1="immersive" aria-pressed="false">🤯 몰입·추리·SF</button>
+          <button class="mood-opt" type="button" data-mood-q1="action" aria-pressed="false">🔥 액션·판타지</button>
+          <button class="mood-opt" type="button" data-mood-q1="calm" aria-pressed="false">🌙 잔잔·감동</button>
+        </div>
+      </div>
+      <div class="mood-q">
+        <div class="mood-q-label" id="mood-q2-label"><span class="mood-q-num">Q2</span>시간/분량</div>
+        <div class="mood-opts" role="group" aria-labelledby="mood-q2-label">
+          <button class="mood-opt" type="button" data-mood-q2="short" aria-pressed="false">⚡ 가볍게 한 편 (영화·책)</button>
+          <button class="mood-opt" type="button" data-mood-q2="series" aria-pressed="false">📺 여유롭게 정주행 (시리즈)</button>
+          <button class="mood-opt" type="button" data-mood-q2="any" aria-pressed="false">🎲 상관없음</button>
+        </div>
+      </div>
+      <div class="mood-q">
+        <div class="mood-q-label" id="mood-q3-label"><span class="mood-q-num">Q3</span>어디서 고를까</div>
+        <div class="mood-opts" role="group" aria-labelledby="mood-q3-label">
+          <button class="mood-opt" type="button" data-mood-q3="rec" aria-pressed="false">✨ 추천 30편에서</button>
+          <button class="mood-opt" type="button" data-mood-q3="wish" aria-pressed="false">📌 내 '볼 예정'에서</button>
+          <button class="mood-opt" type="button" data-mood-q3="both" aria-pressed="false">🎯 둘 다 합쳐서</button>
+        </div>
+      </div>
+      <button class="mood-draw-btn" id="mood-draw-btn" type="button">딱 한 편 추천받기</button>
+      <div class="mood-result" id="mood-result" aria-live="polite"></div>
+    </div>
+  </section>
 
   <section class="list-card" id="list-card" aria-label="목록"></section>
 
@@ -1544,6 +1811,36 @@
     { id: "rp467", type: "book", cat: "book", title: "종의 기원", where: "밀리의서재", note: "정유정 장편소설. 악인이 되어가는 한 소년의 이야기" },
     { id: "rp468", type: "book", cat: "book", title: "데미안", where: "밀리의서재", note: "헤르만 헤세 장편소설. 내면의 자아를 찾아가는 성장 이야기" },
     { id: "rp469", type: "book", cat: "book", title: "위대한 개츠비", where: "밀리의서재", note: "F. 스콧 피츠제럴드 장편소설. 재즈 시대의 사랑과 허영" },
+    { id: "rec_ah1", type: "series", cat: "kdrama", title: "시크릿 가든", where: "넷플릭스", note: "15세 · 스턴트우먼 길라임과 백화점 사장 김주원이 우연한 사고로 몸이 뒤바뀌며 벌어지는 판타지 로맨틱 코미디 (현빈·하지원, 2010)" },
+    { id: "rec_ah2", type: "series", cat: "kdrama", title: "옥탑방 왕세자", where: "넷플릭스", note: "15세 · 세자빈의 죽음을 쫓던 조선의 왕세자 이각이 300년 뒤 서울의 옥탑방에 떨어져 박하를 만나는 시공간 초월 로맨스 (박유천·한지민, 2012)" },
+    { id: "rec_ah3", type: "series", cat: "kdrama", title: "슬기로운 감빵생활", where: "넷플릭스", note: "15세 · 메이저리그 진출을 앞둔 천재 투수 김제혁이 하루아침에 수감되며 교도소에서 적응해 가는 블랙 코미디 드라마 (2017)" },
+    { id: "rec_ah4", type: "series", cat: "kdrama", title: "키스는 괜히 해서!", where: "넷플릭스", note: "15세 · 연이은 취업 실패 끝에 공무원 시험으로 도망친 서른 살 고다림이 유부녀 거짓말로 입사하며 펼치는 오피스 로맨틱 코미디 (2025)" },
+    { id: "rec_ah5", type: "series", cat: "kdrama", title: "풍문으로 들었소", where: "넷플릭스", note: "15세 · 부와 권력의 세습을 당연하게 여기는 명문가에 평범한 소녀가 들어오며 벌어지는 풍자 블랙 코미디 (2015)" },
+    { id: "rec_ah6", type: "series", cat: "kdrama", title: "시티홀", where: "넷플릭스", note: "15세 · 10급 공무원 신미래가 천재 관료 조국을 만나 인주시장으로 성장해 가는 정치 코미디 드라마 (김선아·차승원, 2009)" },
+    { id: "rec_ah7", type: "movie", cat: "kmovie", title: "무도실무관", where: "넷플릭스", note: "15세 · 힘든 사람을 지나치지 못하는 무술 유단자 이정도가 보호관찰관 김선민과 함께 전자발찌 대상자를 감시하는 액션 코미디 (김우빈·김성균, 2024)" },
+    { id: "rec_ah8", type: "movie", cat: "kmovie", title: "거룩한 밤: 데몬 헌터스", where: "넷플릭스", note: "15세 · 악마와 숭배자들로 혼란에 빠진 도시에서 특별한 능력을 지닌 ‘거룩한 밤’ 팀이 악의 무리에 맞서는 오컬트 액션 (2025)" },
+    { id: "rec_ah9", type: "movie", cat: "kmovie", title: "필사의 추격", where: "넷플릭스", note: "15세 · 완벽한 변장술의 사기꾼 빅뺑과 분노조절장애 형사가 제주도에서 벌이는 쫓고 쫓기는 액션 코미디 (2024)" },
+    { id: "rec_ah10", type: "movie", cat: "kmovie", title: "대가족", where: "넷플릭스", note: "12세 · 노포 맛집 평만옥의 사장 무옥 앞에 어느 날 손자들이 나타나며 벌어지는 따뜻한 가족 코미디 (김윤석·이승기, 2024)" },
+    { id: "rec_ah11", type: "movie", cat: "kmovie", title: "압꾸정", where: "넷플릭스", note: "12세 · 압구정 토박이 대국과 성형외과 의사 지우가 뭉쳐 아시아 최고의 성형외과를 꿈꾸는 코미디 (마동석·정경호, 2022)" },
+    { id: "rec_ah12", type: "series", cat: "anime", title: "명탐정 코난: 범인 한자와 씨", where: "넷플릭스", note: "12세 · 《명탐정 코난》 범인의 시선으로 베이커가의 살인 사건을 그린 코믹 추리 애니 (2022)" },
+    { id: "rec_ah13", type: "series", cat: "anime", title: "명탐정 코난: 제로의 일상", where: "넷플릭스", note: "12세 · 탐정·공안 경찰·검은 조직, 세 가지 정체를 오가는 아무로 토오루의 일상을 그린 《명탐정 코난》 스핀오프 애니 (2022)" },
+    { id: "rec_ah14", type: "series", cat: "anime", title: "아기공룡 둘리", where: "넷플릭스", note: "전체 · 얼음별에서 날아온 아기공룡 둘리와 고길동 가족, 친구들의 좌충우돌 일상을 그린 한국 애니메이션 (2009)" },
+    { id: "rec_ah15", type: "series", cat: "anime", title: "배드 가이즈: 더 시리즈", where: "넷플릭스", note: "12세 · 인기 애니메이션 영화의 프리퀄로, 악당 팀 ‘배드 가이즈’가 어떻게 결성됐는지 그린 유쾌한 애니메이션 시리즈 (2025)" },
+    { id: "rec_ah16", type: "series", cat: "wseries", title: "윌 트렌트", where: "넷플릭스", note: "15세 · 남다른 관찰력과 추리력으로 사건을 해결하는 조지아 수사국 최고 수사 요원 윌 트렌트의 수사극 (2023)" },
+    { id: "rec_ah17", type: "series", cat: "wseries", title: "애거사 크리스티의 세븐 다이얼스", where: "넷플릭스", note: "15세 · 1925년 잉글랜드 시골 저택의 파티에서 벌어진 살인 사건을 레이디 ‘번들’ 브렌트가 파헤치는 미스터리 (2026)" },
+    { id: "rec_ah18", type: "series", cat: "wseries", title: "언포게터블", where: "넷플릭스", note: "15세 · 본 것을 전부 기억하는 초기억 능력자 캐리 웰스가 범죄 현장의 단서로 사건을 푸는 수사극 (2011)" },
+    { id: "rec_ah19", type: "series", cat: "wseries", title: "인사이드 맨", where: "넷플릭스", note: "15세 · 사형 집행을 기다리는 전직 범죄학 교수와 영국 시골 마을 목사의 사건이 얽히는 범죄 스릴러 (2022)" },
+    { id: "rec_ah20", type: "series", cat: "wseries", title: "트랩", where: "넷플릭스", note: "15세 · 10년 만에 집 밖을 나선 작가가 TV에 나온 유명 기자를 과거 살인범으로 의심하며 추적하는 미스터리 스릴러 (2026)" },
+    { id: "rec_ah21", type: "series", cat: "wseries", title: "이상한 변호사 미나미", where: "넷플릭스", note: "15세 · 자폐 스펙트럼 장애를 지닌 신참 변호사 미나미가 경이로운 기억력으로 사건을 풀어가는 법정 드라마 (2026)" },
+    { id: "rec_ah22", type: "series", cat: "wseries", title: "더 체스트넛 맨", where: "넷플릭스", note: "15세 · 밤으로 만든 인형이 놓인 잔혹한 살인 사건과 실종된 아이를 추적하는 미스터리 스릴러 (2021)" },
+    { id: "rec_ah23", type: "series", cat: "wseries", title: "미스터 메르세데스", where: "넷플릭스", note: "15세 · 벤츠를 몰고 군중을 덮친 사이코패스 킬러와 은퇴 경찰의 대결을 그린 스릴러 드라마 (2017)" },
+    { id: "rec_ah24", type: "movie", cat: "wmovie", title: "코드명 J", where: "넷플릭스", note: "15세 · 뇌에 저장 장치를 이식한 정보 운반책 조니가 잃어버린 기억을 되찾으려다 거대 기업의 음모에 휘말리는 SF 액션 (키아누 리브스, 1995)" },
+    { id: "rec_ah25", type: "movie", cat: "wmovie", title: "블랙 백", where: "넷플릭스", note: "15세 · 정보국 요원 부부가 내부 배신자와 사라진 기밀 기술을 추적하는 첩보 스릴러 (마이클 패스벤더·케이트 블란쳇, 2025)" },
+    { id: "rec_ah26", type: "movie", cat: "wmovie", title: "위플래쉬", where: "넷플릭스", note: "15세 · 최고의 드러머를 꿈꾸는 앤드류와 폭군 같은 플렛처 교수의 집념 어린 성장 드라마 (2014)" },
+    { id: "rec_ah27", type: "movie", cat: "wmovie", title: "오션스 일레븐", where: "넷플릭스", note: "12세 · 감옥에서 나온 대니 오션이 11명의 전문가와 함께 라스베이거스 카지노를 터는 하이스트 (2001)" },
+    { id: "rec_ah28", type: "movie", cat: "wmovie", title: "페니키안 스킴", where: "넷플릭스", note: "15세 · 수많은 암살 위협 속에서 거물 사업가가 수녀인 외동딸을 후계자로 삼아 야심작을 완수하려는 블랙 코미디 (웨스 앤더슨, 2025)" },
+    { id: "rec_ah29", type: "movie", cat: "wmovie", title: "맨츄리안 켄디데이트", where: "넷플릭스", note: "15세 · 세뇌된 전쟁 영웅이 부통령 자리를 노리는 음모에 휘말리는 SF 심리 스릴러 (2004)" },
+    { id: "rec_ah30", type: "movie", cat: "wmovie", title: "폴: 600미터", where: "넷플릭스", note: "12세 · 600미터 TV 타워 꼭대기에서 내려갈 길이 끊긴 두 친구의 고공 서바이벌 스릴러 (2022)" },
   ];
 
   const POSTER_MAP = {
@@ -2016,6 +2313,36 @@
     "종의 기원": "posters/origin_species_book.jpg",
     "데미안": "posters/demian_book.jpg",
     "위대한 개츠비": "posters/great_gatsby_book.jpg",
+    "시크릿 가든": "posters/secret_garden_2010.jpg",
+    "옥탑방 왕세자": "posters/rooftop_prince_2012.jpg",
+    "슬기로운 감빵생활": "posters/prison_playbook_2017.jpg",
+    "키스는 괜히 해서!": "posters/kiss_is_a_mistake_2025.jpg",
+    "풍문으로 들었소": "posters/heard_it_through_the_grapevine_2015.jpg",
+    "시티홀": "posters/city_hall_2009.jpg",
+    "무도실무관": "posters/martial_arts_officer_2024.jpg",
+    "거룩한 밤: 데몬 헌터스": "posters/holy_night_demon_hunters_2025.jpg",
+    "필사의 추격": "posters/desperate_chase_2024.jpg",
+    "대가족": "posters/big_family_2024.jpg",
+    "압꾸정": "posters/apkkujeong_2022.jpg",
+    "명탐정 코난: 범인 한자와 씨": "posters/conan_hanzawa_criminal_2022.jpg",
+    "명탐정 코난: 제로의 일상": "posters/conan_zero_tea_time_2022.jpg",
+    "아기공룡 둘리": "posters/baby_dinosaur_dooly_2009.jpg",
+    "배드 가이즈: 더 시리즈": "posters/bad_guys_series_2025.jpg",
+    "윌 트렌트": "posters/will_trent_2023.jpg",
+    "애거사 크리스티의 세븐 다이얼스": "posters/agatha_christie_seven_dials_2026.jpg",
+    "언포게터블": "posters/unforgettable_2011.jpg",
+    "인사이드 맨": "posters/inside_man_2022.jpg",
+    "트랩": "posters/die_falle_2026.jpg",
+    "이상한 변호사 미나미": "posters/extraordinary_attorney_minami_2026.jpg",
+    "더 체스트넛 맨": "posters/chestnut_man_2021.jpg",
+    "미스터 메르세데스": "posters/mr_mercedes_2017.jpg",
+    "코드명 J": "posters/johnny_mnemonic_1995.jpg",
+    "블랙 백": "posters/black_bag_2025.jpg",
+    "위플래쉬": "posters/whiplash_2014.jpg",
+    "오션스 일레븐": "posters/oceans_eleven_2001.jpg",
+    "페니키안 스킴": "posters/phoenician_scheme_2025.jpg",
+    "맨츄리안 켄디데이트": "posters/manchurian_candidate_2004.jpg",
+    "폴: 600미터": "posters/fall_600m_2022.jpg",
   };
 
   const REC_BY_ID = {};
@@ -2345,6 +2672,9 @@
     document.getElementById('status-row').style.display = filterType === 'rec' ? 'none' : 'flex';
     document.getElementById('rec-cat-row').style.display = filterType === 'rec' ? 'flex' : 'none';
     document.getElementById('rec-action-row').style.display = filterType === 'rec' ? 'flex' : 'none';
+    document.getElementById('mood-card').style.display = filterType === 'rec' ? 'block' : 'none';
+    syncMoodChrome();
+    if (filterType === 'rec') renderMoodResult(false);
     document.getElementById('rating-row').style.display = (filterType !== 'rec' && filterStatus === 'done') ? 'flex' : 'none';
 
     const refreshBtn = document.getElementById('rec-refresh-btn');
@@ -2794,6 +3124,391 @@
     localStorage.removeItem(KEY_PREFIX + editingId);
     closeSheet();
     render();
+  });
+
+  // 웹 페이지의 현재 추천 배치(30편)를 무드 추천 후보로 사용
+  function loadRecs() {
+    const ids = ensureRecBatch(resolveRecCat(filterRecCat));
+    return ids.map(id => REC_BY_ID[id]).filter(Boolean);
+  }
+
+  /* ── 🍿 오늘 뭐 보지? 3질문 한 편 추천기 ── */
+  const MOOD_OPEN_KEY = 'wr_mood_open';
+  const MOOD_Q1_KEY = 'wr_mood_q1';
+  const MOOD_Q2_KEY = 'wr_mood_q2';
+  const MOOD_Q3_KEY = 'wr_mood_q3';
+  const MOOD_PICK_KEY = 'wr_mood_pick';
+  const MOOD_Q1S = ['light', 'immersive', 'action', 'calm'];
+  const MOOD_Q2S = ['short', 'series', 'any'];
+  const MOOD_Q3S = ['rec', 'wish', 'both'];
+  const MOOD_INFO = {
+    light:     { short: '가볍게·코미디', phrase: '가볍게 웃고 싶은 기분' },
+    immersive: { short: '몰입·추리·SF', phrase: '빠져드는 추리·SF 기분' },
+    action:    { short: '액션·판타지', phrase: '화끈한 액션·판타지 기분' },
+    calm:      { short: '잔잔·감동', phrase: '잔잔하게 감동받고 싶은 기분' }
+  };
+  const MOOD_KEYS = {
+    light: {
+      '로맨틱 코미디': 8, '블랙 코미디': 7, '코미디': 7, '유쾌': 4, '웃음': 3, '좌충우돌': 3,
+      '예능': 3, '리얼리티': 2, '학원': 2, '로맨스': 2, '가족': 1, '오피스': 1
+    },
+    immersive: {
+      '추리': 8, 'sf': 8, '미스터리': 6, '스릴러': 6, '타임루프': 6, '수사': 5, '법정': 5,
+      '탐정': 5, '타임리프': 4, '반전': 4, '가상현실': 4, '우주': 4, '수수께끼': 4, '재난': 3,
+      '범죄': 3, '고전부': 3, '생존': 2, '사건': 2, '음모': 2, '심리': 2, '정치': 2, '살인': 2
+    },
+    action: {
+      '판타지': 7, '액션': 7, '어드벤처': 5, '모험': 5, '초능력': 5, '마법': 5, '이세계': 5,
+      '무술': 4, '히어로': 4, '악마': 4, '오컬트': 4, '메카닉': 4, '좀비': 4, '멀티버스': 4,
+      '연금술': 4, '전투': 3, '몬스터': 3, '군사': 3, '스파이더맨': 3, '반란': 2
+    },
+    calm: {
+      '감동': 8, '애틋': 6, '첫사랑': 5, '눈물': 5, '따뜻': 4, '힐링': 4, '잔잔': 4, '위로': 4,
+      '우정': 4, '사랑': 4, '청춘': 3, '성장': 3, '로맨스': 2, '가족': 2, '일상': 2, '여름': 2
+    }
+  };
+
+  let moodOpen = sessionStorage.getItem(MOOD_OPEN_KEY) === '1';
+  let moodQ1 = MOOD_Q1S.indexOf(sessionStorage.getItem(MOOD_Q1_KEY)) >= 0 ? sessionStorage.getItem(MOOD_Q1_KEY) : 'light';
+  let moodQ2 = MOOD_Q2S.indexOf(sessionStorage.getItem(MOOD_Q2_KEY)) >= 0 ? sessionStorage.getItem(MOOD_Q2_KEY) : 'any';
+  let moodQ3 = MOOD_Q3S.indexOf(sessionStorage.getItem(MOOD_Q3_KEY)) >= 0 ? sessionStorage.getItem(MOOD_Q3_KEY) : 'rec';
+  let moodRanking = null;
+  let moodRankKey = '';
+  let moodCursor = 0;
+  let moodPick = null;
+  let moodEmptyNotice = '';
+  let moodLastSig = '';
+  try {
+    const savedMoodPick = JSON.parse(sessionStorage.getItem(MOOD_PICK_KEY) || 'null');
+    if (savedMoodPick && savedMoodPick.id && (savedMoodPick.kind === 'rec' || savedMoodPick.kind === 'wish')) {
+      moodPick = savedMoodPick;
+    }
+  } catch (_) {}
+
+  function moodTextOf(c) {
+    return (String(c.title || '') + ' ' + String(c.note || '')).toLowerCase();
+  }
+
+  function moodMatchedKeywords(mood, c) {
+    const dict = MOOD_KEYS[mood] || {};
+    const text = moodTextOf(c);
+    return Object.keys(dict)
+      .filter(k => text.indexOf(k) >= 0)
+      .sort((a, b) => dict[b] - dict[a]);
+  }
+
+  function moodScore(mood, length, c) {
+    const dict = MOOD_KEYS[mood] || {};
+    const text = moodTextOf(c);
+    let score = 0;
+    for (const k in dict) {
+      if (text.indexOf(k) >= 0) score += dict[k];
+    }
+    if (length === 'short') {
+      if (c.type === 'movie' || c.type === 'book') score += 3;
+      else if (c.type === 'series') score -= 2;
+    } else if (length === 'series') {
+      if (c.type === 'series') score += 3;
+      else score -= 2;
+    }
+    return score;
+  }
+
+  function moodCandidates(source, length) {
+    const wish = loadItems().filter(x => x.status === 'wish').map(it => ({
+      kind: 'wish', id: it.id, type: it.type, title: it.title, where: it.where || '', note: it.note || ''
+    }));
+    const recs = loadRecs().map(r => ({
+      kind: 'rec', id: r.id, type: r.type, title: r.title, where: r.where || '', note: r.note || ''
+    }));
+    let pool;
+    if (source === 'wish') pool = wish;
+    else if (source === 'rec') pool = recs;
+    else {
+      pool = [];
+      const seenKeys = new Set();
+      wish.forEach(w => {
+        seenKeys.add(w.type + '|' + w.title);
+        pool.push(w);
+      });
+      recs.forEach(r => {
+        const k = r.type + '|' + r.title;
+        if (!seenKeys.has(k)) {
+          seenKeys.add(k);
+          pool.push(r);
+        }
+      });
+    }
+    // Q2 선택에 맞는 종류를 먼저 추리고, 그런 작품이 없으면 전체 후보에서 가장 가까운 한 편을 고른다
+    if (length === 'short') {
+      const onlyOne = pool.filter(c => c.type === 'movie' || c.type === 'book');
+      if (onlyOne.length) pool = onlyOne;
+    } else if (length === 'series') {
+      const onlySeries = pool.filter(c => c.type === 'series');
+      if (onlySeries.length) pool = onlySeries;
+    }
+    return pool;
+  }
+
+  function buildMoodRanking(mood, length, source) {
+    const scored = moodCandidates(source, length).map(c => ({ c, s: moodScore(mood, length, c) }));
+    scored.sort((a, b) => b.s - a.s);
+    // 같은 점수끼리 무작위 섞어 가장 잘 맞는 한 편을 뽑는다
+    let i = 0;
+    while (i < scored.length) {
+      let j = i + 1;
+      while (j < scored.length && scored[j].s === scored[i].s) j++;
+      for (let k = j - 1; k > i; k--) {
+        const t = i + Math.floor(Math.random() * (k - i + 1));
+        const tmp = scored[k];
+        scored[k] = scored[t];
+        scored[t] = tmp;
+      }
+      i = j;
+    }
+    return scored.map(x => x.c);
+  }
+
+  function resolveMoodPick() {
+    if (!moodPick) return null;
+    const p = moodPick;
+    if (p.kind === 'rec') {
+      const removed = !!localStorage.getItem(REC_DEL_PREFIX + p.id);
+      let state = 'open';
+      if (removed) {
+        const match = loadItems().find(x => x.type === p.type && x.title === p.title);
+        state = match ? 'added' : 'gone';
+      }
+      const rec = REC_BY_ID[p.id];
+      return {
+        kind: 'rec', id: p.id, state,
+        type: (rec && rec.type) || p.type,
+        title: (rec && rec.title) || p.title,
+        where: (rec ? rec.where : p.where) || '',
+        note: (rec ? rec.note : p.note) || '',
+        photo: ''
+      };
+    }
+    const item = loadItems().find(x => x.id === p.id);
+    if (!item) {
+      return {
+        kind: 'wish', id: p.id, state: 'gone',
+        type: p.type, title: p.title, where: p.where || '', note: p.note || '', photo: ''
+      };
+    }
+    return {
+      kind: 'wish', id: p.id,
+      state: item.status === 'wish' ? 'open' : (item.status === 'doing' ? 'doing' : 'done'),
+      type: item.type, title: item.title, where: item.where || '', note: item.note || '', photo: item.photo || ''
+    };
+  }
+
+  function buildMoodResultHtml(view) {
+    const poster = view.photo || posterFor(view.type, view.title);
+    const pic = poster || TYPE_PIC[view.type] || TYPE_PIC.movie;
+    const picCls = poster ? 'mood-poster' : 'mood-poster no-photo';
+    const typeLabel = view.type === 'book' ? '책' : (view.type === 'series' ? '시리즈' : '영화');
+    const sourceTag = view.kind === 'rec' ? '✨ 추천 작품' : '📌 볼 예정';
+    const q1 = moodPick.q1 || moodQ1;
+    const q2 = moodPick.q2 || moodQ2;
+    const q3 = moodPick.q3 || moodQ3;
+    const info = MOOD_INFO[q1] || MOOD_INFO.light;
+    const matched = moodMatchedKeywords(q1, view).map(k => (k === 'sf' ? 'SF' : k));
+
+    let why = matched.length
+      ? `${matched.slice(0, 2).join('·')} 요소가 ${info.phrase}에 잘 맞아요.`
+      : `${info.phrase}에 가장 가까운 작품이에요.`;
+    if (q2 === 'short') {
+      if (view.type === 'movie') why += ' ⚡ 가볍게 한 편으로 보기 좋은 영화예요.';
+      else if (view.type === 'book') why += ' ⚡ 가볍게 한 편으로 읽기 좋은 책이에요.';
+      else why += ' ⚡ 한 편으로 보긴 길지만, 남은 후보 중 가장 잘 맞는 시리즈예요.';
+    } else if (q2 === 'series') {
+      if (view.type === 'series') why += ' 📺 여유롭게 정주행하기 좋은 시리즈예요.';
+      else why += ` 📺 정주행 후보 중 가장 잘 맞는 ${typeLabel}예요.`;
+    } else {
+      why += ' 🎲 분량 상관없이 고른 한 편이에요.';
+    }
+    if (q3 === 'rec') why += ' ✨ 추천 목록에서 골랐어요.';
+    else if (q3 === 'wish') why += " 📌 '볼 예정' 목록에서 골랐어요.";
+    else why += " 🎯 추천 목록과 '볼 예정'을 합쳐서 골랐어요.";
+
+    let actions = `<button class="mood-act-btn" type="button" data-mood-reroll="1">다른 걸로 다시 뽑기</button>`;
+    if (view.kind === 'rec') {
+      if (view.state === 'open') actions += `<button class="mood-act-btn primary" type="button" data-mood-add="${escapeHtml(view.id)}">+ 위시리스트에 담기</button>`;
+      else if (view.state === 'added') actions += `<button class="mood-act-btn primary" type="button" disabled>✓ 위시리스트에 담았어요</button>`;
+      else actions += `<button class="mood-act-btn" type="button" disabled>추천 목록에서 빠졌어요</button>`;
+    } else {
+      if (view.state === 'open') actions += `<button class="mood-act-btn primary" type="button" data-mood-start="${escapeHtml(view.id)}">👀 보는 중으로 시작</button>`;
+      else if (view.state === 'doing') actions += `<button class="mood-act-btn primary" type="button" disabled>👀 지금 보는 중이에요</button>`;
+    }
+
+    return `
+      <div class="mood-result-card">
+        <img class="${picCls}" src="${pic}" alt="">
+        <div class="mood-result-body">
+          <div class="mood-result-tags">
+            <span class="mood-tag">${sourceTag}</span>
+            <span class="mood-tag">${typeLabel}</span>
+            ${view.where ? `<span class="mood-tag">${escapeHtml(view.where)}</span>` : ''}
+          </div>
+          <div class="mood-result-title">${escapeHtml(view.title)}</div>
+          ${view.note ? `<div class="mood-result-note">${escapeHtml(view.note)}</div>` : ''}
+        </div>
+      </div>
+      <div class="mood-reason">
+        <span class="mood-reason-label">추천 이유</span>
+        <span>${escapeHtml(why)}</span>
+      </div>
+      <div class="mood-actions">${actions}</div>
+    `;
+  }
+
+  function renderMoodResult(force) {
+    const box = document.getElementById('mood-result');
+    if (!box) return;
+    let html = '';
+    let sig = 'none';
+    if (moodEmptyNotice) {
+      sig = 'empty:' + moodEmptyNotice;
+      html = `<div class="mood-empty">${escapeHtml(moodEmptyNotice)}</div>`;
+    } else if (moodPick) {
+      const view = resolveMoodPick();
+      if (view) {
+        sig = [view.kind, view.id, view.state, view.type, view.title, view.where, view.note, moodPick.q1, moodPick.q2, moodPick.q3].join('|');
+        html = buildMoodResultHtml(view);
+      }
+    }
+    if (!force && sig === moodLastSig) return;
+    moodLastSig = sig;
+    box.innerHTML = html;
+  }
+
+  function syncMoodChrome() {
+    const toggle = document.getElementById('mood-toggle');
+    const body = document.getElementById('mood-body');
+    const sub = document.getElementById('mood-sub');
+    if (toggle) toggle.setAttribute('aria-expanded', moodOpen ? 'true' : 'false');
+    if (body) body.hidden = !moodOpen;
+    if (sub) sub.textContent = moodPick ? '오늘의 한 편을 뽑았어 · 펼쳐서 보기' : '3가지만 고르면 딱 한 편 골라 줄게';
+    document.querySelectorAll('[data-mood-q1]').forEach(b => {
+      const on = b.dataset.moodQ1 === moodQ1;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-mood-q2]').forEach(b => {
+      const on = b.dataset.moodQ2 === moodQ2;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.querySelectorAll('[data-mood-q3]').forEach(b => {
+      const on = b.dataset.moodQ3 === moodQ3;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setMoodAnswer(which, value) {
+    if (which === 'q1') { moodQ1 = value; sessionStorage.setItem(MOOD_Q1_KEY, value); }
+    else if (which === 'q2') { moodQ2 = value; sessionStorage.setItem(MOOD_Q2_KEY, value); }
+    else if (which === 'q3') { moodQ3 = value; sessionStorage.setItem(MOOD_Q3_KEY, value); }
+    moodRanking = null;
+    moodRankKey = '';
+    moodCursor = 0;
+    moodPick = null;
+    moodEmptyNotice = '';
+    moodLastSig = '__reset__';
+    sessionStorage.removeItem(MOOD_PICK_KEY);
+    syncMoodChrome();
+    renderMoodResult(true);
+  }
+
+  function drawMoodPick(isReroll) {
+    const key = [moodQ1, moodQ2, moodQ3].join('|');
+    if (!isReroll || !moodRanking || moodRankKey !== key) {
+      moodRanking = buildMoodRanking(moodQ1, moodQ2, moodQ3);
+      moodRankKey = key;
+      moodCursor = 0;
+    } else if (moodRanking.length > 0) {
+      moodCursor = (moodCursor + 1) % moodRanking.length;
+    }
+    if (!moodRanking.length) {
+      moodPick = null;
+      sessionStorage.removeItem(MOOD_PICK_KEY);
+      moodEmptyNotice = moodQ3 === 'wish'
+        ? "볼 예정 목록이 비어 있어. Q3를 '추천 30편에서'나 '둘 다 합쳐서'로 바꿔 봐!"
+        : "지금은 후보가 없어. Q3를 '둘 다 합쳐서'로 바꿔서 다시 뽑아 봐!";
+      moodLastSig = '__reset__';
+      renderMoodResult(true);
+      return;
+    }
+    moodEmptyNotice = '';
+    const c = moodRanking[moodCursor];
+    moodPick = {
+      kind: c.kind, id: c.id, q1: moodQ1, q2: moodQ2, q3: moodQ3,
+      type: c.type, title: c.title, where: c.where, note: c.note
+    };
+    sessionStorage.setItem(MOOD_PICK_KEY, JSON.stringify(moodPick));
+    moodLastSig = '__reset__';
+    renderMoodResult(true);
+    const resultEl = document.getElementById('mood-result');
+    if (resultEl && resultEl.scrollIntoView) {
+      resultEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }
+
+  function addMoodPickToWishlist(recId) {
+    const rec = REC_BY_ID[recId];
+    if (!rec || localStorage.getItem(REC_DEL_PREFIX + recId)) return;
+    const newId = 'item_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+    const obj = {
+      id: newId,
+      type: rec.type,
+      title: rec.title,
+      status: 'wish',
+      where: rec.where || '',
+      rating: 0,
+      photo: '',
+      note: rec.note || '',
+      updatedAt: Date.now()
+    };
+    localStorage.setItem(KEY_PREFIX + newId, JSON.stringify(obj));
+    localStorage.setItem(REC_DEL_PREFIX + recId, '1');
+    moodLastSig = '__reset__';
+    render();
+  }
+
+  function startMoodPickDoing(itemId) {
+    const item = loadItems().find(x => x.id === itemId);
+    if (!item || item.status !== 'wish') return;
+    item.status = 'doing';
+    item.updatedAt = Date.now();
+    localStorage.setItem(KEY_PREFIX + item.id, JSON.stringify(item));
+    moodLastSig = '__reset__';
+    render();
+  }
+
+  document.getElementById('mood-toggle').addEventListener('click', () => {
+    moodOpen = !moodOpen;
+    sessionStorage.setItem(MOOD_OPEN_KEY, moodOpen ? '1' : '0');
+    syncMoodChrome();
+  });
+  document.querySelectorAll('[data-mood-q1]').forEach(btn => {
+    btn.addEventListener('click', () => setMoodAnswer('q1', btn.dataset.moodQ1));
+  });
+  document.querySelectorAll('[data-mood-q2]').forEach(btn => {
+    btn.addEventListener('click', () => setMoodAnswer('q2', btn.dataset.moodQ2));
+  });
+  document.querySelectorAll('[data-mood-q3]').forEach(btn => {
+    btn.addEventListener('click', () => setMoodAnswer('q3', btn.dataset.moodQ3));
+  });
+  document.getElementById('mood-draw-btn').addEventListener('click', () => drawMoodPick(false));
+  document.getElementById('mood-result').addEventListener('click', e => {
+    const reroll = e.target.closest('[data-mood-reroll]');
+    if (reroll) { drawMoodPick(true); return; }
+    const addBtn = e.target.closest('[data-mood-add]');
+    if (addBtn) { addMoodPickToWishlist(addBtn.dataset.moodAdd); return; }
+    const startBtn = e.target.closest('[data-mood-start]');
+    if (startBtn) { startMoodPickDoing(startBtn.dataset.moodStart); return; }
   });
 
   render();

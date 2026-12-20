@@ -472,7 +472,7 @@
   /* ===== 🎲 내기 툴킷: 최상단 모드 탭 ===== */
   .mode-tabs {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 4px;
     background: var(--fill);
     padding: 4px;
@@ -485,13 +485,13 @@
     background: transparent;
     color: var(--quiet);
     font-family: inherit;
-    font-size: clamp(11px, 3vw, 13.5px);
+    font-size: clamp(10px, 2.9vw, 13px);
     font-weight: 700;
     line-height: 1.15;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
     min-height: 52px;
     min-width: 0;
-    padding: 5px 2px;
+    padding: 5px 1px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -502,6 +502,7 @@
     transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
   }
   .mode-tab .mode-emoji { font-size: 18px; line-height: 1; }
+  .mode-tab > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
   .mode-tab.active {
     background: var(--key);
     color: var(--on-key);
@@ -1798,11 +1799,235 @@
     text-align: center;
   }
 
+
+  /* ===== 🕹️ 레트로 아케이드 ===== */
+  .arcade-games { width: 100%; }
+  .arcade-screen {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+  }
+  .arcade-screen canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    background: #0F172A;
+    border-radius: 16px;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    box-shadow: 0 8px 22px rgb(15 23 42 / .26);
+  }
+  .arcade-screen[data-game="snake"] canvas { max-width: 340px; }
+  .arcade-screen[data-game="tetris"] canvas { max-width: 300px; }
+  .arcade-screen[data-game="breakout"] canvas { max-width: 340px; }
+  .arcade-ctrl {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .arcade-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(3, 50px);
+    gap: 6px;
+    justify-content: center;
+  }
+  .arcade-pad .pad-up { grid-column: 2; grid-row: 1; }
+  .arcade-pad .pad-left { grid-column: 1; grid-row: 2; }
+  .arcade-pad .pad-right { grid-column: 3; grid-row: 2; }
+  .arcade-pad .pad-down { grid-column: 2; grid-row: 3; }
+  .arcade-keys {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .arcade-keys.tetris { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .arcade-keys.tetris .arcade-key { grid-column: span 2; }
+  .arcade-keys.tetris .arcade-key.wide { grid-column: span 3; }
+  .arcade-keys.breakout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .arcade-key {
+    appearance: none;
+    border: 0;
+    border-radius: 14px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    min-height: 50px;
+    min-width: 0;
+    padding: 6px 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 100ms ease-out, background 120ms ease-out;
+  }
+  .arcade-key:active { transform: scale(.95); background: var(--track); }
+
+  /* ===== 📊 티어리스트 ===== */
+  .tier-stage { align-items: stretch; }
+  .tier-board { width: 100%; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .tier-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    border-radius: 14px;
+    background: var(--fill);
+    padding: 6px;
+    min-height: 66px;
+    min-width: 0;
+    cursor: pointer;
+    transition: box-shadow 120ms ease-out;
+  }
+  .tier-row.drop-ready { box-shadow: inset 0 0 0 1.5px var(--line); }
+  .tier-row.drop-ready:active, .tier-row.drag-over { box-shadow: 0 0 0 2px var(--key); }
+  .tier-label {
+    flex: 0 0 46px;
+    width: 46px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: "Press Start 2P", Jua, Pretendard, sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    color: #FFFFFF;
+  }
+  .tier-label.S { background: #F04444; }
+  .tier-label.A { background: #F97316; }
+  .tier-label.B { background: #FACC15; color: #3F2D00; }
+  .tier-label.C { background: #22C55E; }
+  .tier-label.D { background: #3B82F6; }
+  .tier-items {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-content: flex-start;
+    align-items: flex-start;
+  }
+  .tier-empty {
+    font-size: 12.5px;
+    color: var(--quiet);
+    padding: 14px 6px;
+    line-height: 1.4;
+  }
+  .tier-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 2px;
+    min-width: 0;
+    max-width: 100%;
+    border: 1.5px solid transparent;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: border-color 120ms ease-out, transform 100ms ease-out;
+  }
+  .tier-item:active { transform: scale(.97); }
+  .tier-item.selected { border-color: var(--key); }
+  .tier-item-top { display: flex; align-items: center; min-width: 0; }
+  .tier-item-name {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 8px 8px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .tier-item-quick { display: flex; gap: 3px; flex-wrap: wrap; padding: 0 2px 2px; }
+  .tier-q {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    min-width: 40px;
+    min-height: 40px;
+    padding: 0 4px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #FFFFFF;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .tier-q.S { background: #D92D20; }
+  .tier-q.A { background: #C2410C; }
+  .tier-q.B { background: #EAB308; color: #3F2D00; }
+  .tier-q.C { background: #15803D; }
+  .tier-q.D { background: #1D4ED8; }
+  .tier-q.X { background: var(--fill); color: var(--quiet); box-shadow: inset 0 0 0 1px var(--line); }
+  .tier-q:active { transform: scale(.94); }
+  .tier-pool {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    min-height: 52px;
+    align-content: flex-start;
+  }
+  .tier-pool-card { cursor: default; }
+  .tier-pool-card.drop-ready { box-shadow: inset 0 0 0 2px var(--key); }
+  .tier-emoji-pick { gap: 6px; }
+  .tier-emoji-btn {
+    appearance: none;
+    border: 1.5px solid transparent;
+    background: var(--fill);
+    color: var(--text);
+    border-radius: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 100ms ease-out, border-color 120ms ease-out;
+  }
+  .tier-emoji-btn:active { transform: scale(.94); }
+  .tier-emoji-btn.active { border-color: var(--key); background: var(--track); }
+  .tier-list-chip {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 0 14px;
+    max-width: 100%;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    transition: transform 100ms ease-out, background 120ms ease-out, color 120ms ease-out;
+  }
+  .tier-list-chip:active { transform: scale(.96); }
+  .tier-list-chip.active { background: var(--key); color: var(--on-key); }
+
   /* 키보드 포커스 표시 */
   .mode-tab:focus-visible, .seg-tab:focus-visible, .spin-cta:focus-visible, .ghost-btn:focus-visible,
   .step-btn:focus-visible, .add-input:focus-visible, .add-btn:focus-visible, .reset-btn:focus-visible,
   .ladder-name:focus-visible, .hub-btn:focus-visible, .add-select:focus-visible, .chip-del:focus-visible,
-  .fr-chip:focus-visible, .fr-add-btn:focus-visible {
+  .fr-chip:focus-visible, .fr-add-btn:focus-visible,
+  .arcade-key:focus-visible, .tier-q:focus-visible, .tier-emoji-btn:focus-visible,
+  .tier-list-chip:focus-visible, .tier-item:focus-visible {
     outline: 2px solid var(--key);
     outline-offset: 2px;
   }
@@ -1840,6 +2065,8 @@
     <button class="mode-tab" type="button" data-app="liar" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🕵️</span><span>라이어</span></button>
     <button class="mode-tab" type="button" data-app="balance" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">⚖️</span><span>밸런스</span></button>
     <button class="mode-tab" type="button" data-app="quiz" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>초성퀴즈</span></button>
+    <button class="mode-tab" type="button" data-app="arcade" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🕹️</span><span>아케이드</span></button>
+    <button class="mode-tab" type="button" data-app="tier" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">📊</span><span>티어리스트</span></button>
   </div>
 
   <section class="panel" id="panel-roulette" role="tabpanel" aria-label="메뉴 돌림판">
@@ -2279,6 +2506,128 @@
         <button id="quiz-score-reset" class="reset-btn" type="button">기록 초기화</button>
       </div>
       <p class="hint">맞히면 「맞혔어요」를 눌러 점수를 올리고 다음 문제로 넘어가요. 초성은 2~4글자 낱말이에요.</p>
+    </div>
+  </section>
+
+  <!-- ==================== 🕹️ 레트로 아케이드 ==================== -->
+  <section class="panel" id="panel-arcade" role="tabpanel" aria-label="레트로 아케이드" hidden>
+    <section class="hero">
+      <p class="hero-label" id="arcade-hero-label">🕹️ 아케이드 · 뱀 게임</p>
+      <p class="hero-figure" id="arcade-hero-figure">점수 0</p>
+      <p class="hero-sub" id="arcade-hero-sub">「▶ 시작」을 누르고 방향키 · D-pad · 스와이프로 움직여 보세요.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-score">0</div><div class="hero-stat-cap">점수</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-best">0</div><div class="hero-stat-cap">최고</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-extra">3</div><div class="hero-stat-cap" id="arcade-stat-extra-cap">길이</div></div>
+      </div>
+    </section>
+
+    <div class="seg-tabs arcade-games" id="arcade-games" role="tablist" aria-label="아케이드 게임 선택">
+      <button class="seg-tab active" type="button" data-arcade-game="snake" role="tab" aria-selected="true">🐍 뱀 게임</button>
+      <button class="seg-tab" type="button" data-arcade-game="tetris" role="tab" aria-selected="false">🧱 테트리스</button>
+      <button class="seg-tab" type="button" data-arcade-game="breakout" role="tab" aria-selected="false">🏓 벽돌깨기</button>
+    </div>
+
+    <div class="stage arcade-stage">
+      <div class="arcade-screen" id="arcade-screen" data-game="snake">
+        <canvas id="arcade-canvas" width="320" height="320" aria-label="아케이드 게임 화면"></canvas>
+      </div>
+
+      <div class="row-2">
+        <button id="arcade-toggle" class="spin-cta" type="button">▶ 시작</button>
+        <button id="arcade-restart" class="ghost-btn" type="button">↺ 재시작</button>
+      </div>
+
+      <div class="arcade-ctrl" id="arcade-ctrl-snake">
+        <div class="arcade-pad" role="group" aria-label="뱀 방향 조작">
+          <button class="arcade-key pad-up" type="button" data-arcade-dir="up" aria-label="위">▲</button>
+          <button class="arcade-key pad-left" type="button" data-arcade-dir="left" aria-label="왼쪽">◀</button>
+          <button class="arcade-key pad-right" type="button" data-arcade-dir="right" aria-label="오른쪽">▶</button>
+          <button class="arcade-key pad-down" type="button" data-arcade-dir="down" aria-label="아래">▼</button>
+        </div>
+      </div>
+
+      <div class="arcade-ctrl" id="arcade-ctrl-tetris" hidden>
+        <div class="arcade-keys tetris">
+          <button class="arcade-key" id="arcade-key-tet-left" type="button" aria-label="왼쪽으로 이동">◀</button>
+          <button class="arcade-key" id="arcade-key-tet-rotate" type="button" aria-label="회전">↻ 회전</button>
+          <button class="arcade-key" id="arcade-key-tet-right" type="button" aria-label="오른쪽으로 이동">▶</button>
+          <button class="arcade-key wide" id="arcade-key-tet-down" type="button" aria-label="한 칸 내리기">▼ 내리기</button>
+          <button class="arcade-key wide" id="arcade-key-tet-drop" type="button" aria-label="바닥까지 내리기">⤓ 바로 떨굼</button>
+        </div>
+      </div>
+
+      <div class="arcade-ctrl" id="arcade-ctrl-breakout" hidden>
+        <div class="arcade-keys breakout">
+          <button class="arcade-key" id="arcade-key-br-left" type="button" aria-label="패들 왼쪽으로">◀ 왼쪽</button>
+          <button class="arcade-key" id="arcade-key-br-right" type="button" aria-label="패들 오른쪽으로">오른쪽 ▶</button>
+        </div>
+      </div>
+
+      <p class="hint" id="arcade-hint">방향키 · 화면 D-pad · 스와이프로 조작해요. 다른 탭으로 가면 자동으로 일시정지돼요.</p>
+    </div>
+  </section>
+
+  <!-- ==================== 📊 티어리스트 ==================== -->
+  <section class="panel" id="panel-tier" role="tabpanel" aria-label="티어리스트" hidden>
+    <section class="hero">
+      <p class="hero-label" id="tier-hero-label">📊 티어리스트 · 🍜 라면 티어</p>
+      <p class="hero-figure small" id="tier-hero-title">🍜 라면 티어</p>
+      <p class="hero-sub" id="tier-hero-sub">항목을 골라 S~D 등급으로 옮겨 보세요.</p>
+    </section>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">주제 선택</h2>
+        <button id="tier-delete" class="reset-btn" type="button">이 티어표 삭제</button>
+      </div>
+      <div class="chips" id="tier-list-chips" role="tablist" aria-label="티어리스트 주제"></div>
+      <div class="add-row">
+        <input id="tier-new-title" class="add-input" type="text" placeholder="새 티어표 이름 (예: 우리 반 급식)" maxlength="24" autocomplete="off">
+        <button id="tier-add-list" class="add-btn" type="button">새로 만들기</button>
+      </div>
+    </div>
+
+    <div class="stage tier-stage">
+      <div class="tier-board" id="tier-board" aria-label="S ~ D 등급표"></div>
+      <div class="row-2">
+        <button id="tier-save-png" class="spin-cta" type="button">🖼️ PNG로 저장</button>
+        <button id="tier-clear-tiers" class="ghost-btn" type="button">↺ 모두 대기로</button>
+      </div>
+      <p class="hint">항목을 탭해 선택한 뒤 등급 줄(S~D)을 탭하면 그 등급으로 옮겨져요. 선택한 항목 칸에 펼쳐지는 S·A·B·C·D·× 버튼으로 바로 옮기거나 지울 수도 있어요. 컴퓨터에서는 드래그 앤 드롭도 돼요.</p>
+      <p class="hint" id="tier-msg" hidden></p>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">항목 추가 <span class="count-label" id="tier-pool-count">대기 0개</span></h2>
+      </div>
+      <div class="add-row">
+        <input id="tier-new-item" class="add-input" type="text" placeholder="항목 이름 (예: 짜파게티)" maxlength="30" autocomplete="off">
+        <button id="tier-add-item" class="add-btn" type="button">추가</button>
+      </div>
+      <div class="chips tier-emoji-pick" id="tier-emoji-pick" role="group" aria-label="항목 이모지 선택">
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🍜" aria-label="라면 이모지" aria-pressed="false">🍜</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🍗" aria-label="치킨 이모지" aria-pressed="false">🍗</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🍕" aria-label="피자 이모지" aria-pressed="false">🍕</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🎮" aria-label="게임 이모지" aria-pressed="false">🎮</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🎬" aria-label="영화 이모지" aria-pressed="false">🎬</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="⭐" aria-label="별 이모지" aria-pressed="false">⭐</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🔥" aria-label="불 이모지" aria-pressed="false">🔥</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="💎" aria-label="보석 이모지" aria-pressed="false">💎</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🏆" aria-label="트로피 이모지" aria-pressed="false">🏆</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="🎵" aria-label="음악 이모지" aria-pressed="false">🎵</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="⚽" aria-label="축구 이모지" aria-pressed="false">⚽</button>
+        <button class="tier-emoji-btn" type="button" data-tier-emoji="☕" aria-label="커피 이모지" aria-pressed="false">☕</button>
+      </div>
+    </div>
+
+    <div class="card tier-pool-card" id="tier-pool-card">
+      <div class="card-head">
+        <h2 class="card-title">대기 항목 <span class="count-label" id="tier-pool-count2">0개</span></h2>
+      </div>
+      <div class="tier-pool" id="tier-pool" role="list" aria-label="대기 항목"></div>
+      <p class="hint" id="tier-pool-empty" hidden>대기 중인 항목이 없어요. 위에서 항목을 추가하거나, 등급 칸의 항목을 탭해 선택한 뒤 이 영역을 탭하면 대기로 돌아와요.</p>
     </div>
   </section>
 </div>
@@ -3358,7 +3707,7 @@
     if (el) el.textContent = text;
   }
 
-  const APP_LIST = ['roulette', 'ladder', 'bomb', 'dice', 'chotdaeng', 'liar', 'balance', 'quiz'];
+  const APP_LIST = ['roulette', 'ladder', 'bomb', 'dice', 'chotdaeng', 'liar', 'balance', 'quiz', 'arcade', 'tier'];
   let currentApp = sessionStorage.getItem('mr_app');
   if (APP_LIST.indexOf(currentApp) < 0) currentApp = 'roulette';
 
@@ -3367,6 +3716,8 @@
     const prev = currentApp;
     if (prev === 'bomb') stopBombForLeave();
     if (prev === 'chotdaeng') stopChotForLeave();
+    // 아케이드 탭을 떠나면 진행 중이던 게임 루프를 자동으로 일시정지한다.
+    if (typeof window.__mrArcadePause === 'function') window.__mrArcadePause();
     if (prev === 'ladder') {
       cancelLadderRun();
       if (ladder) {
@@ -6759,6 +7110,1688 @@
   })();
 
   renderLiar();
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  // =====================================================================
+  //  🕹️ 레트로 아케이드 — 🐍 뱀 게임 · 🧱 테트리스 · 🏓 벽돌깨기
+  //  세 게임이 캔버스 하나를 함께 쓰고, 활성 게임만 루프를 돌린다.
+  //  다른 탭으로 이동하거나 앱이 백그라운드로 가면 자동으로 일시정지.
+  //  최고 점수는 localStorage(mr_arcade_best_snake / _tetris / _breakout)에 저장.
+  // =====================================================================
+  const canvas = document.getElementById('arcade-canvas');
+  const screenEl = document.getElementById('arcade-screen');
+  const panelEl = document.getElementById('panel-arcade');
+  if (!canvas || !screenEl || !panelEl) return;
+  const ctx = canvas.getContext('2d');
+
+  function byId(id) { return document.getElementById(id); }
+  function setTxt(id, text) {
+    const el = byId(id);
+    if (!el) return;
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  const BEST_KEYS = {
+    snake: 'mr_arcade_best_snake',
+    tetris: 'mr_arcade_best_tetris',
+    breakout: 'mr_arcade_best_breakout'
+  };
+  function loadBest(game) {
+    try {
+      const n = Number(localStorage.getItem(BEST_KEYS[game]));
+      return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    } catch (_) { return 0; }
+  }
+  function bumpBest(game, g) {
+    if (g.score > g.best) {
+      g.best = Math.floor(g.score);
+      try { localStorage.setItem(BEST_KEYS[game], String(g.best)); } catch (_) {}
+    }
+  }
+
+  // ---------- 캔버스 공통 ----------
+  const DPR = Math.min(2, Math.max(1, (typeof window !== 'undefined' && window.devicePixelRatio) || 1));
+  function setupCanvas(w, h) {
+    canvas.width = Math.round(w * DPR);
+    canvas.height = Math.round(h * DPR);
+    if (ctx.setTransform) ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+  function roundRectPath(x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+  function drawNotice(w, h, title, sub) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.74)';
+    ctx.fillRect(0, 0, w, h);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = '700 23px Pretendard, Jua, sans-serif';
+    ctx.fillText(title, w / 2, h / 2 - 14);
+    if (sub) {
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.82)';
+      ctx.font = '600 14px Pretendard, sans-serif';
+      ctx.fillText(sub, w / 2, h / 2 + 18);
+    }
+    ctx.restore();
+  }
+
+  // ---------------------------------------------------------------
+  //  🐍 뱀 게임 (16×16 · 320×320)
+  // ---------------------------------------------------------------
+  const SNAKE_N = 16;
+  const SNAKE_CELL = 20;
+  const snake = {
+    state: 'idle', score: 0, best: 0, extra: 3,
+    name: '🕹️ 아케이드 · 뱀 게임', extraCap: '길이', w: 320, h: 320,
+    tip: '방향키 · D-pad · 스와이프로 뱀을 움직여 먹이를 먹어요.',
+    hint: '방향키 · 화면 D-pad · 스와이프로 조작해요. 다른 탭으로 가면 자동으로 일시정지돼요.',
+    body: [], dir: { x: 1, y: 0 }, queue: [], food: { x: 11, y: 8 },
+    acc: 0, stepMs: 150,
+    reset: function () {
+      this.state = 'idle';
+      this.score = 0;
+      this.best = loadBest('snake');
+      this.body = [{ x: 6, y: 8 }, { x: 5, y: 8 }, { x: 4, y: 8 }];
+      this.dir = { x: 1, y: 0 };
+      this.queue = [];
+      this.acc = 0;
+      this.stepMs = 150;
+      this.extra = this.body.length;
+      this.placeFood();
+    },
+    placeFood: function () {
+      const occupied = {};
+      this.body.forEach(function (s) { occupied[s.x + ',' + s.y] = true; });
+      const free = [];
+      for (let y = 0; y < SNAKE_N; y++) {
+        for (let x = 0; x < SNAKE_N; x++) {
+          if (!occupied[x + ',' + y]) free.push({ x: x, y: y });
+        }
+      }
+      this.food = free.length ? free[Math.floor(Math.random() * free.length)] : { x: 0, y: 0 };
+    },
+    turn: function (dx, dy) {
+      if (this.state !== 'running') return;
+      const last = this.queue.length ? this.queue[this.queue.length - 1] : this.dir;
+      if (last.x === -dx && last.y === -dy) return;
+      if (last.x === dx && last.y === dy) return;
+      if (this.queue.length < 2) this.queue.push({ x: dx, y: dy });
+    },
+    start: function () { this.reset(); this.state = 'running'; this.acc = 0; },
+    pause: function () { if (this.state === 'running') this.state = 'paused'; },
+    resume: function () { if (this.state === 'paused') { this.state = 'running'; this.acc = 0; } },
+    step: function () {
+      if (this.queue.length) this.dir = this.queue.shift();
+      const head = { x: this.body[0].x + this.dir.x, y: this.body[0].y + this.dir.y };
+      if (head.x < 0 || head.x >= SNAKE_N || head.y < 0 || head.y >= SNAKE_N) { this.die(); return; }
+      for (let i = 0; i < this.body.length - 1; i++) {
+        if (this.body[i].x === head.x && this.body[i].y === head.y) { this.die(); return; }
+      }
+      const eating = head.x === this.food.x && head.y === this.food.y;
+      this.body.unshift(head);
+      if (!eating) this.body.pop();
+      this.extra = this.body.length;
+      if (eating) {
+        this.score += 10;
+        this.stepMs = Math.max(70, 150 - Math.floor(this.score / 50) * 12);
+        bumpBest('snake', this);
+        this.placeFood();
+      }
+    },
+    die: function () {
+      this.state = 'over';
+      bumpBest('snake', this);
+    },
+    update: function (dt) {
+      this.acc += dt;
+      while (this.acc >= this.stepMs && this.state === 'running') {
+        this.acc -= this.stepMs;
+        this.step();
+      }
+    },
+    draw: function () {
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, 320, 320);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < SNAKE_N; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * SNAKE_CELL + 0.5, 0);
+        ctx.lineTo(i * SNAKE_CELL + 0.5, 320);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(0, i * SNAKE_CELL + 0.5);
+        ctx.lineTo(320, i * SNAKE_CELL + 0.5);
+        ctx.stroke();
+      }
+      // 먹이
+      const fx = this.food.x * SNAKE_CELL + SNAKE_CELL / 2;
+      const fy = this.food.y * SNAKE_CELL + SNAKE_CELL / 2;
+      ctx.save();
+      ctx.shadowColor = '#F87171';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#F87171';
+      ctx.beginPath();
+      ctx.arc(fx, fy, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      ctx.fillStyle = '#FDE68A';
+      ctx.beginPath();
+      ctx.arc(fx - 2.5, fy - 2.5, 2, 0, Math.PI * 2);
+      ctx.fill();
+      // 몸통 (꼬리 → 머리)
+      for (let i = this.body.length - 1; i >= 0; i--) {
+        const s = this.body[i];
+        const x = s.x * SNAKE_CELL;
+        const y = s.y * SNAKE_CELL;
+        if (i === 0) ctx.fillStyle = '#86EFAC';
+        else if (i % 2 === 0) ctx.fillStyle = '#22C55E';
+        else ctx.fillStyle = '#34D399';
+        roundRectPath(x + 1.5, y + 1.5, SNAKE_CELL - 3, SNAKE_CELL - 3, 5);
+        ctx.fill();
+      }
+      // 머리 눈
+      const h = this.body[0];
+      if (h) {
+        const hx = h.x * SNAKE_CELL + SNAKE_CELL / 2;
+        const hy = h.y * SNAKE_CELL + SNAKE_CELL / 2;
+        let e1x, e1y, e2x, e2y;
+        if (this.dir.x !== 0) {
+          e1x = hx + this.dir.x * 2; e1y = hy - 4;
+          e2x = hx + this.dir.x * 2; e2y = hy + 4;
+        } else {
+          e1x = hx - 4; e1y = hy + this.dir.y * 2;
+          e2x = hx + 4; e2y = hy + this.dir.y * 2;
+        }
+        ctx.fillStyle = '#0F172A';
+        ctx.beginPath(); ctx.arc(e1x, e1y, 2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(e2x, e2y, 2, 0, Math.PI * 2); ctx.fill();
+      }
+      // 상태 오버레이
+      if (this.state === 'idle') drawNotice(320, 320, '🐍 뱀 게임', '▶ 시작을 눌러 주세요');
+      else if (this.state === 'paused') drawNotice(320, 320, '일시정지', '▶ 계속하기를 눌러 주세요');
+      else if (this.state === 'over') drawNotice(320, 320, '게임 오버!', '점수 ' + this.score + ' · 최고 ' + this.best);
+    }
+  };
+
+  // ---------------------------------------------------------------
+  //  🧱 테트리스 (10×20 + 다음 블록 · 280×400)
+  // ---------------------------------------------------------------
+  const TETRIS_COLS = 10;
+  const TETRIS_ROWS = 20;
+  const TETRIS_CELL = 20;
+  const TETRIS_SHAPES = {
+    I: { n: 4, color: '#22D3EE', cells: [[0, 1], [1, 1], [2, 1], [3, 1]] },
+    O: { n: 2, color: '#FACC15', cells: [[0, 0], [1, 0], [0, 1], [1, 1]] },
+    T: { n: 3, color: '#A78BFA', cells: [[1, 0], [0, 1], [1, 1], [2, 1]] },
+    S: { n: 3, color: '#4ADE80', cells: [[1, 0], [2, 0], [0, 1], [1, 1]] },
+    Z: { n: 3, color: '#F87171', cells: [[0, 0], [1, 0], [1, 1], [2, 1]] },
+    J: { n: 3, color: '#60A5FA', cells: [[0, 0], [0, 1], [1, 1], [2, 1]] },
+    L: { n: 3, color: '#FB923C', cells: [[2, 0], [0, 1], [1, 1], [2, 1]] }
+  };
+  const TETRIS_TYPES = ['I', 'O', 'T', 'S', 'Z', 'J', 'L'];
+
+  const tetris = {
+    state: 'idle', score: 0, best: 0, extra: 1,
+    name: '🕹️ 아케이드 · 테트리스', extraCap: '레벨', w: 280, h: 400,
+    tip: '블록을 쌓아 한 줄을 완성하면 지워져요. 레벨이 오를수록 빨라져요.',
+    hint: '키보드: ← → 이동 · ↑/Z 회전 · ↓ 내리기 · Space 바로 떨굼 · P 일시정지. 화면 버튼으로도 조작할 수 있어요.',
+    lines: 0, board: [], piece: null, nextType: null, bag: [],
+    dropAcc: 0, dropMs: 800,
+    reset: function () {
+      this.state = 'idle';
+      this.score = 0;
+      this.best = loadBest('tetris');
+      this.extra = 1;
+      this.lines = 0;
+      this.board = [];
+      for (let y = 0; y < TETRIS_ROWS; y++) {
+        const row = [];
+        for (let x = 0; x < TETRIS_COLS; x++) row.push(null);
+        this.board.push(row);
+      }
+      this.bag = [];
+      this.piece = null;
+      this.nextType = null;
+      this.dropAcc = 0;
+      this.dropMs = 800;
+      this.spawn();
+    },
+    nextFromBag: function () {
+      if (!this.bag.length) {
+        const types = TETRIS_TYPES.slice();
+        for (let i = types.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = types[i]; types[i] = types[j]; types[j] = tmp;
+        }
+        this.bag = types;
+      }
+      return this.bag.shift();
+    },
+    makePiece: function (type) {
+      const def = TETRIS_SHAPES[type];
+      const n = def.n;
+      return {
+        type: type, n: n, color: def.color,
+        cells: def.cells.map(function (c) { return [c[0], c[1]]; }),
+        x: Math.floor((TETRIS_COLS - n) / 2), y: type === 'I' ? -1 : 0
+      };
+    },
+    spawn: function () {
+      if (!this.nextType) this.nextType = this.nextFromBag();
+      this.piece = this.makePiece(this.nextType);
+      this.nextType = this.nextFromBag();
+      this.dropAcc = 0;
+      if (this.collides(this.piece, 0, 0, null)) {
+        this.piece = null;
+        this.gameOver();
+      }
+    },
+    collides: function (p, dx, dy, cells) {
+      const cs = cells || p.cells;
+      for (let i = 0; i < cs.length; i++) {
+        const bx = cs[i][0] + p.x + dx;
+        const by = cs[i][1] + p.y + dy;
+        if (bx < 0 || bx >= TETRIS_COLS || by >= TETRIS_ROWS) return true;
+        if (by >= 0 && this.board[by][bx]) return true;
+      }
+      return false;
+    },
+    move: function (dx) {
+      if (this.state !== 'running' || !this.piece) return;
+      if (!this.collides(this.piece, dx, 0, null)) this.piece.x += dx;
+    },
+    rotate: function () {
+      if (this.state !== 'running' || !this.piece) return;
+      const p = this.piece;
+      if (p.n === 2) return;
+      const n = p.n;
+      const rotated = p.cells.map(function (c) { return [n - 1 - c[1], c[0]]; });
+      const kicks = [0, -1, 1, -2, 2];
+      for (let i = 0; i < kicks.length; i++) {
+        if (!this.collides(p, kicks[i], 0, rotated)) {
+          p.x += kicks[i];
+          p.cells = rotated;
+          return;
+        }
+      }
+    },
+    stepDown: function (byUser) {
+      if (this.state !== 'running' || !this.piece) return;
+      if (!this.collides(this.piece, 0, 1, null)) {
+        this.piece.y += 1;
+        if (byUser) { this.score += 1; bumpBest('tetris', this); }
+        this.dropAcc = 0;
+      } else {
+        this.lock();
+      }
+    },
+    hardDrop: function () {
+      if (this.state !== 'running' || !this.piece) return;
+      let n = 0;
+      while (!this.collides(this.piece, 0, 1, null)) { this.piece.y += 1; n++; }
+      if (n) { this.score += n * 2; bumpBest('tetris', this); }
+      this.lock();
+    },
+    lock: function () {
+      const p = this.piece;
+      if (!p) return;
+      for (let i = 0; i < p.cells.length; i++) {
+        const bx = p.cells[i][0] + p.x;
+        const by = p.cells[i][1] + p.y;
+        if (by >= 0 && by < TETRIS_ROWS && bx >= 0 && bx < TETRIS_COLS) this.board[by][bx] = p.color;
+      }
+      this.piece = null;
+      let cleared = 0;
+      for (let y = TETRIS_ROWS - 1; y >= 0; y--) {
+        let full = true;
+        for (let x = 0; x < TETRIS_COLS; x++) if (!this.board[y][x]) { full = false; break; }
+        if (full) {
+          this.board.splice(y, 1);
+          const row = [];
+          for (let x = 0; x < TETRIS_COLS; x++) row.push(null);
+          this.board.unshift(row);
+          cleared++;
+          y++;
+        }
+      }
+      if (cleared) {
+        const pts = [0, 100, 300, 500, 800][cleared] || 800;
+        this.score += pts * this.extra;
+        this.lines += cleared;
+        this.extra = 1 + Math.floor(this.lines / 10);
+        this.dropMs = Math.max(90, 800 - (this.extra - 1) * 70);
+        bumpBest('tetris', this);
+      }
+      this.spawn();
+    },
+    gameOver: function () {
+      this.state = 'over';
+      bumpBest('tetris', this);
+    },
+    start: function () { this.reset(); this.state = 'running'; },
+    pause: function () { if (this.state === 'running') this.state = 'paused'; },
+    resume: function () { if (this.state === 'paused') this.state = 'running'; },
+    update: function (dt) {
+      if (!this.piece) return;
+      this.dropAcc += dt;
+      while (this.dropAcc >= this.dropMs && this.state === 'running' && this.piece) {
+        this.dropAcc -= this.dropMs;
+        this.stepDown(false);
+      }
+    },
+    drawCell: function (gx, gy, color, size, ox, oy) {
+      ox = ox || 0; oy = oy || 0;
+      const x = ox + gx * size;
+      const y = oy + gy * size;
+      ctx.fillStyle = color;
+      roundRectPath(x + 1, y + 1, size - 2, size - 2, Math.max(2, size * 0.22));
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+      roundRectPath(x + 3, y + 3, Math.max(4, size - 12), Math.max(3, size * 0.22), 2);
+      ctx.fill();
+    },
+    draw: function () {
+      const W = 280, H = 400;
+      const self = this;
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 1; x < TETRIS_COLS; x++) {
+        ctx.beginPath(); ctx.moveTo(x * TETRIS_CELL + 0.5, 0); ctx.lineTo(x * TETRIS_CELL + 0.5, H); ctx.stroke();
+      }
+      for (let y = 1; y < TETRIS_ROWS; y++) {
+        ctx.beginPath(); ctx.moveTo(0, y * TETRIS_CELL + 0.5); ctx.lineTo(TETRIS_COLS * TETRIS_CELL, y * TETRIS_CELL + 0.5); ctx.stroke();
+      }
+      // 쌓인 블록
+      for (let y = 0; y < TETRIS_ROWS; y++) {
+        for (let x = 0; x < TETRIS_COLS; x++) {
+          if (this.board[y][x]) this.drawCell(x, y, this.board[y][x], TETRIS_CELL, 0, 0);
+        }
+      }
+      const p = this.piece;
+      if (p) {
+        // 착지 예고
+        if (this.state === 'running') {
+          let gy = 0;
+          while (!this.collides(p, 0, gy + 1, null)) gy++;
+          if (gy > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.24;
+            for (let i = 0; i < p.cells.length; i++) {
+              const bx = p.cells[i][0] + p.x;
+              const by = p.cells[i][1] + p.y + gy;
+              if (by >= 0) this.drawCell(bx, by, p.color, TETRIS_CELL, 0, 0);
+            }
+            ctx.restore();
+          }
+        }
+        // 현재 블록
+        for (let j = 0; j < p.cells.length; j++) {
+          const bx2 = p.cells[j][0] + p.x;
+          const by2 = p.cells[j][1] + p.y;
+          if (by2 >= 0) this.drawCell(bx2, by2, p.color, TETRIS_CELL, 0, 0);
+        }
+      }
+      // 사이드바
+      const sx = TETRIS_COLS * TETRIS_CELL;
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.07)';
+      ctx.fillRect(sx, 0, 1, H);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '700 9px "Press Start 2P", Pretendard, sans-serif';
+      ctx.fillText('NEXT', sx + 40, 22);
+      if (this.nextType) {
+        const def = TETRIS_SHAPES[this.nextType];
+        const pc = 13;
+        let minX = 9, maxX = -9, minY = 9, maxY = -9;
+        def.cells.forEach(function (c) {
+          if (c[0] < minX) minX = c[0];
+          if (c[0] > maxX) maxX = c[0];
+          if (c[1] < minY) minY = c[1];
+          if (c[1] > maxY) maxY = c[1];
+        });
+        const bw = (maxX - minX + 1) * pc;
+        const bh = (maxY - minY + 1) * pc;
+        const ox = sx + 40 - bw / 2;
+        const oy = 56 - bh / 2;
+        def.cells.forEach(function (c) {
+          self.drawCell(c[0] - minX, c[1] - minY, def.color, pc, ox, oy);
+        });
+      }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '700 9px "Press Start 2P", Pretendard, sans-serif';
+      ctx.fillText('LV ' + this.extra, sx + 40, 138);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '700 9px "Press Start 2P", Pretendard, sans-serif';
+      ctx.fillText('LINES', sx + 40, 172);
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '700 13px "Press Start 2P", Pretendard, sans-serif';
+      ctx.fillText(String(this.lines), sx + 40, 194);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+      ctx.font = '700 9px "Press Start 2P", Pretendard, sans-serif';
+      ctx.fillText('SCORE', sx + 40, 238);
+      ctx.fillStyle = '#FDE68A';
+      ctx.font = '700 11px "Press Start 2P", Pretendard, sans-serif';
+      ctx.fillText(String(this.score), sx + 40, 258);
+      // 상태 오버레이
+      if (this.state === 'idle') drawNotice(W, H, '🧱 테트리스', '▶ 시작을 눌러 주세요');
+      else if (this.state === 'paused') drawNotice(W, H, '일시정지', '▶ 계속하기를 눌러 주세요');
+      else if (this.state === 'over') drawNotice(W, H, '게임 오버!', '점수 ' + this.score + ' · 최고 ' + this.best);
+    }
+  };
+
+  // ---------------------------------------------------------------
+  //  🏓 벽돌깨기 (320×420 · 목숨 3 · 스테이지)
+  // ---------------------------------------------------------------
+  const BR_W = 320, BR_H = 420;
+  const BR_COLS = 8;
+  const BR_BRICK_W = 34, BR_BRICK_H = 14, BR_GAP = 4;
+  const BR_PAD_X = 10, BR_TOP = 46, BR_ROW_H = 20;
+  const BR_PADDLE_Y = 392;
+  const BR_COLORS = ['#F87171', '#FB923C', '#FACC15', '#4ADE80', '#60A5FA', '#A78BFA', '#F472B6'];
+
+  const breakout = {
+    state: 'idle', score: 0, best: 0, extra: 1,
+    name: '🕹️ 아케이드 · 벽돌깨기', extraCap: '스테이지', w: 320, h: 420,
+    tip: '패들로 공을 튕겨 벽돌을 모두 깨면 다음 스테이지로 넘어가요.',
+    hint: '패들을 드래그(마우스·터치)하거나 ◀ ▶ 버튼 · 키보드 ← → 로 움직여요. 목숨은 3개예요.',
+    bricks: [], paddle: { x: 160, w: 62, h: 10 },
+    ball: { x: 160, y: 380, r: 5, vx: 0, vy: 0, attached: true },
+    ballSpeed: 210, lives: 3, serveTimer: 0, keys: { left: false, right: false },
+    reset: function () {
+      this.state = 'idle';
+      this.score = 0;
+      this.best = loadBest('breakout');
+      this.extra = 1;
+      this.lives = 3;
+      this.paddle.x = BR_W / 2;
+      this.ballSpeed = 210;
+      this.keys.left = false;
+      this.keys.right = false;
+      this.buildBricks();
+      this.attachBall();
+    },
+    buildBricks: function () {
+      this.bricks = [];
+      const rows = Math.min(7, 5 + Math.floor((this.extra - 1) / 2));
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < BR_COLS; c++) {
+          this.bricks.push({
+            x: BR_PAD_X + c * (BR_BRICK_W + BR_GAP),
+            y: BR_TOP + r * BR_ROW_H,
+            w: BR_BRICK_W, h: BR_BRICK_H,
+            color: BR_COLORS[r % BR_COLORS.length],
+            alive: true
+          });
+        }
+      }
+    },
+    aliveBricks: function () {
+      let n = 0;
+      for (let i = 0; i < this.bricks.length; i++) if (this.bricks[i].alive) n++;
+      return n;
+    },
+    attachBall: function () {
+      const b = this.ball;
+      b.attached = true;
+      b.x = this.paddle.x;
+      b.y = BR_PADDLE_Y - b.r - 1;
+      b.vx = 0;
+      b.vy = 0;
+      this.serveTimer = 800;
+    },
+    launchBall: function () {
+      const b = this.ball;
+      if (!b.attached) return;
+      const dir = Math.random() < 0.5 ? -1 : 1;
+      const ang = (55 + Math.random() * 15) * Math.PI / 180;
+      b.vx = dir * Math.sin(ang) * this.ballSpeed;
+      b.vy = -Math.cos(ang) * this.ballSpeed;
+      b.attached = false;
+    },
+    movePaddle: function (dxPx) {
+      const p = this.paddle;
+      const half = p.w / 2;
+      p.x = Math.max(half + 4, Math.min(BR_W - half - 4, p.x + dxPx));
+    },
+    setPaddleX: function (x) {
+      const p = this.paddle;
+      const half = p.w / 2;
+      p.x = Math.max(half + 4, Math.min(BR_W - half - 4, x));
+    },
+    start: function () {
+      this.reset();
+      this.state = 'running';
+      this.serveTimer = 500;
+    },
+    pause: function () { if (this.state === 'running') this.state = 'paused'; },
+    resume: function () { if (this.state === 'paused') this.state = 'running'; },
+    loseLife: function () {
+      this.lives -= 1;
+      if (this.lives <= 0) {
+        this.lives = 0;
+        this.state = 'over';
+        bumpBest('breakout', this);
+      } else {
+        this.attachBall();
+        this.serveTimer = 900;
+      }
+    },
+    nextStage: function () {
+      this.score += 100 * this.extra;
+      bumpBest('breakout', this);
+      this.extra += 1;
+      this.ballSpeed = Math.min(420, 210 + (this.extra - 1) * 24);
+      this.buildBricks();
+      this.attachBall();
+      this.serveTimer = 900;
+    },
+    update: function (dt) {
+      const sec = dt / 1000;
+      const p = this.paddle;
+      const keySpeed = 380;
+      if (this.keys.left) this.movePaddle(-keySpeed * sec);
+      if (this.keys.right) this.movePaddle(keySpeed * sec);
+      const b = this.ball;
+      if (b.attached) {
+        b.x = p.x;
+        b.y = BR_PADDLE_Y - b.r - 1;
+        this.serveTimer -= dt;
+        if (this.serveTimer <= 0) this.launchBall();
+        return;
+      }
+      const dist = Math.hypot(b.vx, b.vy) * sec;
+      const steps = Math.max(1, Math.ceil(dist / 6));
+      for (let s = 0; s < steps && this.state === 'running'; s++) {
+        this.stepBall(sec / steps);
+      }
+    },
+    stepBall: function (sec) {
+      const b = this.ball;
+      const p = this.paddle;
+      b.x += b.vx * sec;
+      b.y += b.vy * sec;
+      if (b.x - b.r < 0) { b.x = b.r; b.vx = Math.abs(b.vx); }
+      if (b.x + b.r > BR_W) { b.x = BR_W - b.r; b.vx = -Math.abs(b.vx); }
+      if (b.y - b.r < 0) { b.y = b.r; b.vy = Math.abs(b.vy); }
+      if (b.y - b.r > BR_H) {
+        this.loseLife();
+        return;
+      }
+      // 패들
+      if (b.vy > 0 && b.y + b.r >= BR_PADDLE_Y && b.y - b.r <= BR_PADDLE_Y + p.h &&
+          b.x >= p.x - p.w / 2 - b.r && b.x <= p.x + p.w / 2 + b.r) {
+        const hit = Math.max(-1, Math.min(1, (b.x - p.x) / (p.w / 2)));
+        const ang = hit * 60 * Math.PI / 180;
+        const spd = Math.min(430, Math.hypot(b.vx, b.vy) + 4);
+        b.vx = Math.sin(ang) * spd;
+        b.vy = -Math.cos(ang) * spd;
+        b.y = BR_PADDLE_Y - b.r - 0.5;
+      }
+      // 벽돌
+      for (let i = 0; i < this.bricks.length; i++) {
+        const br = this.bricks[i];
+        if (!br.alive) continue;
+        if (b.x + b.r > br.x && b.x - b.r < br.x + br.w && b.y + b.r > br.y && b.y - b.r < br.y + br.h) {
+          br.alive = false;
+          this.score += 10;
+          bumpBest('breakout', this);
+          const dx = Math.abs(b.x - (br.x + br.w / 2));
+          const dy = Math.abs(b.y - (br.y + br.h / 2));
+          if (dx / br.w > dy / br.h) b.vx = -b.vx;
+          else b.vy = -b.vy;
+          break;
+        }
+      }
+      if (this.state === 'running' && this.aliveBricks() === 0) this.nextStage();
+    },
+    draw: function () {
+      ctx.fillStyle = '#0F172A';
+      ctx.fillRect(0, 0, BR_W, BR_H);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      for (let x = 20; x < BR_W; x += 20) {
+        ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, BR_H); ctx.stroke();
+      }
+      for (let y = 20; y < BR_H; y += 20) {
+        ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(BR_W, y + 0.5); ctx.stroke();
+      }
+      // 벽돌
+      for (let i = 0; i < this.bricks.length; i++) {
+        const br = this.bricks[i];
+        if (!br.alive) continue;
+        ctx.fillStyle = br.color;
+        roundRectPath(br.x, br.y, br.w, br.h, 4);
+        ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.32)';
+        roundRectPath(br.x + 2, br.y + 2, br.w - 4, 4, 2);
+        ctx.fill();
+      }
+      // 패들
+      const p = this.paddle;
+      ctx.fillStyle = '#E2E8F0';
+      roundRectPath(p.x - p.w / 2, BR_PADDLE_Y, p.w, p.h, 5);
+      ctx.fill();
+      ctx.fillStyle = '#60A5FA';
+      roundRectPath(p.x - p.w / 2 + 2, BR_PADDLE_Y + 1.5, p.w - 4, 3, 2);
+      ctx.fill();
+      // 공
+      const b = this.ball;
+      ctx.save();
+      ctx.shadowColor = '#FDE68A';
+      ctx.shadowBlur = 14;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+      // 목숨 표시 (하단 왼쪽)
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = i < this.lives ? '#F87171' : 'rgba(255, 255, 255, 0.18)';
+        ctx.beginPath();
+        ctx.arc(16 + i * 16, BR_H - 14, 5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 스테이지 표시 (하단 오른쪽)
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+      ctx.font = '700 9px "Press Start 2P", Pretendard, sans-serif';
+      ctx.fillText('STAGE ' + this.extra, BR_W - 12, BR_H - 14);
+      // 상태 오버레이
+      if (this.state === 'idle') drawNotice(BR_W, BR_H, '🏓 벽돌깨기', '▶ 시작을 눌러 주세요');
+      else if (this.state === 'paused') drawNotice(BR_W, BR_H, '일시정지', '▶ 계속하기를 눌러 주세요');
+      else if (this.state === 'over') drawNotice(BR_W, BR_H, '게임 오버!', '점수 ' + this.score + ' · 최고 ' + this.best);
+    }
+  };
+
+  // ---------------------------------------------------------------
+  //  공통 흐름: 게임 선택 · 루프 · HUD · 자동 일시정지
+  // ---------------------------------------------------------------
+  const GAME_KEYS = ['snake', 'tetris', 'breakout'];
+  const games = { snake: snake, tetris: tetris, breakout: breakout };
+  const ctrls = {
+    snake: byId('arcade-ctrl-snake'),
+    tetris: byId('arcade-ctrl-tetris'),
+    breakout: byId('arcade-ctrl-breakout')
+  };
+
+  let activeGame = 'snake';
+  try {
+    const savedGame = sessionStorage.getItem('mr_arcade_game');
+    if (savedGame && games[savedGame]) activeGame = savedGame;
+  } catch (_) {}
+
+  let rafId = 0;
+  let running = false;
+  let lastTs = 0;
+
+  function stopLoop() {
+    running = false;
+    if (rafId) {
+      try { cancelAnimationFrame(rafId); } catch (_) {}
+      rafId = 0;
+    }
+  }
+  function loop(ts) {
+    rafId = 0;
+    if (!running) return;
+    const g = games[activeGame];
+    if (panelEl.hidden) { stopLoop(); return; }
+    if (g.state !== 'running') {
+      g.draw();
+      syncHud();
+      stopLoop();
+      return;
+    }
+    if (!lastTs) lastTs = ts;
+    let dt = ts - lastTs;
+    lastTs = ts;
+    if (!(dt > 0)) dt = 0;
+    if (dt > 100) dt = 100;
+    g.update(dt);
+    g.draw();
+    if (g.state === 'running') {
+      rafId = requestAnimationFrame(loop);
+    } else {
+      stopLoop();
+    }
+    syncHud();
+  }
+  function ensureLoop() {
+    if (running) return;
+    running = true;
+    lastTs = 0;
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function stateLabel(g) {
+    if (g.state === 'running') return '⏸ 일시정지';
+    if (g.state === 'paused') return '▶ 계속하기';
+    if (g.state === 'over') return '▶ 다시 시작';
+    return '▶ 시작';
+  }
+  function subText(g) {
+    if (g.state === 'running') return g.tip;
+    if (g.state === 'paused') return '일시정지됐어요. 「▶ 계속하기」를 누르면 이어서 진행돼요.';
+    if (g.state === 'over') return '게임 오버! 점수 ' + g.score + ' · 최고 ' + g.best + '. 「다시 시작」으로 한 판 더!';
+    return '「▶ 시작」을 누르고 ' + g.tip;
+  }
+  function syncHud() {
+    const g = games[activeGame];
+    setTxt('arcade-hero-label', g.name);
+    setTxt('arcade-hero-figure', '점수 ' + g.score);
+    setTxt('arcade-hero-sub', subText(g));
+    setTxt('arcade-stat-score', String(g.score));
+    setTxt('arcade-stat-best', String(g.best));
+    setTxt('arcade-stat-extra', String(g.extra));
+    setTxt('arcade-stat-extra-cap', g.extraCap);
+    setTxt('arcade-toggle', stateLabel(g));
+    setTxt('arcade-hint', g.hint);
+  }
+
+  function toggleActive() {
+    const g = games[activeGame];
+    if (g.state === 'running') {
+      g.pause();
+      stopLoop();
+    } else if (g.state === 'paused') {
+      g.resume();
+      ensureLoop();
+    } else {
+      g.start();
+      ensureLoop();
+    }
+    g.draw();
+    syncHud();
+  }
+  function restartActive() {
+    const g = games[activeGame];
+    g.start();
+    ensureLoop();
+    g.draw();
+    syncHud();
+  }
+  // 화면 버튼 · 키보드 입력 뒤: 점수 HUD를 바로 맞추고, 게임 오버면 오버레이를 그리고 루프를 멈춘다.
+  function afterInput() {
+    const g = games[activeGame];
+    if (g.state === 'running') {
+      ensureLoop();
+      syncHud();
+    } else if (g.state === 'over' || g.state === 'paused') {
+      stopLoop();
+      g.draw();
+      syncHud();
+    } else {
+      syncHud();
+    }
+  }
+  function pauseArcade() {
+    let changed = false;
+    GAME_KEYS.forEach(function (k) {
+      const g = games[k];
+      if (g.state === 'running') { g.state = 'paused'; changed = true; }
+    });
+    if (breakout.keys) { breakout.keys.left = false; breakout.keys.right = false; }
+    stopLoop();
+    if (changed) {
+      games[activeGame].draw();
+      syncHud();
+    }
+  }
+  // 다른 탭으로 이동할 때 첫 번째 스크립트(switchApp)가 호출한다.
+  window.__mrArcadePause = pauseArcade;
+
+  function selectGame(name) {
+    if (!games[name] || name === activeGame) return;
+    pauseArcade();
+    activeGame = name;
+    try { sessionStorage.setItem('mr_arcade_game', name); } catch (_) {}
+    document.querySelectorAll('[data-arcade-game]').forEach(function (btn) {
+      const on = btn.dataset.arcadeGame === name;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    GAME_KEYS.forEach(function (k) {
+      if (ctrls[k]) ctrls[k].hidden = (k !== name);
+    });
+    screenEl.dataset.game = name;
+    const g = games[name];
+    setupCanvas(g.w, g.h);
+    g.draw();
+    syncHud();
+  }
+
+  // ---------- 입력: 버튼 · 포인터 · 키보드 ----------
+  document.querySelectorAll('[data-arcade-game]').forEach(function (btn) {
+    btn.addEventListener('click', function () { selectGame(btn.dataset.arcadeGame); });
+  });
+  document.querySelectorAll('[data-arcade-dir]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const d = btn.dataset.arcadeDir;
+      if (d === 'up') snake.turn(0, -1);
+      else if (d === 'down') snake.turn(0, 1);
+      else if (d === 'left') snake.turn(-1, 0);
+      else if (d === 'right') snake.turn(1, 0);
+      if (activeGame === 'snake') afterInput();
+    });
+  });
+
+  function bindRepeat(btn, fn, delay, interval) {
+    if (!btn) return;
+    let startT = 0, repT = 0;
+    function stop() {
+      if (startT) { clearTimeout(startT); startT = 0; }
+      if (repT) { clearInterval(repT); repT = 0; }
+    }
+    btn.addEventListener('pointerdown', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      fn();
+      afterInput();
+      stop();
+      startT = setTimeout(function () {
+        startT = 0;
+        repT = setInterval(fn, interval);
+      }, delay);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) {
+      btn.addEventListener(t, stop);
+    });
+    btn.addEventListener('contextmenu', function (e) { if (e && e.preventDefault) e.preventDefault(); });
+  }
+  bindRepeat(byId('arcade-key-tet-left'), function () { tetris.move(-1); }, 170, 55);
+  bindRepeat(byId('arcade-key-tet-right'), function () { tetris.move(1); }, 170, 55);
+  bindRepeat(byId('arcade-key-tet-down'), function () { tetris.stepDown(true); }, 90, 45);
+
+  const tetRotate = byId('arcade-key-tet-rotate');
+  if (tetRotate) tetRotate.addEventListener('pointerdown', function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    tetris.rotate();
+    afterInput();
+  });
+  const tetDrop = byId('arcade-key-tet-drop');
+  if (tetDrop) tetDrop.addEventListener('pointerdown', function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    tetris.hardDrop();
+    afterInput();
+  });
+
+  function bindHold(btn, key) {
+    if (!btn) return;
+    btn.addEventListener('pointerdown', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (breakout.state !== 'running') return;
+      breakout.movePaddle(key === 'left' ? -12 : 12);
+      breakout.keys[key] = true;
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (t) {
+      btn.addEventListener(t, function () { breakout.keys[key] = false; });
+    });
+    btn.addEventListener('contextmenu', function (e) { if (e && e.preventDefault) e.preventDefault(); });
+  }
+  bindHold(byId('arcade-key-br-left'), 'left');
+  bindHold(byId('arcade-key-br-right'), 'right');
+
+  const btnToggle = byId('arcade-toggle');
+  if (btnToggle) btnToggle.addEventListener('click', toggleActive);
+  const btnRestart = byId('arcade-restart');
+  if (btnRestart) btnRestart.addEventListener('click', restartActive);
+
+  function onKeyDown(e) {
+    if (panelEl.hidden) return;
+    const tag = (e.target && e.target.tagName ? String(e.target.tagName) : '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const key = e.key;
+    const g = games[activeGame];
+    let handled = false;
+    if (key === 'Enter') {
+      if (tag !== 'BUTTON') { toggleActive(); handled = true; }
+    } else if (key === 'p' || key === 'P' || key === 'Escape') {
+      if (g.state === 'running' || g.state === 'paused') toggleActive();
+      handled = true;
+    } else if (activeGame === 'snake') {
+      if (key === 'ArrowUp' || key === 'w' || key === 'W') { snake.turn(0, -1); handled = true; }
+      else if (key === 'ArrowDown' || key === 's' || key === 'S') { snake.turn(0, 1); handled = true; }
+      else if (key === 'ArrowLeft' || key === 'a' || key === 'A') { snake.turn(-1, 0); handled = true; }
+      else if (key === 'ArrowRight' || key === 'd' || key === 'D') { snake.turn(1, 0); handled = true; }
+      else if (key === ' ' || key === 'Spacebar') { toggleActive(); handled = true; }
+    } else if (activeGame === 'tetris') {
+      if (key === 'ArrowLeft' || key === 'a' || key === 'A') { tetris.move(-1); handled = true; }
+      else if (key === 'ArrowRight' || key === 'd' || key === 'D') { tetris.move(1); handled = true; }
+      else if (key === 'ArrowDown' || key === 's' || key === 'S') { tetris.stepDown(true); handled = true; }
+      else if (key === 'ArrowUp' || key === 'w' || key === 'W' || key === 'z' || key === 'Z' || key === 'x' || key === 'X') { tetris.rotate(); handled = true; }
+      else if (key === ' ' || key === 'Spacebar') { tetris.hardDrop(); handled = true; }
+    } else if (activeGame === 'breakout') {
+      if (key === 'ArrowLeft' || key === 'a' || key === 'A') { breakout.keys.left = true; handled = true; }
+      else if (key === 'ArrowRight' || key === 'd' || key === 'D') { breakout.keys.right = true; handled = true; }
+      else if (key === ' ' || key === 'Spacebar') { toggleActive(); handled = true; }
+    }
+    if (handled && e.preventDefault) e.preventDefault();
+    if (handled) afterInput();
+  }
+  function onKeyUp(e) {
+    if (activeGame !== 'breakout') return;
+    const key = e.key;
+    if (key === 'ArrowLeft' || key === 'a' || key === 'A') breakout.keys.left = false;
+    else if (key === 'ArrowRight' || key === 'd' || key === 'D') breakout.keys.right = false;
+  }
+  window.addEventListener('keydown', onKeyDown);
+  window.addEventListener('keyup', onKeyUp);
+
+  // 캔버스 포인터: 뱀 스와이프 · 벽돌깨기 패들 드래그/마우스
+  let swipe = null;
+  function pointerToBreakoutX(e) {
+    const rect = canvas.getBoundingClientRect ? canvas.getBoundingClientRect() : { left: 0, width: BR_W };
+    const w = rect.width || BR_W;
+    const frac = Math.max(0, Math.min(1, ((e.clientX || 0) - rect.left) / w));
+    return frac * BR_W;
+  }
+  canvas.addEventListener('pointerdown', function (e) {
+    if (e && e.preventDefault) e.preventDefault();
+    if (activeGame === 'snake') {
+      swipe = { x: e.clientX || 0, y: e.clientY || 0, used: false };
+    } else if (activeGame === 'breakout') {
+      if (breakout.state === 'running') breakout.setPaddleX(pointerToBreakoutX(e));
+    }
+  });
+  canvas.addEventListener('pointermove', function (e) {
+    if (activeGame === 'snake') {
+      if (!swipe || swipe.used) return;
+      const dx = (e.clientX || 0) - swipe.x;
+      const dy = (e.clientY || 0) - swipe.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+      swipe.used = true;
+      if (Math.abs(dx) >= Math.abs(dy)) snake.turn(dx > 0 ? 1 : -1, 0);
+      else snake.turn(0, dy > 0 ? 1 : -1);
+    } else if (activeGame === 'breakout') {
+      if (breakout.state === 'running') breakout.setPaddleX(pointerToBreakoutX(e));
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) {
+    canvas.addEventListener(t, function () { swipe = null; });
+  });
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) pauseArcade();
+  });
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const redraw = function () { games[activeGame].draw(); };
+    if (mq.addEventListener) mq.addEventListener('change', redraw);
+    else if (mq.addListener) mq.addListener(redraw);
+  }
+
+  // ---------- 초기화 ----------
+  GAME_KEYS.forEach(function (k) { games[k].reset(); });
+  document.querySelectorAll('[data-arcade-game]').forEach(function (btn) {
+    const on = btn.dataset.arcadeGame === activeGame;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  GAME_KEYS.forEach(function (k) {
+    if (ctrls[k]) ctrls[k].hidden = (k !== activeGame);
+  });
+  screenEl.dataset.game = activeGame;
+  setupCanvas(games[activeGame].w, games[activeGame].h);
+  games[activeGame].draw();
+  syncHud();
+})();
+</script>
+
+<script>
+(() => {
+  'use strict';
+
+  // =====================================================================
+  //  📊 티어리스트 — S · A · B · C · D 등급표 + 항목 대기 풀 + PNG 저장
+  //  · 항목을 탭해 선택 → 등급 줄(S~D)을 탭하면 그 등급으로 이동
+  //  · 선택된 항목 칩에 [S][A][B][C][D][×] 빠른 버튼이 펼쳐진다
+  //  · 데스크톱은 드래그 앤 드롭도 지원
+  //  · 저장: localStorage mr_tier_lists_v1 (조작할 때만 저장, 로드 시 덮어쓰지 않음)
+  // =====================================================================
+  const TIER_STORAGE_KEY = 'mr_tier_lists_v1';
+  const TIER_KEYS = ['S', 'A', 'B', 'C', 'D'];
+  const TIER_COLORS = { S: '#E03131', A: '#EA580C', B: '#FACC15', C: '#16A34A', D: '#2563EB' };
+  const TIER_INKS = { S: '#FFFFFF', A: '#FFFFFF', B: '#3F2D00', C: '#FFFFFF', D: '#FFFFFF' };
+
+  const panelEl = document.getElementById('panel-tier');
+  if (!panelEl) return;
+
+  function byId(id) { return document.getElementById(id); }
+  function setTxt(id, text) {
+    const el = byId(id);
+    if (!el) return;
+    if (el.textContent !== text) el.textContent = text;
+  }
+
+  const PRESET_SPECS = [
+    {
+      id: 'preset_ramen', title: '🍜 라면 티어',
+      items: ['신라면', '진라면 매운맛', '너구리', '짜파게티', '불닭볶음면', '안성탕면', '삼양라면', '오징어짬뽕', '육개장 사발면', '치즈라면', '열라면', '간짬뽕', '김치라면', '튀김우동']
+    },
+    {
+      id: 'preset_chicken', title: '🍗 치킨 프랜차이즈',
+      items: ['교촌치킨', 'BBQ', 'BHC', '푸라닭', '굽네치킨', '네네치킨', '처갓집양념치킨', '멕시카나', '페리카나', '노랑통닭', '60계치킨', '지코바']
+    },
+    {
+      id: 'preset_games', title: '🎮 인기 게임',
+      items: ['리그 오브 레전드', '발로란트', '마인크래프트', '배틀그라운드', '오버워치 2', 'FC 온라인', '로블록스', '젤다의 전설', '포켓몬', '스타크래프트', '디아블로 4', '메이플스토리']
+    },
+    {
+      id: 'preset_free', title: '🎬 자유 주제',
+      items: []
+    }
+  ];
+  function emptyTiers() { return { S: [], A: [], B: [], C: [], D: [] }; }
+  function presetList(spec) {
+    return {
+      id: spec.id,
+      title: spec.title,
+      preset: true,
+      tiers: emptyTiers(),
+      pool: spec.items.map(function (n, i) { return { id: spec.id + '_' + (i + 1), name: n }; })
+    };
+  }
+  function buildPresetState() {
+    return {
+      v: 1,
+      activeId: PRESET_SPECS[0].id,
+      lists: PRESET_SPECS.map(presetList)
+    };
+  }
+  function isValidTierState(parsed) {
+    if (!parsed || !Array.isArray(parsed.lists) || !parsed.lists.length) return false;
+    for (let i = 0; i < parsed.lists.length; i++) {
+      const l = parsed.lists[i];
+      if (!l || typeof l.id !== 'string' || typeof l.title !== 'string') return false;
+      if (!l.tiers || !Array.isArray(l.pool)) return false;
+      for (let k = 0; k < TIER_KEYS.length; k++) {
+        if (!Array.isArray(l.tiers[TIER_KEYS[k]])) return false;
+      }
+    }
+    if (!parsed.lists.some(function (l) { return l.id === parsed.activeId; })) parsed.activeId = parsed.lists[0].id;
+    return true;
+  }
+  function loadTierState() {
+    try {
+      const raw = localStorage.getItem(TIER_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (isValidTierState(parsed)) return parsed;
+      }
+    } catch (_) {}
+    return buildPresetState();
+  }
+  function saveTierState() {
+    try { localStorage.setItem(TIER_STORAGE_KEY, JSON.stringify(tierState)); } catch (_) {}
+  }
+
+  let tierState = loadTierState();
+  let tierSelectedId = null;
+  let tierDragId = null;
+  let tierAddEmoji = '';
+  let tierDeleteArm = 0;
+  let tierMsgTimer = null;
+
+  function activeList() {
+    for (let i = 0; i < tierState.lists.length; i++) {
+      if (tierState.lists[i].id === tierState.activeId) return tierState.lists[i];
+    }
+    tierState.activeId = tierState.lists[0].id;
+    return tierState.lists[0];
+  }
+
+  function setTierMsg(text) {
+    const el = byId('tier-msg');
+    if (!el) return;
+    if (tierMsgTimer) { clearTimeout(tierMsgTimer); tierMsgTimer = null; }
+    if (!text) { el.hidden = true; el.textContent = ''; return; }
+    el.hidden = false;
+    el.textContent = text;
+    tierMsgTimer = setTimeout(function () {
+      el.hidden = true;
+      el.textContent = '';
+      tierMsgTimer = null;
+    }, 3800);
+  }
+
+  function findItem(list, id) {
+    for (let i = 0; i < TIER_KEYS.length; i++) {
+      const k = TIER_KEYS[i];
+      const arr = list.tiers[k];
+      for (let j = 0; j < arr.length; j++) {
+        if (arr[j].id === id) return { where: k, index: j, item: arr[j] };
+      }
+    }
+    for (let p = 0; p < list.pool.length; p++) {
+      if (list.pool[p].id === id) return { where: 'pool', index: p, item: list.pool[p] };
+    }
+    return null;
+  }
+  function removeItemFromList(list, id) {
+    const loc = findItem(list, id);
+    if (!loc) return null;
+    if (loc.where === 'pool') list.pool.splice(loc.index, 1);
+    else list.tiers[loc.where].splice(loc.index, 1);
+    return loc.item;
+  }
+  function makeItemId() {
+    return 'it_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e6).toString(36);
+  }
+  function makeListId() {
+    return 'list_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1e6).toString(36);
+  }
+
+  // ---------- 동작 ----------
+  function selectTierItem(id) {
+    tierSelectedId = (tierSelectedId === id) ? null : id;
+    renderTier();
+  }
+  function moveItemToTier(id, tierKey) {
+    const list = activeList();
+    if (TIER_KEYS.indexOf(tierKey) < 0) return;
+    const loc = findItem(list, id);
+    if (!loc) return;
+    if (loc.where === tierKey) { tierSelectedId = null; renderTier(); return; }
+    const item = removeItemFromList(list, id);
+    list.tiers[tierKey].push(item);
+    tierSelectedId = null;
+    saveTierState();
+    renderTier();
+    setTierMsg('「' + item.name + '」을(를) ' + tierKey + ' 등급으로 옮겼어요.');
+  }
+  function moveItemToPool(id) {
+    const list = activeList();
+    const loc = findItem(list, id);
+    if (!loc) return;
+    if (loc.where === 'pool') { tierSelectedId = null; renderTier(); return; }
+    const item = removeItemFromList(list, id);
+    list.pool.push(item);
+    tierSelectedId = null;
+    saveTierState();
+    renderTier();
+    setTierMsg('「' + item.name + '」을(를) 대기 목록으로 되돌렸어요.');
+  }
+  function deleteItem(id) {
+    const list = activeList();
+    const item = removeItemFromList(list, id);
+    if (!item) return;
+    if (tierSelectedId === id) tierSelectedId = null;
+    saveTierState();
+    renderTier();
+    setTierMsg('「' + item.name + '」 항목을 지웠어요.');
+  }
+  function addTierItem() {
+    const input = byId('tier-new-item');
+    const raw = String((input && input.value) || '').trim();
+    if (!raw) { setTierMsg('추가할 항목 이름을 먼저 입력해 주세요.'); return; }
+    const name = (tierAddEmoji ? tierAddEmoji + ' ' : '') + raw;
+    const list = activeList();
+    let dup = list.pool.some(function (it) { return it.name === name; });
+    if (!dup) {
+      for (let i = 0; i < TIER_KEYS.length && !dup; i++) {
+        dup = list.tiers[TIER_KEYS[i]].some(function (it) { return it.name === name; });
+      }
+    }
+    if (dup) { setTierMsg('이미 이 티어표에 있는 항목이에요.'); return; }
+    const item = { id: makeItemId(), name: name };
+    list.pool.push(item);
+    if (input) input.value = '';
+    saveTierState();
+    renderTier();
+    setTierMsg('「' + name + '」 항목을 대기 목록에 추가했어요.');
+  }
+  function switchTierList(id) {
+    if (id === tierState.activeId) return;
+    if (!tierState.lists.some(function (l) { return l.id === id; })) return;
+    tierState.activeId = id;
+    tierSelectedId = null;
+    tierDeleteArm = 0;
+    saveTierState();
+    renderTier();
+    setTierMsg('「' + activeList().title + '」 티어표로 바꿨어요.');
+  }
+  function createTierList() {
+    const input = byId('tier-new-title');
+    const title = String((input && input.value) || '').trim();
+    if (!title) { setTierMsg('새 티어표 이름을 먼저 입력해 주세요.'); return; }
+    const list = { id: makeListId(), title: title, preset: false, tiers: emptyTiers(), pool: [] };
+    tierState.lists.push(list);
+    tierState.activeId = list.id;
+    tierSelectedId = null;
+    tierDeleteArm = 0;
+    if (input) input.value = '';
+    saveTierState();
+    renderTier();
+    setTierMsg('「' + title + '」 티어표를 만들었어요. 항목을 추가해 보세요!');
+  }
+  function deleteTierList() {
+    const btn = byId('tier-delete');
+    const now = Date.now();
+    if (!tierDeleteArm || now - tierDeleteArm > 3000) {
+      tierDeleteArm = now;
+      if (btn) btn.textContent = '한 번 더 누르면 삭제';
+      setTierMsg('「' + activeList().title + '」 티어표를 지우려면 삭제 버튼을 한 번 더 눌러 주세요.');
+      return;
+    }
+    tierDeleteArm = 0;
+    const idx = tierState.lists.findIndex(function (l) { return l.id === tierState.activeId; });
+    if (idx < 0) return;
+    const removed = tierState.lists.splice(idx, 1)[0];
+    if (!tierState.lists.length) {
+      tierState.lists.push({ id: 'list_blank', title: '새 티어표', preset: false, tiers: emptyTiers(), pool: [] });
+    }
+    tierState.activeId = tierState.lists[Math.max(0, idx - 1)].id;
+    tierSelectedId = null;
+    saveTierState();
+    if (btn) btn.textContent = '이 티어표 삭제';
+    renderTier();
+    setTierMsg('「' + removed.title + '」 티어표를 지웠어요.');
+  }
+  function clearTierTiers() {
+    const list = activeList();
+    let moved = 0;
+    TIER_KEYS.forEach(function (k) {
+      const arr = list.tiers[k];
+      moved += arr.length;
+      list.pool = list.pool.concat(arr);
+      list.tiers[k] = [];
+    });
+    if (!moved) { setTierMsg('등급에 옮긴 항목이 없어요.'); return; }
+    tierSelectedId = null;
+    saveTierState();
+    renderTier();
+    setTierMsg('등급에 있던 항목 ' + moved + '개를 모두 대기로 옮겼어요.');
+  }
+
+  // ---------- 렌더링 ----------
+  function renderTierChips() {
+    const wrap = byId('tier-list-chips');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    tierState.lists.forEach(function (list) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const on = list.id === tierState.activeId;
+      b.className = 'tier-list-chip' + (on ? ' active' : '');
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+      b.setAttribute('data-list-id', list.id);
+      b.dataset.listId = list.id;
+      b.textContent = list.title;
+      b.addEventListener('click', function () { switchTierList(list.id); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function makeTierItemEl(item, whereKey) {
+    const el = document.createElement('div');
+    const selected = tierSelectedId === item.id;
+    el.className = 'tier-item' + (selected ? ' selected' : '');
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('draggable', 'true');
+    el.setAttribute('data-item-id', item.id);
+    el.setAttribute('aria-pressed', selected ? 'true' : 'false');
+    el.dataset.itemId = item.id;
+    el.dataset.where = whereKey;
+    el.addEventListener('click', function (e) {
+      if (e && e.stopPropagation) e.stopPropagation();
+      selectTierItem(item.id);
+    });
+    el.addEventListener('dragstart', function (e) {
+      tierDragId = item.id;
+      if (e && e.dataTransfer) { try { e.dataTransfer.setData('text/plain', item.id); } catch (_) {} }
+    });
+    el.addEventListener('dragend', function () {
+      tierDragId = null;
+      clearDragClasses();
+    });
+
+    const top = document.createElement('div');
+    top.className = 'tier-item-top';
+    const nameEl = document.createElement('span');
+    nameEl.className = 'tier-item-name';
+    nameEl.textContent = item.name;
+    top.appendChild(nameEl);
+    el.appendChild(top);
+
+    if (selected) {
+      const quick = document.createElement('div');
+      quick.className = 'tier-item-quick';
+      TIER_KEYS.forEach(function (k) {
+        const qb = document.createElement('button');
+        qb.type = 'button';
+        qb.className = 'tier-q ' + k;
+        qb.setAttribute('data-quick', k);
+        qb.setAttribute('aria-label', item.name + ' ' + k + ' 등급으로');
+        qb.textContent = k;
+        qb.addEventListener('click', function (e) {
+          if (e && e.stopPropagation) e.stopPropagation();
+          moveItemToTier(item.id, k);
+        });
+        quick.appendChild(qb);
+      });
+      const xb = document.createElement('button');
+      xb.type = 'button';
+      xb.className = 'tier-q X';
+      xb.setAttribute('data-quick', 'X');
+      xb.setAttribute('aria-label', item.name + ' 삭제');
+      xb.textContent = '×';
+      xb.addEventListener('click', function (e) {
+        if (e && e.stopPropagation) e.stopPropagation();
+        deleteItem(item.id);
+      });
+      quick.appendChild(xb);
+      el.appendChild(quick);
+    }
+    return el;
+  }
+
+  function clearDragClasses() {
+    const board = byId('tier-board');
+    if (board) {
+      const rows = board.children || [];
+      for (let i = 0; i < rows.length; i++) if (rows[i].classList) rows[i].classList.remove('drag-over');
+    }
+    const card = byId('tier-pool-card');
+    if (card && card.classList) card.classList.remove('drop-ready');
+  }
+
+  function renderTierBoard() {
+    const board = byId('tier-board');
+    if (!board) return;
+    const list = activeList();
+    board.innerHTML = '';
+    TIER_KEYS.forEach(function (k) {
+      const row = document.createElement('div');
+      row.className = 'tier-row' + (tierSelectedId ? ' drop-ready' : '');
+      row.setAttribute('data-tier', k);
+      row.dataset.tier = k;
+      row.addEventListener('click', function () {
+        if (!tierSelectedId) {
+          setTierMsg('항목을 먼저 탭해 선택한 뒤 등급을 눌러 주세요.');
+          return;
+        }
+        moveItemToTier(tierSelectedId, k);
+      });
+      row.addEventListener('dragover', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        row.classList.add('drag-over');
+      });
+      row.addEventListener('dragleave', function () { row.classList.remove('drag-over'); });
+      row.addEventListener('drop', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        row.classList.remove('drag-over');
+        let id = tierDragId;
+        if (!id && e && e.dataTransfer) { try { id = e.dataTransfer.getData('text/plain'); } catch (_) {} }
+        if (id) moveItemToTier(id, k);
+      });
+
+      const lab = document.createElement('div');
+      lab.className = 'tier-label ' + k;
+      lab.textContent = k;
+      row.appendChild(lab);
+
+      const items = document.createElement('div');
+      items.className = 'tier-items';
+      const arr = list.tiers[k] || [];
+      if (!arr.length) {
+        const empty = document.createElement('div');
+        empty.className = 'tier-empty';
+        empty.textContent = tierSelectedId ? '여기를 탭하면 선택한 항목이 이 등급으로 와요' : '비어 있음';
+        items.appendChild(empty);
+      } else {
+        arr.forEach(function (item) { items.appendChild(makeTierItemEl(item, k)); });
+      }
+      row.appendChild(items);
+      board.appendChild(row);
+    });
+  }
+
+  function renderTierPool() {
+    const pool = byId('tier-pool');
+    if (!pool) return;
+    const list = activeList();
+    pool.innerHTML = '';
+    list.pool.forEach(function (item) { pool.appendChild(makeTierItemEl(item, 'pool')); });
+    const emptyEl = byId('tier-pool-empty');
+    if (emptyEl) emptyEl.hidden = list.pool.length > 0;
+    setTxt('tier-pool-count', '대기 ' + list.pool.length + '개');
+    setTxt('tier-pool-count2', list.pool.length + '개');
+  }
+
+  function renderTierEmoji() {
+    document.querySelectorAll('[data-tier-emoji]').forEach(function (btn) {
+      const on = btn.dataset.tierEmoji === tierAddEmoji;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function renderTierHud() {
+    const list = activeList();
+    setTxt('tier-hero-label', '📊 티어리스트 · ' + list.title);
+    setTxt('tier-hero-title', list.title);
+    const placed = TIER_KEYS.reduce(function (s, k) { return s + list.tiers[k].length; }, 0);
+    const total = placed + list.pool.length;
+    setTxt('tier-hero-sub', total
+      ? ('항목 ' + total + '개 · 등급에 ' + placed + '개 · 대기 ' + list.pool.length + '개')
+      : '아래에서 항목을 추가해 나만의 등급표를 만들어 보세요.');
+    const del = byId('tier-delete');
+    if (del && del.textContent !== '한 번 더 누르면 삭제') del.textContent = '이 티어표 삭제';
+  }
+
+  function renderTier() {
+    renderTierChips();
+    renderTierBoard();
+    renderTierPool();
+    renderTierHud();
+  }
+
+  // ---------- PNG 내보내기 ----------
+  function roundRectOn(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.lineTo(x + w - r, y);
+    c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r);
+    c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h);
+    c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r);
+    c.quadraticCurveTo(x, y, x + r, y);
+    c.closePath();
+  }
+
+  function exportTierPng() {
+    const list = activeList();
+    const W = 760;
+    const PAD = 36;
+    const LABEL_W = 78;
+    const PILL_H = 42;
+    const PILL_GAP = 8;
+    const ROW_PAD = 12;
+    const ROW_GAP = 10;
+    const HEADER_H = 124;
+    const FOOTER_H = 52;
+
+    const layout = TIER_KEYS.map(function (k) {
+      const items = list.tiers[k] || [];
+      const avail = W - PAD * 2 - LABEL_W - ROW_PAD * 2;
+      const pills = [];
+      let x = 0, line = 0;
+      items.forEach(function (it) {
+        const w = Math.min(avail, Math.max(70, 28 + String(it.name).length * 16));
+        if (x > 0 && x + w > avail) { line++; x = 0; }
+        pills.push({ name: it.name, x: x, line: line, w: w });
+        x += w + PILL_GAP;
+      });
+      const lines = Math.max(1, line + 1);
+      const h = Math.max(66, lines * PILL_H + (lines - 1) * PILL_GAP + ROW_PAD * 2);
+      return { key: k, items: items, pills: pills, h: h };
+    });
+    let bodyH = 0;
+    layout.forEach(function (r) { bodyH += r.h + ROW_GAP; });
+    bodyH -= ROW_GAP;
+    const H = HEADER_H + bodyH + FOOTER_H;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const c = canvas.getContext('2d');
+
+    c.fillStyle = '#FFFFFF';
+    c.fillRect(0, 0, W, H);
+    c.fillStyle = '#162032';
+    c.fillRect(0, 0, W, 8);
+
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#111214';
+    c.font = '700 34px Pretendard, Jua, sans-serif';
+    c.fillText(list.title, PAD, 58);
+    c.fillStyle = '#6B7078';
+    c.font = '600 15px Pretendard, sans-serif';
+    c.fillText('티어리스트 · S ~ D 등급표', PAD, 96);
+
+    let y = HEADER_H;
+    layout.forEach(function (r) {
+      c.fillStyle = '#F3F4F6';
+      roundRectOn(c, PAD, y, W - PAD * 2, r.h, 16);
+      c.fill();
+
+      c.fillStyle = TIER_COLORS[r.key];
+      roundRectOn(c, PAD + 8, y + 8, LABEL_W - 8, r.h - 16, 12);
+      c.fill();
+      c.textAlign = 'center';
+      c.fillStyle = TIER_INKS[r.key];
+      c.font = '700 28px "Press Start 2P", Jua, Pretendard, sans-serif';
+      c.fillText(r.key, PAD + 8 + (LABEL_W - 8) / 2, y + r.h / 2 + 1);
+
+      const itemsX = PAD + LABEL_W + ROW_PAD;
+      if (!r.items.length) {
+        c.textAlign = 'left';
+        c.fillStyle = '#9AA0A8';
+        c.font = '600 15px Pretendard, sans-serif';
+        c.fillText('비어 있음', itemsX + 4, y + r.h / 2);
+      } else {
+        r.pills.forEach(function (p) {
+          const px = itemsX + p.x;
+          const py = y + ROW_PAD + p.line * (PILL_H + PILL_GAP);
+          c.fillStyle = '#FFFFFF';
+          roundRectOn(c, px, py, p.w, PILL_H, 10);
+          c.fill();
+          c.strokeStyle = '#E3E6EB';
+          c.lineWidth = 1.5;
+          roundRectOn(c, px, py, p.w, PILL_H, 10);
+          c.stroke();
+          c.textAlign = 'center';
+          c.fillStyle = '#111214';
+          c.font = '700 17px Pretendard, sans-serif';
+          let label = String(p.name);
+          if (label.length > 15) label = label.slice(0, 14) + '…';
+          c.fillText(label, px + p.w / 2, py + PILL_H / 2 + 1);
+        });
+      }
+      y += r.h + ROW_GAP;
+    });
+
+    const d = new Date();
+    const dateStr = d.getFullYear() + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + String(d.getDate()).padStart(2, '0');
+    c.textAlign = 'right';
+    c.fillStyle = '#9AA0A8';
+    c.font = '600 13px Pretendard, sans-serif';
+    c.fillText('미니게임 · 티어리스트 · ' + dateStr, W - PAD, H - 26);
+
+    let url = '';
+    try { url = canvas.toDataURL('image/png'); } catch (_) { url = ''; }
+    if (!url) { setTierMsg('PNG 이미지를 만들지 못했어요. 다시 시도해 주세요.'); return; }
+
+    const safe = String(list.title).replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, '_').slice(0, 30) || 'tierlist';
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = safe + '.png';
+    if (a.style) a.style.display = 'none';
+    document.body.appendChild(a);
+    if (a.click) a.click();
+    if (a.parentNode) a.parentNode.removeChild(a);
+    setTierMsg('「' + list.title + '」 티어표를 PNG 이미지로 저장했어요!');
+  }
+
+  // ---------- 이벤트 연결 ----------
+  const titleInput = byId('tier-new-title');
+  if (titleInput) titleInput.addEventListener('keydown', function (e) {
+    if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); createTierList(); }
+  });
+  const addListBtn = byId('tier-add-list');
+  if (addListBtn) addListBtn.addEventListener('click', createTierList);
+  const delBtn = byId('tier-delete');
+  if (delBtn) delBtn.addEventListener('click', deleteTierList);
+
+  const itemInput = byId('tier-new-item');
+  if (itemInput) itemInput.addEventListener('keydown', function (e) {
+    if (e && e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); addTierItem(); }
+  });
+  const addItemBtn = byId('tier-add-item');
+  if (addItemBtn) addItemBtn.addEventListener('click', addTierItem);
+
+  document.querySelectorAll('[data-tier-emoji]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const val = btn.dataset.tierEmoji || '';
+      tierAddEmoji = (tierAddEmoji === val) ? '' : val;
+      renderTierEmoji();
+    });
+  });
+
+  const poolCard = byId('tier-pool-card');
+  if (poolCard) {
+    poolCard.addEventListener('click', function () {
+      if (tierSelectedId) moveItemToPool(tierSelectedId);
+    });
+    poolCard.addEventListener('dragover', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      poolCard.classList.add('drop-ready');
+    });
+    poolCard.addEventListener('dragleave', function () { poolCard.classList.remove('drop-ready'); });
+    poolCard.addEventListener('drop', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      poolCard.classList.remove('drop-ready');
+      let id = tierDragId;
+      if (!id && e && e.dataTransfer) { try { id = e.dataTransfer.getData('text/plain'); } catch (_) {} }
+      if (id) moveItemToPool(id);
+    });
+  }
+
+  const clearBtn = byId('tier-clear-tiers');
+  if (clearBtn) clearBtn.addEventListener('click', clearTierTiers);
+  const pngBtn = byId('tier-save-png');
+  if (pngBtn) pngBtn.addEventListener('click', exportTierPng);
+
+  // ---------- 초기화 (저장값 로드만, 여기서 localStorage에 쓰지 않는다) ----------
+  renderTierEmoji();
+  renderTier();
 })();
 </script>
 </body>
