@@ -471,6 +471,53 @@
     transition: transform 120ms ease-out;
   }
   .rec-more-link:active { transform: scale(.98); }
+  /* 추천 탭 카드 — CSS 스프라이트(posters/rec_sprite_1·2.jpg, 12열 × 11행, 타일 240×112) */
+  .rec-pic.is-sprite {
+    display: block;
+    height: 45px;
+    background-color: var(--fill);
+    background-repeat: no-repeat;
+    background-size: 1200% 1100%;
+  }
+  .rec-action-row { display: none; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .rec-refresh-btn, .rec-reset-btn {
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    height: 46px;
+    padding: 0 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 120ms ease-out;
+  }
+  .rec-reset-btn { background: var(--fill); color: var(--text); }
+  .rec-refresh-btn:active, .rec-reset-btn:active { transform: scale(.97); }
+  .empty-emoji { font-size: 30px; line-height: 1; margin-bottom: 6px; }
+  .empty-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  .empty-desc { font-size: 13px; color: var(--quiet); line-height: 1.5; }
+  .empty-cta {
+    appearance: none;
+    border: none;
+    background: var(--key);
+    color: var(--on-key);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    margin-top: 10px;
+    cursor: pointer;
+  }
+  .empty-cta:active { transform: scale(.97); }
   .item-body {
     flex: 1;
     min-width: 0;
@@ -882,6 +929,7 @@
     .hero-stats { gap: 6px; }
     .stat { padding: 10px 8px; }
     .rec-pic { width: 84px; height: 52px; }
+    .rec-pic.is-sprite { width: 84px; height: 39px; }
   }
   .hub-nav { display: flex; }
   .hub-back {
@@ -939,7 +987,7 @@
       <button class="chip" data-tab="wish" role="tab" aria-selected="false" type="button">찜</button>
       <button class="chip" data-tab="playing" role="tab" aria-selected="false" type="button">하는 중</button>
       <button class="chip" data-tab="ended" role="tab" aria-selected="false" type="button">완료</button>
-      <button class="chip" data-tab="paused" role="tab" aria-selected="false" type="button">잠시 중단</button>
+      <button class="chip" data-tab="paused" role="tab" aria-selected="false" type="button">유기</button>
       <button class="chip" data-tab="rec" role="tab" aria-selected="false" type="button">추천 <span id="rec-count"></span></button>
     </div>
 
@@ -951,6 +999,11 @@
         <button class="pill" data-platform="mobile" type="button">모바일</button>
         <button class="pill" data-platform="console" type="button">콘솔</button>
       </div>
+    </div>
+
+    <div class="sub-row rec-action-row" id="rec-action-row" aria-label="새 추천 받기">
+      <button class="rec-refresh-btn" id="rec-refresh-btn" type="button">🔄 새 추천 30편 받기</button>
+      <button class="rec-reset-btn" id="rec-reset-btn" type="button" style="display:none;">추천 기록 초기화</button>
     </div>
 
     <div class="sub-row filter-row rating-row" id="rating-row" style="display:none;" aria-label="별점 필터">
@@ -1016,7 +1069,7 @@
         <button class="seg-btn active" type="button" data-form-status="wish">찜</button>
         <button class="seg-btn" type="button" data-form-status="playing">하는 중</button>
         <button class="seg-btn" type="button" data-form-status="ended">완료</button>
-        <button class="seg-btn" type="button" data-form-status="paused">잠시 중단</button>
+        <button class="seg-btn" type="button" data-form-status="paused">유기</button>
       </div>
     </div>
 
@@ -1080,7 +1133,7 @@
     mobile: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20x%3D%227%22%20y%3D%222.5%22%20width%3D%2210%22%20height%3D%2219%22%20rx%3D%222.5%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%228.6%22%20y%3D%225%22%20width%3D%226.8%22%20height%3D%2212%22%20rx%3D%221%22%20fill%3D%22%2393C5FD%22%2F%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2219%22%20r%3D%221%22%20fill%3D%22%23FFFFFF%22%2F%3E%3C%2Fsvg%3E',
     console: 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M7.2%207.5h9.6c2.4%200%204.2%201.8%204.6%204.2l.7%204.4c.3%201.7-.9%203-2.4%203-1%200-1.8-.5-2.5-1.4l-1.2-1.6H8l-1.2%201.6c-.7.9-1.5%201.4-2.5%201.4-1.5%200-2.7-1.3-2.4-3l.7-4.4C3%209.3%204.8%207.5%207.2%207.5z%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%226.4%22%20y%3D%2210.4%22%20width%3D%224%22%20height%3D%221.2%22%20rx%3D%22.6%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Crect%20x%3D%227.8%22%20y%3D%229%22%20width%3D%221.2%22%20height%3D%224%22%20rx%3D%22.6%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Ccircle%20cx%3D%2214.3%22%20cy%3D%2210.6%22%20r%3D%221%22%20fill%3D%22%23F87171%22%2F%3E%3Ccircle%20cx%3D%2216.2%22%20cy%3D%2212.4%22%20r%3D%221%22%20fill%3D%22%2360A5FA%22%2F%3E%3C%2Fsvg%3E'
   };
-  const STATUS_LABEL = { wish: '찜', playing: '하는 중', ended: '완료', paused: '잠시 중단' };
+  const STATUS_LABEL = { wish: '찜', playing: '하는 중', ended: '완료', paused: '유기' };
   const TAG_PRESETS = ['RPG', '액션', '어드벤처', '오픈월드', '로그라이크', '퍼즐', '멀티', '협동', '전략', '시뮬레이션', '호러', '인디'];
 
   // Steam 라이브러리·찜 목록 연동으로 실제 소장·찜 게임은 모두 gb_item_* 저장 값으로 불러옵니다. (초기 샘플 없음 — 예전 찜 샘플 6종은 gb_item_steam_wish_*로 들어옴)
@@ -1137,36 +1190,6 @@
     'Monster Hunter: World': 'posters/monster_hunter_world.jpg',
     'Palworld / 팰월드': 'posters/palworld.jpg',
     '데이브 더 다이버': 'posters/dave_the_diver.jpg',
-    'Stray': 'posters/stray.jpg',
-    '서브노티카: 빌로우 제로': 'posters/subnautica_below_zero.jpg',
-    'Satisfactory': 'posters/satisfactory.jpg',
-    'Kerbal Space Program': 'posters/kerbal_space_program.jpg',
-    '아머드 코어 VI 루비콘의 화염': 'posters/armored_core_vi.jpg',
-    'Risk of Rain 2': 'posters/risk_of_rain_2.jpg',
-    'Monster Hunter Wilds': 'posters/monster_hunter_wilds.jpg',
-    'Sea of Stars': 'posters/sea_of_stars.jpg',
-    '페르소나4 더 골든': 'posters/persona_4_golden.jpg',
-    '메타포: 리판타지오': 'posters/metaphor_refantazio.jpg',
-    'CrossCode': 'posters/crosscode.jpg',
-    'Hi-Fi RUSH': 'posters/hi_fi_rush.jpg',
-    'ENDER MAGNOLIA: Bloom in the Mist': 'posters/ender_magnolia.jpg',
-    'Loop Hero': 'posters/loop_hero.jpg',
-    'Moonlighter': 'posters/moonlighter.jpg',
-    'Skul: The Hero Slayer': 'posters/skul_the_hero_slayer.jpg',
-    'Into the Breach': 'posters/into_the_breach.jpg',
-    'Grounded': 'posters/grounded.jpg',
-    'Phasmophobia': 'posters/phasmophobia.jpg',
-    'Unrailed!': 'posters/unrailed.jpg',
-    'Ghost Trick': 'posters/ghost_trick.jpg',
-    'DREDGE': 'posters/dredge.jpg',
-    'The Witness': 'posters/the_witness.jpg',
-    '젤다의 전설: 티어스 오브 더 킹덤': 'posters/zelda_totk.jpg',
-    '슈퍼 마리오브라더스 원더': 'posters/super_mario_bros_wonder.jpg',
-    '메트로이드 드레드': 'posters/metroid_dread.jpg',
-    '별의 커비 디스커버리': 'posters/kirby_forgotten_land.jpg',
-    '젠레스 존 제로': 'posters/zenless_zone_zero.jpg',
-    'Among Us': 'posters/among_us.jpg',
-    '마블스냅': 'posters/marvel_snap.jpg'
   };
 
   // 2026-12-20 — 포스터 파일이 없던 51개 게임의 Steam header_image(240×112)를 1장으로 묶은 CSS 스프라이트
@@ -1227,39 +1250,407 @@
     'Dub Night Live': [2, 6]
   };
 
-  // 2026-12-20 2차 배치 — 추천 게임 30편 (rec_gb1~rec_gb30, 전편 15세 이용가 이하)
+  // 2026-12-21 추천 풀 203편 — 전편 연령 검증(게임물관리위원회 등급분류결정 확인 / Google Play 콘텐츠 등급) 15세 이하.
+  // 표지는 CSS 스프라이트 posters/rec_sprite_1.jpg(1~132)·rec_sprite_2.jpg(133~203)의 [시트, 열, 행].
   const RECOMMENDED_ITEMS = [
-    { id: 'rec_gb1', appid: 1332010, title: 'Stray', platform: 'steam', tags: ['어드벤처', 'SF', '인디'], note: '12세 이용가 · 말을 할 줄 모르는 고양이가 되어 네온빛 사이버펑크 도시를 누비며 로봇 친구와 집으로 돌아갈 길을 찾는 SF 어드벤처' },
-    { id: 'rec_gb2', appid: 848450, title: '서브노티카: 빌로우 제로', platform: 'steam', tags: ['어드벤처', '시뮬레이션', 'SF'], note: '12세 이용가 · 얼어붙은 외계 바다 행성에서 잠수하고 기지를 지으며 수수께끼를 파헤치는 SF 생존 어드벤처' },
-    { id: 'rec_gb3', appid: 526870, title: 'Satisfactory', platform: 'steam', tags: ['시뮬레이션', '전략', 'SF'], note: '12세 이용가 · 외계 행성에 공장을 짓고 컨베이어와 기차로 생산 라인을 자동화하는 1인칭 공장 시뮬레이션' },
-    { id: 'rec_gb4', appid: 220200, title: 'Kerbal Space Program', platform: 'steam', tags: ['시뮬레이션', 'SF'], note: '전체이용가 · 초록 꼬마 우주비행사와 함께 로켓을 직접 조립해 태양계 곳곳을 개척하는 우주 시뮬레이션' },
-    { id: 'rec_gb5', appid: 1888160, title: '아머드 코어 VI 루비콘의 화염', platform: 'steam', tags: ['액션', 'SF'], note: '12세 이용가 · 거대 메카를 조종해 불타는 행성 루비콘에서 고속 전투를 벌이는 프롬소프트의 SF 액션' },
-    { id: 'rec_gb6', appid: 632360, title: 'Risk of Rain 2', platform: 'steam', tags: ['액션', '로그라이크', '협동'], note: '12세 이용가 · 매번 달라지는 외계 행성에서 아이템을 쌓아 올리며 친구와 함께 버티는 SF 로그라이트 슈터' },
-    { id: 'rec_gb7', appid: 2246340, title: 'Monster Hunter Wilds', platform: 'steam', tags: ['액션', 'RPG', '협동'], note: '15세 이용가 · 변화무쌍한 자연을 무대로 거대 몬스터를 사냥하는 몬스터 헌터 시리즈 최신 액션 RPG' },
-    { id: 'rec_gb8', appid: 1244090, title: 'Sea of Stars', platform: 'steam', tags: ['RPG', '어드벤처', '인디'], note: '12세 이용가 · 태양과 달의 힘을 이어받은 두 아이의 모험을 그린 턴제 JRPG, 픽셀 아트와 음악이 인상적' },
-    { id: 'rec_gb9', appid: 1113000, title: '페르소나4 더 골든', platform: 'steam', tags: ['RPG', '추리'], note: '15세 이용가 · 시골 마을의 연쇄 살인 사건을 파헤치는 고교생들의 1년을 그린 학원 미스터리 JRPG' },
-    { id: 'rec_gb10', appid: 2679460, title: '메타포: 리판타지오', platform: 'steam', tags: ['RPG', '어드벤처'], note: '15세 이용가 · 왕이 죽은 판타지 왕국에서 왕좌를 노리는 주인공 일행의 여정을 그린 아틀러스의 판타지 RPG' },
-    { id: 'rec_gb11', appid: 368340, title: 'CrossCode', platform: 'steam', tags: ['RPG', '액션', '퍼즐'], note: '12세 이용가 · 가상현실 MMO 세계를 무대로 빠른 손맛의 액션과 퍼즐 던전을 풀어 나가는 액션 RPG' },
-    { id: 'rec_gb12', appid: 1817230, title: 'Hi-Fi RUSH', platform: 'steam', tags: ['액션', '인디'], note: '12세 이용가 · 리듬에 맞춰 적을 때려부수는 경쾌한 액션, 음악과 전투 박자가 통째로 맞물린다' },
-    { id: 'rec_gb13', appid: 2725260, title: 'ENDER MAGNOLIA: Bloom in the Mist', platform: 'steam', tags: ['액션', '어드벤처', 'RPG'], note: '15세 이용가 · 인공생명체 호문쿨루스가 된 소녀가 멸망 직전의 세계를 여행하는 다크 판타지 메트로배니아' },
-    { id: 'rec_gb14', appid: 1282730, title: 'Loop Hero', platform: 'steam', tags: ['로그라이크', '전략', '인디'], note: '전체이용가 · 카드를 놓아 길을 만들면 영웅이 알아서 싸운다, 시간의 루프를 끊는 로그라이크' },
-    { id: 'rec_gb15', appid: 606150, title: 'Moonlighter', platform: 'steam', tags: ['액션', 'RPG', '시뮬레이션'], note: '전체이용가 · 낮에는 가게를 열어 아이템을 팔고 밤에는 던전에 들어가 모험하는 로그라이트 경영 액션 RPG' },
-    { id: 'rec_gb16', appid: 1147560, title: 'Skul: The Hero Slayer', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '12세 이용가 · 머리에 쓰는 해골마다 능력이 바뀌는 스컬이 되어 싸우는 국산 로그라이트 액션' },
-    { id: 'rec_gb17', appid: 590380, title: 'Into the Breach', platform: 'steam', tags: ['전략', '로그라이크', 'SF'], note: '12세 이용가 · 거대 괴수에 맞서 소형 메카 부대를 이끄는, 한 수 한 수가 치열한 턴제 전략 로그라이크' },
-    { id: 'rec_gb18', appid: 962130, title: 'Grounded', platform: 'steam', tags: ['어드벤처', '협동', '시뮬레이션'], note: '12세 이용가 · 몸이 개미만큼 작아진 아이들이 거대해진 정원에서 살아남는 4인 협동 생존 어드벤처' },
-    { id: 'rec_gb19', appid: 739630, title: 'Phasmophobia', platform: 'steam', tags: ['협동', '멀티', '호러'], note: '15세 이용가 · 친구들과 유령의 집을 조사하고 증거를 모아 귀신을 쫓는 4인 협동 공포 게임' },
-    { id: 'rec_gb20', appid: 1016920, title: 'Unrailed!', platform: 'steam', tags: ['협동', '멀티', '인디'], note: '전체이용가 · 멈추지 않는 기차를 지키려고 친구들과 레일을 깔며 허둥대는 협동 파티 게임' },
-    { id: 'rec_gb21', appid: 1967430, title: 'Ghost Trick', platform: 'steam', tags: ['어드벤처', '퍼즐', '추리'], note: '12세 이용가 · 죽은 영혼이 시간을 되돌리는 능력으로 자신의 살인 사건을 풀어 가는 추리 어드벤처' },
-    { id: 'rec_gb22', appid: 1562430, title: 'DREDGE', platform: 'steam', tags: ['어드벤처', 'RPG', '인디'], note: '15세 이용가 · 조용한 어촌 마을에서 낚시를 하며 수면 아래의 기이한 비밀을 파헤치는 어드벤처' },
-    { id: 'rec_gb23', appid: 210970, title: 'The Witness', platform: 'steam', tags: ['퍼즐', '어드벤처'], note: '전체이용가 · 아름다운 무인도 전체가 하나의 퍼즐로 얽힌 1인칭 퍼즐 어드벤처의 명작' },
-    { id: 'rec_gb24', title: '젤다의 전설: 티어스 오브 더 킹덤', platform: 'console', tags: ['액션', '어드벤처', '오픈월드'], note: '12세 이용가 · 하늘과 땅, 지하까지 이어지는 하이랄을 누비며 잃어버린 왕국을 되찾는 오픈월드 어드벤처' },
-    { id: 'rec_gb25', title: '슈퍼 마리오브라더스 원더', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 원더플라워에 닿을 때마다 변하는 기발한 코스를 최대 4명이 함께 달리는 2D 마리오 신작' },
-    { id: 'rec_gb26', title: '메트로이드 드레드', platform: 'console', tags: ['액션', '어드벤처'], note: '12세 이용가 · 미지의 행성에서 무적의 E.M.M.I.에게 쫓기며 탐험하는 메트로이드 시리즈 최신 2D 액션' },
-    { id: 'rec_gb27', title: '별의 커비 디스커버리', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 문명과 자연이 뒤섞인 새로운 세계에서 잃어버린 웨이들 디를 구하는 3D 액션, 2인 협동 지원' },
-    { id: 'rec_gb28', title: '젠레스 존 제로', platform: 'mobile', tags: ['액션', 'RPG', '오픈월드'], note: '15세 이용가 · 도시 뉴에리두를 무대로 호요버스가 만든 스타일리시 액션 RPG (PC·PS5 크로스플랫폼)' },
-    { id: 'rec_gb29', title: 'Among Us', platform: 'mobile', tags: ['멀티', '협동', '추리'], note: '15세 이용가 · 우주선에 숨어든 임포스터를 찾아내는 최대 15인 소셜 추리 파티 게임 (PC·콘솔 크로스플랫폼)' },
-    { id: 'rec_gb30', title: '마블스냅', platform: 'mobile', tags: ['전략', '멀티'], note: '12세 이용가 · 마블 히어로 카드로 세 지역을 두고 짧고 빠르게 겨루는 3분 수집형 카드 배틀 (PC 크로스플랫폼)' }
+    { id: 'rec_gp1', appid: 1145360, title: '하데스', platform: 'steam', tags: ['액션', 'RPG', '로그라이크'], note: '15세 이용가 · 명계의 왕자 자그레우스가 죽음의 신에게 맞서며 매번 다른 던전에 도전하는 로그라이트 액션', s: [0, 0, 0] },
+    { id: 'rec_gp2', appid: 504230, title: '셀레스트', platform: 'steam', tags: ['액션', '인디', '플랫포머'], note: '전체이용가 · 정상에 오르기 위해 도전하는 소녀 매들린의 정밀한 2D 플랫포머 명작', s: [0, 1, 0] },
+    { id: 'rec_gp3', appid: 1057090, title: 'Ori and the Will of the Wisps', platform: 'steam', tags: ['액션', '어드벤처', '인디'], note: '전체이용가 · 빛나는 영혼 오리가 신비로운 숲을 달리며 운명을 찾아 떠나는 아름다운 메트로배니아', s: [0, 2, 0] },
+    { id: 'rec_gp4', appid: 261570, title: 'Ori and the Blind Forest', platform: 'steam', tags: ['액션', '어드벤처', '인디'], note: '전체이용가 · 어린 영혼 오리가 숲을 되살리기 위해 벌이는 감성 가득한 메트로배니아의 시작', s: [0, 3, 0] },
+    { id: 'rec_gp5', appid: 588650, title: '데드 셀', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '15세 이용가 · 끝없이 부활하며 변신하는 로그라이트 액션의 대표작, 빠른 손맛이 일품', s: [0, 4, 0] },
+    { id: 'rec_gp6', appid: 268910, title: '컵헤드', platform: 'steam', tags: ['액션', '인디', '플랫포머'], note: '전체이용가 · 1930년대 카툰풍으로 그려진 보스전 중심의 고난도 런앤건', s: [0, 5, 0] },
+    { id: 'rec_gp7', appid: 242550, title: 'Rayman Legends', platform: 'steam', tags: ['액션', '어드벤처', '플랫포머'], note: '전체이용가 · 음악과 리듬을 타고 달리는 레이맨 시리즈의 대표 2D 플랫포머', s: [0, 6, 0] },
+    { id: 'rec_gp8', appid: 250760, title: 'Shovel Knight: Treasure Trove', platform: 'steam', tags: ['액션', '어드벤처', '인디'], note: '전체이용가 · 삽을 들고 싸우는 기사가 펼치는 8비트 감성의 올스타 레트로 액션', s: [0, 7, 0] },
+    { id: 'rec_gp9', appid: 692850, title: 'Bloodstained: Ritual of the Night', platform: 'steam', tags: ['액션', '어드벤처', 'RPG'], note: '12세 이용가 · 저주를 받은 소녀 미리암이 악마의 성을 탐험하는 클래식 메트로배니아', s: [0, 8, 0] },
+    { id: 'rec_gp10', appid: 48000, title: '림보', platform: 'steam', tags: ['액션', '어드벤처', '인디'], note: '15세 이용가 · 어둡고 단조로운 그림자 세계를 걸어가는 소년의 분위기 있는 퍼즐 플랫포머', s: [0, 9, 0] },
+    { id: 'rec_gp11', appid: 424840, title: '리틀 나이트메어', platform: 'steam', tags: ['어드벤처', '호러', '인디'], note: '15세 이용가 · 거대한 배 안에서 도망치는 아이의 기묘하고 아름다운 공포 어드벤처', s: [0, 10, 0] },
+    { id: 'rec_gp12', appid: 860510, title: '리틀 나이트메어 2', platform: 'steam', tags: ['어드벤처', '호러', '인디'], note: '15세 이용가 · TV에서 나온 모노가 육시야와 함께 도시의 비밀을 밝히는 공포 어드벤처', s: [0, 11, 0] },
+    { id: 'rec_gp13', appid: 1225570, title: 'Unravel Two', platform: 'steam', tags: ['액션', '어드벤처', '퍼즐'], note: '전체이용가 · 실로 이어진 두 명의 야니가 손을 맞잡고 달려가는 감성 퍼즐 플랫포머', s: [0, 0, 1] },
+    { id: 'rec_gp14', appid: 1426210, title: 'It Takes Two', platform: 'steam', tags: ['액션', '어드벤처', '협동'], note: '12세 이용가 · 인형이 된 부부가 2인 협동으로 여러 장난감 세계를 헤쳐 나가는 협동 어드벤처', s: [0, 1, 1] },
+    { id: 'rec_gp15', appid: 384190, title: 'ABZU', platform: 'steam', tags: ['어드벤처', '인디', '힐링'], note: '전체이용가 · 푸른 바다 속을 자유롭게 헤엄치며 생명의 신비를 만나는 수중 어드벤처', s: [0, 2, 1] },
+    { id: 'rec_gp16', appid: 501300, title: 'What Remains of Edith Finch', platform: 'steam', tags: ['어드벤처', '인디'], note: '15세 이용가 · 저주받은 핀치 가문의 저택을 돌아보며 가족의 이야기를 따라가는 스토리 어드벤처', s: [0, 3, 1] },
+    { id: 'rec_gp17', appid: 1049410, title: 'Superliminal', platform: 'steam', tags: ['퍼즐', '어드벤처', '인디'], note: '전체이용가 · 착시와 시점을 이용해 크기가 변하는 물체로 탈출하는 1인칭 퍼즐', s: [0, 4, 1] },
+    { id: 'rec_gp18', appid: 620, title: '포탈 2', platform: 'steam', tags: ['퍼즐', '어드벤처', '인디'], note: '12세 이용가 · 포탈 총으로 벽에 구멍을 내어 퍼즐을 풀어가는 명작 1인칭 퍼즐의 정점', s: [0, 5, 1] },
+    { id: 'rec_gp19', appid: 257510, title: '탈로스 원칙', platform: 'steam', tags: ['퍼즐', '어드벤처', 'SF'], note: '전체이용가 · 철학적인 로봇 이야기와 함께 고대 유적에서 레이저 퍼즐을 푸는 1인칭 퍼즐', s: [0, 6, 1] },
+    { id: 'rec_gp20', appid: 835960, title: '탈로스 원칙 2', platform: 'steam', tags: ['퍼즐', '어드벤처', 'SF'], note: '12세 이용가 · 인류 부활 이후의 미래를 무대로 더 커진 퍼즐과 이야기를 담은 후속작', s: [0, 7, 1] },
+    { id: 'rec_gp21', appid: 210970, title: '위트니스', platform: 'steam', tags: ['퍼즐', '어드벤처', '인디'], note: '전체이용가 · 무인도 전체가 하나의 퍼즐로 얽힌 아름다운 1인칭 퍼즐 명작', s: [0, 8, 1] },
+    { id: 'rec_gp22', appid: 322500, title: '슈퍼핫', platform: 'steam', tags: ['액션', '인디', '퍼즐'], note: '15세 이용가 · 시간이 내가 움직일 때만 흐르는 스타일리시한 1인칭 슈터', s: [0, 9, 1] },
+    { id: 'rec_gp23', appid: 1233570, title: '미러스 엣지 카탈리스트', platform: 'steam', tags: ['액션', '어드벤처', '오픈월드'], note: '15세 이용가 · 도시의 지붕을 달리는 페이스의 활공 액션, 깔끔한 1인칭 파쿠르', s: [0, 10, 1] },
+    { id: 'rec_gp24', appid: 1113000, title: '페르소나4 더 골든', platform: 'steam', tags: ['RPG', '추리'], note: '15세 이용가 · 시골 마을의 연쇄 살인 사건을 파헤치는 고교생들의 1년을 그린 학원 미스터리 JRPG', s: [0, 11, 1] },
+    { id: 'rec_gp25', appid: 2161700, title: '페르소나3 리로드', platform: 'steam', tags: ['RPG', '어드벤처'], note: '15세 이용가 · 달빛이 비치는 \'어둠의 시간\'에 페르소나 능력자들과 싸우는 리메이크 JRPG', s: [0, 0, 2] },
+    { id: 'rec_gp26', appid: 2679460, title: '메타포: 리판타지오', platform: 'steam', tags: ['RPG', '어드벤처'], note: '15세 이용가 · 왕이 죽은 판타지 왕국에서 왕좌를 노리는 일행의 여정을 그린 아틀러스 RPG', s: [0, 1, 2] },
+    { id: 'rec_gp27', appid: 1244090, title: '씨 오브 스타즈', platform: 'steam', tags: ['RPG', '어드벤처', '인디'], note: '12세 이용가 · 태양과 달의 힘을 이어받은 두 아이의 모험을 그린 턴제 JRPG', s: [0, 2, 2] },
+    { id: 'rec_gp28', appid: 413150, title: '스타듀 밸리', platform: 'steam', tags: ['시뮬레이션', 'RPG', '인디'], note: '15세 이용가 · 할아버지의 농장을 물려받아 농사·낚시·마을 사람들과의 생활을 즐기는 힐링 RPG', s: [0, 3, 2] },
+    { id: 'rec_gp29', appid: 666140, title: '마이 타임 앳 포티아', platform: 'steam', tags: ['시뮬레이션', 'RPG', '인디'], note: '12세 이용가 · 폐허가 된 도시에서 채집·제작·낚시로 새 마을을 일구는 생활 시뮬레이션', s: [0, 4, 2] },
+    { id: 'rec_gp30', appid: 589360, title: '니노쿠니 2', platform: 'steam', tags: ['RPG', '어드벤처'], note: '12세 이용가 · 멸망한 왕국의 소년 왕이 동료를 모아 나라를 되찾는 스튜디오 지브리풍 JRPG', s: [0, 5, 2] },
+    { id: 'rec_gp31', appid: 1295510, title: '드래곤 퀘스트 XI S', platform: 'steam', tags: ['RPG', '어드벤처'], note: '15세 이용가 · 용사가 되어 동료와 함께 세계를 떠도는 드래곤 퀘스트의 정통파 JRPG', s: [0, 6, 2] },
+    { id: 'rec_gp32', appid: 613830, title: '크로노 트리거', platform: 'steam', tags: ['RPG'], note: '전체이용가 · 시간을 넘나드는 모험을 그린 전설적인 16비트 JRPG의 명작', s: [0, 7, 2] },
+    { id: 'rec_gp33', appid: 921570, title: '옥토패스 트래블러', platform: 'steam', tags: ['RPG', '인디'], note: '12세 이용가 · 여덟 명의 주인공이 각자의 여행을 펼치는 HD-2D 픽셀 아트 JRPG', s: [0, 8, 2] },
+    { id: 'rec_gp34', appid: 1971650, title: '옥토패스 트래블러 II', platform: 'steam', tags: ['RPG', '인디'], note: '12세 이용가 · 솔리스티아 대륙을 무대로 여덟 명의 이야기가 교차하는 HD-2D JRPG 후속작', s: [0, 9, 2] },
+    { id: 'rec_gp35', appid: 1446650, title: 'BRAVELY DEFAULT II', platform: 'steam', tags: ['RPG'], note: '12세 이용가 · 브레이브와 디폴트의 턴제 전투를 계승한 정통판 RPG', s: [0, 10, 2] },
+    { id: 'rec_gp36', appid: 2014380, title: 'LIVE A LIVE', platform: 'steam', tags: ['RPG', '어드벤처'], note: '12세 이용가 · 시대가 다른 일곱 명의 주인공을 골라 즐기는 옴니버스 RPG 리메이크', s: [0, 11, 2] },
+    { id: 'rec_gp37', appid: 924980, title: '트라이얼즈 오브 마나', platform: 'steam', tags: ['RPG', '액션'], note: '12세 이용가 · 여섯 명의 주인공 중 셋을 골라 모험하는 성검전설 3 리메이크 액션 RPG', s: [0, 0, 3] },
+    { id: 'rec_gp38', appid: 740130, title: '테일즈 오브 어라이즈', platform: 'steam', tags: ['RPG', '액션'], note: '12세 이용가 · 두 개의 행성이 부딪히는 세계에서 자유를 위해 싸우는 테일즈 시리즈 액션 RPG', s: [0, 1, 3] },
+    { id: 'rec_gp39', appid: 738540, title: '테일즈 오브 베스페리아', platform: 'steam', tags: ['RPG', '액션'], note: '12세 이용가 · 이름을 잃은 기사 유리가 정의를 묻는 테일즈 시리즈의 인기작 결정판', s: [0, 2, 3] },
+    { id: 'rec_gp40', appid: 579180, title: '이스 VIII', platform: 'steam', tags: ['액션', 'RPG'], note: '12세 이용가 · 표류한 섬에서 탐험과 생존, 고속 전투를 즐기는 이스 시리즈 액션 RPG', s: [0, 3, 3] },
+    { id: 'rec_gp41', appid: 1351630, title: '이스 IX', platform: 'steam', tags: ['액션', 'RPG'], note: '15세 이용가 · 수감된 도시에서 괴수로 변한 주인공이 비밀을 추적하는 액션 RPG', s: [0, 4, 3] },
+    { id: 'rec_gp42', appid: 251150, title: '영웅전설 하늘의 궤적', platform: 'steam', tags: ['RPG'], note: '15세 이용가 · 비행사가 꿈인 소녀 에스텔의 왕도 순례를 그린 영웅전설 시리즈의 출발점', s: [0, 5, 3] },
+    { id: 'rec_gp43', appid: 1668510, title: '영웅전설 제로의 궤적', platform: 'steam', tags: ['RPG'], note: '15세 이용가 · 자치주 크로스벨의 신입 경찰이 사건을 해결해 가는 턴제 RPG', s: [0, 6, 3] },
+    { id: 'rec_gp44', appid: 1668520, title: '영웅전설 벽의 궤적', platform: 'steam', tags: ['RPG'], note: '15세 이용가 · 제로의 궤적 후속작으로 크로스벨을 둘러싼 큰 사건을 그린 턴제 RPG', s: [0, 7, 3] },
+    { id: 'rec_gp45', appid: 538680, title: '영웅전설 섬의 궤적', platform: 'steam', tags: ['RPG'], note: '15세 이용가 · 사관학교 특별반 학생들이 제국과 학교의 사건에 맞서는 턴제 RPG', s: [0, 8, 3] },
+    { id: 'rec_gp46', appid: 881020, title: '그랑블루 판타지: 리링크', platform: 'steam', tags: ['액션', 'RPG'], note: '12세 이용가 · 그랑블루 판타지 세계관을 고속 액션으로 그려낸 3D 액션 RPG', s: [0, 9, 3] },
+    { id: 'rec_gp47', appid: 1850510, title: '트라이앵글 스트래티지', platform: 'steam', tags: ['전략', 'RPG'], note: '12세 이용가 · 세 개의 국가가 얽힌 전란에서 선택을 쫓는 HD-2D 전술 RPG', s: [0, 10, 3] },
+    { id: 'rec_gp48', appid: 1451090, title: '택틱스 오거: 리본', platform: 'steam', tags: ['전략', 'RPG'], note: '12세 이용가 · 민족 간 분쟁과 전쟁의 무게를 다룬 리메이크 전술 RPG의 명작', s: [0, 11, 3] },
+    { id: 'rec_gp49', appid: 268500, title: '엑스컴 2', platform: 'steam', tags: ['전략', '턴제'], note: '15세 이용가 · 외계 점령에 맞서는 저항군의 한 수 한 수가 치열한 턴제 전략', s: [0, 0, 4] },
+    { id: 'rec_gp50', appid: 237990, title: '배너 사가', platform: 'steam', tags: ['전략', 'RPG', '인디'], note: '15세 이용가 · 노르딕 신화풍 세계에서 부족을 이끌고 이동하는 전술 RPG', s: [0, 1, 4] },
+    { id: 'rec_gp51', appid: 281640, title: '배너 사가 2', platform: 'steam', tags: ['전략', 'RPG', '인디'], note: '15세 이용가 · 배너 사가의 후속작으로 선택이 이어지는 전술 RPG', s: [0, 2, 4] },
+    { id: 'rec_gp52', appid: 289070, title: '문명 VI', platform: 'steam', tags: ['전략', '턴제'], note: '12세 이용가 · 역사를 이끄는 문명을 키우는 4X 턴제 전략의 대표작', s: [0, 3, 4] },
+    { id: 'rec_gp53', appid: 281990, title: '스텔라리스', platform: 'steam', tags: ['전략', 'SF', '시뮬레이션'], note: '12세 이용가 · 은하계를 탐험하고 외계 문명과 외교·전쟁을 벌이는 우주 4X 전략', s: [0, 4, 4] },
+    { id: 'rec_gp54', appid: 394360, title: '하츠 오브 아이언 IV', platform: 'steam', tags: ['전략'], note: '12세 이용가 · 2차 세계대전을 무대로 국가를 운영하는 대전략 시뮬레이션', s: [0, 5, 4] },
+    { id: 'rec_gp55', appid: 236850, title: '유로파 유니버설리스 IV', platform: 'steam', tags: ['전략'], note: '12세 이용가 · 근세 유럽을 무대로 외교와 정복을 펼치는 대전략 게임', s: [0, 6, 4] },
+    { id: 'rec_gp56', appid: 813780, title: '에이지 오브 엠파이어 II: 결정판', platform: 'steam', tags: ['전략'], note: '12세 이용가 · 정통 RTS의 명작이 최신 그래픽과 추가 문명으로 돌아온 결정판', s: [0, 7, 4] },
+    { id: 'rec_gp57', appid: 1466860, title: '에이지 오브 엠파이어 IV', platform: 'steam', tags: ['전략'], note: '12세 이용가 · 중세 문명을 이끌고 전장을 누비는 실시간 전략 RTS', s: [0, 8, 4] },
+    { id: 'rec_gp58', appid: 916440, title: '안노 1800', platform: 'steam', tags: ['시뮬레이션', '전략', '경영'], note: '12세 이용가 · 산업혁명 시대의 섬을 개발하고 무역·생산을 자동화하는 도시 경영', s: [0, 9, 4] },
+    { id: 'rec_gp59', appid: 255710, title: '시티즈: 스카이라인', platform: 'steam', tags: ['시뮬레이션', '전략', '경영'], note: '전체이용가 · 원하는 도시를 자유롭게 설계하는 도시 건설 시뮬레이션', s: [0, 10, 4] },
+    { id: 'rec_gp60', appid: 949230, title: '시티즈: 스카이라인 II', platform: 'steam', tags: ['시뮬레이션', '경영'], note: '전체이용가 · 시리즈 최신작, 더 사실적인 교통·경제를 다룬 도시 건설 시뮬레이션', s: [0, 11, 4] },
+    { id: 'rec_gp61', appid: 464920, title: 'Surviving Mars', platform: 'steam', tags: ['시뮬레이션', '전략', 'SF'], note: '12세 이용가 · 붉은 행성에 인류의 첫 식민지를 건설하고 운영하는 화성 시뮬레이션', s: [0, 0, 5] },
+    { id: 'rec_gp62', appid: 323190, title: '프로스트펑크', platform: 'steam', tags: ['시뮬레이션', '전략', '생존'], note: '15세 이용가 · 혹한 속에서 도시와 생존을 위해 윤리적 선택을 강요받는 도시 생존 게임', s: [0, 1, 5] },
+    { id: 'rec_gp63', appid: 427520, title: '팩토리오', platform: 'steam', tags: ['시뮬레이션', '전략'], note: '12세 이용가 · 광석을 캐고 공장을 지어 완전 자동화 라인을 만드는 공장 시뮬레이션', s: [0, 2, 5] },
+    { id: 'rec_gp64', appid: 526870, title: '새티스팩토리', platform: 'steam', tags: ['시뮬레이션', '전략', 'SF'], note: '12세 이용가 · 외계 행성에 공장 짓고 컨베이어·기차로 생산 라인을 자동화하는 1인칭 공장 시뮬레이션', s: [0, 3, 5] },
+    { id: 'rec_gp65', appid: 535930, title: '투 포인트 호스피탈', platform: 'steam', tags: ['시뮬레이션', '전략', '경영'], note: '전체이용가 · 웃기는 병을 앓는 환자들을 치료하는 병원 경영 시뮬레이션', s: [0, 4, 5] },
+    { id: 'rec_gp66', appid: 1649080, title: '투 포인트 캠퍼스', platform: 'steam', tags: ['시뮬레이션', '경영'], note: '전체이용가 · 가상의 캠퍼스를 꾸려 학생들을 모으는 대학 경영 시뮬레이션', s: [0, 5, 5] },
+    { id: 'rec_gp67', appid: 590380, title: 'Into the Breach', platform: 'steam', tags: ['전략', '로그라이크', 'SF'], note: '12세 이용가 · 거대 괴수에 맞서 소형 메카 부대를 이끄는 턴제 전략 로그라이크', s: [0, 6, 5] },
+    { id: 'rec_gp68', appid: 212680, title: 'FTL: Faster Than Light', platform: 'steam', tags: ['전략', '로그라이크', 'SF'], note: '12세 이용가 · 우주선을 타고 도망가는 실시간 전략 로그라이트의 명작', s: [0, 7, 5] },
+    { id: 'rec_gp69', appid: 1282730, title: 'Loop Hero', platform: 'steam', tags: ['로그라이크', '전략', '인디'], note: '전체이용가 · 카드를 놓아 길을 만들면 영웅이 알아서 싸우는 로그라이크', s: [0, 8, 5] },
+    { id: 'rec_gp70', appid: 646570, title: '슬레이 더 스파이어', platform: 'steam', tags: ['전략', '로그라이크', '덱빌딩'], note: '12세 이용가 · 카드 덱을 쌓고 매번 다른 선택을 하는 로그라이크 덱빌딩의 시초', s: [0, 9, 5] },
+    { id: 'rec_gp71', appid: 2379780, title: '발라트로', platform: 'steam', tags: ['전략', '로그라이크', '인디'], note: '15세 이용가 · 포커 패를 다루며 점수를 불려 나가는 중독성 강한 덱빌딩 로그라이크', s: [0, 10, 5] },
+    { id: 'rec_gp72', appid: 1794680, title: '뱀파이어 서바이벌', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '12세 이용가 · 끝없이 몰려오는 몬스터를 쓸어 버리는 서바이벌 로그라이트', s: [0, 11, 5] },
+    { id: 'rec_gp73', appid: 632360, title: '리스크 오브 레인 2', platform: 'steam', tags: ['액션', '로그라이크', '협동'], note: '12세 이용가 · 매번 달라지는 외계 행성에서 아이템을 쌓아 올리며 친구와 함께 버티는 SF 로그라이트 슈터', s: [0, 0, 6] },
+    { id: 'rec_gp74', appid: 1217060, title: 'Gunfire Reborn', platform: 'steam', tags: ['액션', '로그라이크', '협동'], note: '12세 이용가 · 동물 영웅이 되어 총을 쏘며 진행하는 로그라이트 FPS', s: [0, 1, 6] },
+    { id: 'rec_gp75', appid: 311690, title: 'Enter the Gungeon', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '12세 이용가 · 총알 지옥에서 총을 모으며 싸우는 탄막 로그라이트 슈터', s: [0, 2, 6] },
+    { id: 'rec_gp76', appid: 1313140, title: '컬트 오브 더 램', platform: 'steam', tags: ['액션', '로그라이크', '경영'], note: '15세 이용가 · 어린 양 교주가 되어 신도들을 모으고 던전을 정복하는 로그라이트 액션', s: [0, 3, 6] },
+    { id: 'rec_gp77', appid: 330020, title: 'Children of Morta', platform: 'steam', tags: ['액션', 'RPG', '로그라이크'], note: '12세 이용가 · 버그스턴 가문의 여러 캐릭터로 던전을 공략하는 액션 RPG', s: [0, 4, 6] },
+    { id: 'rec_gp78', appid: 445980, title: 'Wizard of Legend', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '전체이용가 · 마법사가 되어 마법을 조합하며 싸우는 빠른 템포의 로그라이트 액션', s: [0, 5, 6] },
+    { id: 'rec_gp79', appid: 788100, title: 'Neon Abyss', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '15세 이용가 · 네온빛 네글자 던전에서 총을 모으며 싸우는 로그라이트 플랫포머', s: [0, 6, 6] },
+    { id: 'rec_gp80', appid: 753420, title: 'Dungreed', platform: 'steam', tags: ['액션', '로그라이크', '인디'], note: '12세 이용가 · 던전에 들어가 장비를 쌓으며 싸우는 횡스크롤 로그라이트', s: [0, 7, 6] },
+    { id: 'rec_gp81', appid: 262060, title: '다키스트 던전', platform: 'steam', tags: ['전략', 'RPG', '로그라이크'], note: '15세 이용가 · 공포와 정신력까지 다루는 어두운 턴제 던전 탐험 RPG', s: [0, 8, 6] },
+    { id: 'rec_gp82', appid: 1296610, title: 'Peglin', platform: 'steam', tags: ['퍼즐', '로그라이크', '전략'], note: '전체이용가 · 펜글(구슬)을 쏘아 공을 튕기며 싸우는 로그라이크', s: [0, 9, 6] },
+    { id: 'rec_gp83', appid: 1003590, title: '테트리스 이펙트: 커넥티드', platform: 'steam', tags: ['퍼즐', '리듬'], note: '전체이용가 · 음악과 영상이 어우러진 테트리스에 온라인 대전·협동을 더한 작품', s: [0, 10, 6] },
+    { id: 'rec_gp84', appid: 736260, title: 'Baba Is You', platform: 'steam', tags: ['퍼즐', '인디'], note: '전체이용가 · 규칙 자체를 밀어 바꾸며 푸는 기발한 퍼즐 게임', s: [0, 11, 6] },
+    { id: 'rec_gp85', appid: 1497440, title: 'COCOON', platform: 'steam', tags: ['퍼즐', '어드벤처', '인디'], note: '전체이용가 · 세계를 품은 구체를 옮겨 가며 퍼즐을 푸는 모험', s: [0, 0, 7] },
+    { id: 'rec_gp86', appid: 1046030, title: 'ISLANDERS', platform: 'steam', tags: ['퍼즐', '전략', '캐주얼'], note: '전체이용가 · 미니멀한 섬 위에 건물을 쌓아 점수를 쌓는 캐주얼 퍼즐', s: [0, 1, 7] },
+    { id: 'rec_gp87', appid: 287980, title: '미니 메트로', platform: 'steam', tags: ['퍼즐', '전략', '시뮬레이션'], note: '전체이용가 · 미니멀한 지하철 노선을 그려 도시를 연결하는 퍼즐 시뮬레이션', s: [0, 2, 7] },
+    { id: 'rec_gp88', appid: 558990, title: 'Opus Magnum', platform: 'steam', tags: ['퍼즐', '시뮬레이션', '인디'], note: '12세 이용가 · 연금술 기계를 조립해 물질을 합성하는 퍼즐 오토메이션', s: [0, 3, 7] },
+    { id: 'rec_gp89', appid: 728880, title: '오버쿡드! 2', platform: 'steam', tags: ['협동', '멀티', '캐주얼'], note: '전체이용가 · 주방에서 친구들과 요리하며 소란을 피우는 협동 파티 게임', s: [0, 4, 7] },
+    { id: 'rec_gp90', appid: 996770, title: '무빙 아웃', platform: 'steam', tags: ['협동', '멀티', '퍼즐'], note: '전체이용가 · 가구를 옮기는 이사를 소재로 한 협동 파티 게임', s: [0, 5, 7] },
+    { id: 'rec_gp91', appid: 1016920, title: 'Unrailed!', platform: 'steam', tags: ['협동', '멀티', '인디'], note: '전체이용가 · 멈추지 않는 기차를 지키려고 레일을 깔며 허둥대는 협동 파티 게임', s: [0, 6, 7] },
+    { id: 'rec_gp92', appid: 341800, title: 'Keep Talking and Nobody Explodes', platform: 'steam', tags: ['협동', '퍼즐', '멀티'], note: '전체이용가 · 한 명은 폭탄을, 나머지는 설명서를 보며 말로 풀어내는 협동 퍼즐', s: [0, 7, 7] },
+    { id: 'rec_gp93', appid: 477160, title: 'Human: Fall Flat', platform: 'steam', tags: ['협동', '멀티', '퍼즐'], note: '전체이용가 · 뻣뻣한 인형 캐릭터로 퍼즐을 깨는 물리 협동 게임', s: [0, 8, 7] },
+    { id: 'rec_gp94', appid: 386940, title: '얼티밋 치킨 호스', platform: 'steam', tags: ['멀티', '협동', '캐주얼'], note: '전체이용가 · 서로 함정을 설치하며 경쟁하는 파티 플랫포머', s: [0, 9, 7] },
+    { id: 'rec_gp95', appid: 204360, title: '캐슬 크래셔스', platform: 'steam', tags: ['액션', '협동', '멀티'], note: '15세 이용가 · 기사들이 성을 정복하는 코믹한 협동 액션', s: [0, 10, 7] },
+    { id: 'rec_gp96', appid: 238460, title: '배틀블록 시어터', platform: 'steam', tags: ['액션', '협동', '멀티'], note: '전체이용가 · 친구와 함께 즐기는 코믹한 협동 플랫포머', s: [0, 11, 7] },
+    { id: 'rec_gp97', appid: 207140, title: 'SpeedRunners', platform: 'steam', tags: ['액션', '멀티', '레이싱'], note: '전체이용가 · 캔버스 위를 달리며 서로를 방해하는 스피드런 대전 게임', s: [0, 0, 8] },
+    { id: 'rec_gp98', appid: 285900, title: 'Gang Beasts', platform: 'steam', tags: ['액션', '멀티', '격투'], note: '12세 이용가 · 연약한 캐릭터끼리 맞붙는 물리 기반 난투 파티 게임', s: [0, 1, 8] },
+    { id: 'rec_gp99', appid: 291550, title: '브롤할라', platform: 'steam', tags: ['액션', '멀티', '격투'], note: '전체이용가 · 무료로 즐기는 2D 슈퍼 스매시풍 대전 액션', s: [0, 2, 8] },
+    { id: 'rec_gp100', appid: 1097150, title: '폴 가이즈', platform: 'steam', tags: ['멀티', '캐주얼', '파티'], note: '전체이용가 · 장애물 코스를 함께 달려 최후의 1인을 가리는 파티 게임', s: [0, 3, 8] },
+    { id: 'rec_gp101', appid: 252950, title: '로켓 리그', platform: 'steam', tags: ['멀티', '스포츠', '레이싱'], note: '전체이용가 · 차로 축구를 하는 빠르고 화려한 팀 스포츠 게임', s: [0, 4, 8] },
+    { id: 'rec_gp102', appid: 739630, title: 'Phasmophobia', platform: 'steam', tags: ['호러', '협동', '멀티'], note: '15세 이용가 · 친구들과 유령의 집을 조사하고 증거를 모아 귀신을 쫓는 4인 협동 공포 게임', s: [0, 5, 8] },
+    { id: 'rec_gp103', appid: 521890, title: 'Hello Neighbor', platform: 'steam', tags: ['호러', '퍼즐', '전략'], note: '12세 이용가 · 수상한 이웃의 집에 숨어든 비밀을 파헤치는 스텔스 공포 게임', s: [0, 6, 8] },
+    { id: 'rec_gp104', appid: 388880, title: 'Oxenfree', platform: 'steam', tags: ['어드벤처', '추리', '인디'], note: '12세 이용가 · 섬으로 놀러 간 친구들이 겪는 기묘한 초자연 미스터리 어드벤처', s: [0, 7, 8] },
+    { id: 'rec_gp105', appid: 481510, title: 'Night in the Woods', platform: 'steam', tags: ['어드벤처', '인디'], note: '15세 이용가 · 고향에 돌아온 고양이 메이의 일상과 밤의 비밀을 그린 어드벤처', s: [0, 8, 8] },
+    { id: 'rec_gp106', appid: 914800, title: '커피 토크', platform: 'steam', tags: ['어드벤처', '힐링', '인디'], note: '15세 이용가 · 심야 카페의 바리스타가 되어 손님들의 이야기를 듣는 힐링 어드벤처', s: [0, 9, 8] },
+    { id: 'rec_gp107', appid: 787480, title: '역전재판 123', platform: 'steam', tags: ['추리', '어드벤처'], note: '12세 이용가 · 법정에서 이의를 외치며 진실을 밝히는 역전재판 1~3 모음', s: [0, 10, 8] },
+    { id: 'rec_gp108', appid: 1967430, title: '고스트 트릭', platform: 'steam', tags: ['추리', '퍼즐', '어드벤처'], note: '12세 이용가 · 죽은 영혼이 시간을 되돌리는 능력으로 자신의 살인 사건을 풀어 가는 추리', s: [0, 11, 8] },
+    { id: 'rec_gp109', appid: 1240440, title: '헤일로 인피니트', platform: 'steam', tags: ['액션', 'SF', '멀티'], note: '15세 이용가 · 마스터 치프가 다시 돌아온 헤일로 시리즈 최신 FPS', s: [0, 0, 9] },
+    { id: 'rec_gp110', appid: 2246340, title: '몬스터 헌터 와일드', platform: 'steam', tags: ['액션', 'RPG', '협동'], note: '15세 이용가 · 변화무쌍한 자연을 무대로 거대 몬스터를 사냥하는 몬스터 헌터 최신작', s: [0, 1, 9] },
+    { id: 'rec_gp111', appid: 920210, title: '레고 스타워즈: 스카이워커 사가', platform: 'steam', tags: ['액션', '어드벤처', '협동'], note: '12세 이용가 · 레고로 재현한 스타워즈 9부작을 자유롭게 탐험하는 어드벤처', s: [0, 2, 9] },
+    { id: 'rec_gp112', appid: 249130, title: '레고 마블 슈퍼 히어로', platform: 'steam', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 마블 히어로들이 레고 세계를 지키는 코믹 액션', s: [0, 3, 9] },
+    { id: 'rec_gp113', appid: 578330, title: '레고 시티 언더커버', platform: 'steam', tags: ['액션', '어드벤처'], note: '12세 이용가 · 레고 도시의 경찰이 되어 사건을 해결하는 오픈월드 액션', s: [0, 4, 9] },
+    { id: 'rec_gp114', appid: 2950340, title: '레고 해리 포터 컬렉션', platform: 'steam', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 해리 포터 7부작을 레고로 체험하는 컬렉션', s: [0, 5, 9] },
+    { id: 'rec_gp115', appid: 313690, title: '레고 배트맨 3: 비욘드 고담', platform: 'steam', tags: ['액션', '어드벤처', '협동'], note: '12세 이용가 · 배트맨과 DC 히어로들이 힘을 모으는 레고 액션', s: [0, 6, 9] },
+    { id: 'rec_gp116', appid: 1222670, title: '심즈 4', platform: 'steam', tags: ['시뮬레이션', '캐주얼'], note: '15세 이용가 · 나만의 심을 만들고 삶을 꾸며가는 생활 시뮬레이션', s: [0, 7, 9] },
+    { id: 'rec_gp117', appid: 1290000, title: 'PowerWash Simulator', platform: 'steam', tags: ['시뮬레이션', '힐링'], note: '전체이용가 · 고압 세척기로 온갖 얼룩을 지워 내는 힐링 시뮬레이터', s: [0, 8, 9] },
+    { id: 'rec_gp118', appid: 1248130, title: '파밍 시뮬레이터 22', platform: 'steam', tags: ['시뮬레이션', '경영'], note: '전체이용가 · 트랙터와 농기계로 농장을 키우는 사실적인 농업 시뮬레이션', s: [0, 9, 9] },
+    { id: 'rec_gp119', appid: 227300, title: '유로 트럭 시뮬레이터 2', platform: 'steam', tags: ['시뮬레이션', '경영'], note: '전체이용가 · 유럽의 도로를 달리며 화물을 나르는 트럭 운전 시뮬레이션', s: [0, 10, 9] },
+    { id: 'rec_gp120', appid: 2537590, title: '마이크로소프트 플라이트 시뮬레이터 2024', platform: 'steam', tags: ['시뮬레이션'], note: '전체이용가 · 지구 전역을 무대로 비행하는 사실적인 비행 시뮬레이터', s: [0, 11, 9] },
+    { id: 'rec_gp121', appid: 972660, title: '스피릿페어러', platform: 'steam', tags: ['시뮬레이션', '어드벤처', '힐링'], note: '12세 이용가 · 떠나는 영혼들을 배에 태워 마지막 여행을 도와주는 힐링 경영', s: [0, 0, 10] },
+    { id: 'rec_gp122', appid: 1055540, title: 'A Short Hike', platform: 'steam', tags: ['어드벤처', '힐링', '인디'], note: '전체이용가 · 작은 새가 되어 산 정상으로 짧은 등산을 떠나는 힐링 어드벤처', s: [0, 1, 10] },
+    { id: 'rec_gp123', appid: 1337010, title: 'Alba: A Wildlife Adventure', platform: 'steam', tags: ['어드벤처', '캐주얼', '힐링'], note: '전체이용가 · 작은 섬의 야생동물을 지키는 소녀의 따뜻한 모험', s: [0, 2, 10] },
+    { id: 'rec_gp124', appid: 433340, title: '슬라임 랜처', platform: 'steam', tags: ['시뮬레이션', '어드벤처', '인디'], note: '전체이용가 · 외계 목장에서 사랑스러운 슬라임을 키우는 1인칭 목장 시뮬레이션', s: [0, 3, 10] },
+    { id: 'rec_gp125', appid: 1657630, title: '슬라임 랜처 2', platform: 'steam', tags: ['시뮬레이션', '어드벤처', '인디'], note: '전체이용가 · 더 넓어진 세계에서 새로운 슬라임을 키우는 목장 시뮬레이션 후속작', s: [0, 4, 10] },
+    { id: 'rec_gp126', appid: 1868140, title: '데이브 더 다이버', platform: 'steam', tags: ['어드벤처', '시뮬레이션', 'RPG'], note: '12세 이용가 · 낮에는 바다에 잠수하고 밤에는 초밥집을 운영하는 다이버 어드벤처', s: [0, 5, 10] },
+    { id: 'rec_gp127', appid: 1562430, title: '드레지', platform: 'steam', tags: ['어드벤처', 'RPG', '인디'], note: '15세 이용가 · 조용한 어촌 마을에서 낚시를 하며 수면 아래의 비밀을 파헤치는 어드벤처', s: [0, 6, 10] },
+    { id: 'rec_gp128', appid: 606150, title: '문라이터', platform: 'steam', tags: ['액션', 'RPG', '시뮬레이션'], note: '전체이용가 · 낮에는 가게를 열고 밤에는 던전에 들어가는 로그라이트 경영 액션 RPG', s: [0, 7, 10] },
+    { id: 'rec_gp129', appid: 1621690, title: '코어 키퍼', platform: 'steam', tags: ['시뮬레이션', '어드벤처', '생존'], note: '전체이용가 · 동굴을 파고 채굴·제작·요리를 즐기는 픽셀 샌드박스 생존 게임', s: [0, 8, 10] },
+    { id: 'rec_gp130', appid: 105600, title: '테라리아', platform: 'steam', tags: ['액션', '어드벤처', '샌드박스'], note: '12세 이용가 · 땅을 파고 집을 짓고 보스를 잡는 2D 샌드박스의 전설', s: [0, 9, 10] },
+    { id: 'rec_gp131', appid: 751780, title: '포리저', platform: 'steam', tags: ['시뮬레이션', '어드벤처', '인디'], note: '12세 이용가 · 섬을 채집하고 확장하는 중독성 있는 캐주얼 샌드박스', s: [0, 10, 10] },
+    { id: 'rec_gp132', appid: 359320, title: '엘리트 데인저러스', platform: 'steam', tags: ['시뮬레이션', 'SF', '오픈월드'], note: '12세 이용가 · 은하계를 자유롭게 항해하는 우주 시뮬레이터', s: [0, 11, 10] },
+    { id: 'rec_gp133', appid: 1211020, title: '워블리 라이프', platform: 'steam', tags: ['시뮬레이션', '멀티', '캐주얼'], note: '전체이용가 · 말랑한 캐릭터로 도시를 돌아다니며 온갖 일을 하는 샌드박스', s: [1, 0, 0] },
+    { id: 'rec_gp134', appid: 247080, title: '크립트 오브 더 네크로댄서', platform: 'steam', tags: ['리듬', '액션', '로그라이크'], note: '12세 이용가 · 리듬에 맞춰 발을 굴리며 던전을 공략하는 리듬 로그라이트', s: [1, 1, 0] },
+    { id: 'rec_gp135', appid: 1817230, title: '하이파이 러시', platform: 'steam', tags: ['액션', '리듬', '인디'], note: '12세 이용가 · 리듬에 맞춰 적을 때려부수는 경쾌한 액션, 음악과 전투 박자가 통째로 맞물린다', s: [1, 2, 0] },
+    { id: 'rec_gp136', title: '젤다의 전설: 브레스 오브 더 와일드', platform: 'console', tags: ['액션', '어드벤처', '오픈월드'], note: '12세 이용가 · 하이랄의 광활한 자연을 자유롭게 누비며 모험하는 오픈월드의 정점', s: [1, 3, 0] },
+    { id: 'rec_gp137', title: '젤다의 전설: 티어스 오브 더 킹덤', platform: 'console', tags: ['액션', '어드벤처', '오픈월드'], note: '12세 이용가 · 하늘과 땅, 지하까지 이어지는 하이랄을 누비며 잃어버린 왕국을 되찾는 오픈월드', s: [1, 4, 0] },
+    { id: 'rec_gp138', title: '슈퍼 마리오 오디세이', platform: 'console', tags: ['액션', '어드벤처'], note: '전체이용가 · 모자 캐피와 함께 세계를 돌아다니며 파워문을 모으는 3D 마리오', s: [1, 5, 0] },
+    { id: 'rec_gp139', title: '슈퍼 마리오브라더스 원더', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 원더플라워에 닿을 때마다 변하는 기발한 코스를 최대 4명이 함께 달리는 2D 마리오', s: [1, 6, 0] },
+    { id: 'rec_gp140', title: '슈퍼 마리오 3D 월드 + 퓨리 월드', platform: 'console', tags: ['액션', '어드벤처'], note: '전체이용가 · 고양이 마리오로 변신하는 3D 월드와 퓨리 월드를 함께 담은 합본', s: [1, 7, 0] },
+    { id: 'rec_gp141', title: '뉴 슈퍼 마리오브라더스 U 디럭스', platform: 'console', tags: ['액션', '플랫포머', '협동'], note: '전체이용가 · 최대 4인 협동으로 달리는 클래식 2D 마리오', s: [1, 8, 0] },
+    { id: 'rec_gp142', title: '마리오 카트 8 디럭스', platform: 'console', tags: ['레이싱', '멀티', '캐주얼'], note: '전체이용가 · 아이템을 주고받으며 달리는 카트 레이싱의 대표작', s: [1, 9, 0] },
+    { id: 'rec_gp143', title: '마리오 파티 슈퍼스타즈', platform: 'console', tags: ['멀티', '파티', '보드'], note: '전체이용가 · 역대 마리오 파티의 미니게임을 모은 친구들과의 파티 게임', s: [1, 10, 0] },
+    { id: 'rec_gp144', title: '슈퍼 마리오 파티 잼버리', platform: 'console', tags: ['멀티', '파티', '보드'], note: '전체이용가 · 시리즈 최신작, 넓어진 보드와 100종 이상의 미니게임을 담은 파티 게임', s: [1, 11, 0] },
+    { id: 'rec_gp145', title: '모여봐요 동물의 숲', platform: 'console', tags: ['시뮬레이션', '힐링'], note: '전체이용가 · 무인도에서 섬을 가꾸고 주민들과 느긋하게 살아가는 힐링 생활 게임', s: [1, 0, 1] },
+    { id: 'rec_gp146', title: '별의 커비 디스커버리', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 문명과 자연이 뒤섞인 새로운 세계에서 웨이들 디를 구하는 3D 액션', s: [1, 1, 1] },
+    { id: 'rec_gp147', title: '커비 스타 얼라이즈', platform: 'console', tags: ['액션', '협동', '플랫포머'], note: '전체이용가 · 커비가 다양한 능력으로 친구들과 함께 싸우는 2D 액션', s: [1, 2, 1] },
+    { id: 'rec_gp148', title: '메트로이드 드레드', platform: 'console', tags: ['액션', '어드벤처'], note: '12세 이용가 · 미지의 행성에서 무적의 E.M.M.I.에게 쫓기며 탐험하는 2D 메트로이드', s: [1, 3, 1] },
+    { id: 'rec_gp149', title: '메트로이드 프라임 4: 비욘드', platform: 'console', tags: ['액션', '어드벤처', 'SF'], note: '12세 이용가 · 사무스가 미지의 행성에서 펼치는 1인칭 SF 액션', s: [1, 4, 1] },
+    { id: 'rec_gp150', title: '포켓몬스터 스칼렛', platform: 'console', tags: ['RPG', '어드벤처'], note: '전체이용가 · 팔데아 지방을 자유롭게 누비며 포켓몬을 모으는 오픈월드 RPG', s: [1, 5, 1] },
+    { id: 'rec_gp151', title: '포켓몬스터 소드', platform: 'console', tags: ['RPG', '어드벤처'], note: '전체이용가 · 갤러 지방을 무대로 체육관을 돌며 챔피언을 꿈꾸는 포켓몬 RPG', s: [1, 6, 1] },
+    { id: 'rec_gp152', title: '스플래툰 3', platform: 'console', tags: ['액션', '멀티'], note: '전체이용가 · 잉크를 칠하며 영역을 다투는 4대4 슈터', s: [1, 7, 1] },
+    { id: 'rec_gp153', title: '슈퍼 스매시 브라더스 얼티밋', platform: 'console', tags: ['액션', '멀티', '격투'], note: '전체이용가 · 역대 게임 캐릭터가 총출동하는 파티 격투 게임', s: [1, 8, 1] },
+    { id: 'rec_gp154', title: '마리오 + 래비드 반짝이는 희망', platform: 'console', tags: ['전략', 'RPG'], note: '전체이용가 · 마리오와 래비드가 함께 행성을 돌며 펼치는 턴제 전략', s: [1, 9, 1] },
+    { id: 'rec_gp155', title: '파이어 엠블렘 Engage', platform: 'console', tags: ['전략', 'RPG'], note: '12세 이용가 · 영웅들을 불러내어 싸우는 파이어 엠블렘 시리즈의 전술 RPG', s: [1, 10, 1] },
+    { id: 'rec_gp156', title: '제노블레이드 3', platform: 'console', tags: ['RPG', '오픈월드'], note: '15세 이용가 · 두 세계의 전쟁을 무대로 펼쳐지는 거대한 오픈월드 JRPG', s: [1, 11, 1] },
+    { id: 'rec_gp157', title: '제노블레이드 2', platform: 'console', tags: ['RPG', '오픈월드'], note: '15세 이용가 · 하늘을 떠다니는 세계를 모험하는 JRPG', s: [1, 0, 2] },
+    { id: 'rec_gp158', title: '제노블레이드 크로니클스 디피니티브 에디션', platform: 'console', tags: ['RPG', '오픈월드'], note: '15세 이용가 · 거신 위를 누비는 모험을 그린 시리즈 첫 작품의 리마스터', s: [1, 1, 2] },
+    { id: 'rec_gp159', title: '링 피트 어드벤처', platform: 'console', tags: ['스포츠', '운동'], note: '전체이용가 · 링콘과 함께 몸을 움직이며 모험하는 운동 게임', s: [1, 2, 2] },
+    { id: 'rec_gp160', title: '닌텐도 스위치 스포츠', platform: 'console', tags: ['스포츠', '멀티'], note: '전체이용가 · 배드민턴·볼링·축구 등 온 가족이 즐기는 스포츠 게임', s: [1, 3, 2] },
+    { id: 'rec_gp161', title: '마리오 테니스 에이스', platform: 'console', tags: ['스포츠', '멀티'], note: '전체이용가 · 마리오 일행이 펼치는 테니스 대전', s: [1, 4, 2] },
+    { id: 'rec_gp162', title: '루이지 맨션 3', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 겁 많은 루이지가 호텔에 갇힌 친구들을 구하는 액션 어드벤처', s: [1, 5, 2] },
+    { id: 'rec_gp163', title: '동키콩 바난자', platform: 'console', tags: ['액션', '어드벤처'], note: '전체이용가 · 동키콩이 땅을 부수고 파며 달리는 3D 액션', s: [1, 6, 2] },
+    { id: 'rec_gp164', title: '슈퍼 마리오 RPG', platform: 'console', tags: ['RPG', '어드벤처'], note: '전체이용가 · 마리오가 동료들과 함께 별의 길을 찾아 떠나는 리메이크 RPG', s: [1, 7, 2] },
+    { id: 'rec_gp165', title: '마리오 & 루이지 RPG 브라더십', platform: 'console', tags: ['RPG', '어드벤처'], note: '전체이용가 · 마리오와 루이지가 함께 모험하는 코믹 RPG', s: [1, 8, 2] },
+    { id: 'rec_gp166', title: '슈퍼 마리오 메이커 2', platform: 'console', tags: ['퍼즐', '플랫포머', '창작'], note: '전체이용가 · 마리오 코스를 직접 만들고 공유하는 창작 플랫포머', s: [1, 9, 2] },
+    { id: 'rec_gp167', title: '래칫 & 클랭크: 리프트 어파트', platform: 'console', tags: ['액션', '어드벤처', 'SF'], note: '12세 이용가 · 차원을 넘나드는 라쳇과 클랭크의 액션 어드벤처', s: [1, 10, 2] },
+    { id: 'rec_gp168', title: '리틀빅플래닛 3', platform: 'console', tags: ['액션', '어드벤처', '협동'], note: '전체이용가 · 예쁜 수공예 세계를 친구들과 함께 달리는 플랫포머', s: [1, 11, 2] },
+    { id: 'rec_gp169', title: '원신', platform: 'mobile', tags: ['RPG', '오픈월드', '액션'], note: '15세 이용가 · 테바트 대륙을 누비며 원소를 다루는 호요버스의 오픈월드 액션 RPG', s: [1, 0, 3] },
+    { id: 'rec_gp170', title: '붕괴: 스타레일', platform: 'mobile', tags: ['RPG', '전략'], note: '12세 이용가 · 우주를 달리는 열차를 타고 은하를 여행하는 턴제 RPG', s: [1, 1, 3] },
+    { id: 'rec_gp171', title: '젠레스 존 제로', platform: 'mobile', tags: ['액션', 'RPG', '오픈월드'], note: '15세 이용가 · 도시 뉴에리두를 무대로 호요버스가 만든 스타일리시 액션 RPG', s: [1, 2, 3] },
+    { id: 'rec_gp172', title: '명조: 워더링 웨이브', platform: 'mobile', tags: ['액션', 'RPG', '오픈월드'], note: '15세 이용가 · 붕괴한 세계를 배경으로 펼쳐지는 오픈월드 액션 RPG', s: [1, 3, 3] },
+    { id: 'rec_gp173', title: '브롤스타즈', platform: 'mobile', tags: ['액션', '멀티', '캐주얼'], note: '12세 이용가 · 빠른 템포로 즐기는 3대3 슈터', s: [1, 4, 3] },
+    { id: 'rec_gp174', title: '클래시 로얄', platform: 'mobile', tags: ['전략', '멀티', '카드'], note: '12세 이용가 · 카드로 유닛을 소환해 타워를 부수는 실시간 대전', s: [1, 5, 3] },
+    { id: 'rec_gp175', title: '클래시 오브 클랜', platform: 'mobile', tags: ['전략', '멀티', '경영'], note: '12세 이용가 · 마을을 키우고 클랜원과 함께하는 전략 게임', s: [1, 6, 3] },
+    { id: 'rec_gp176', title: '마블 스냅', platform: 'mobile', tags: ['전략', '멀티', '카드'], note: '12세 이용가 · 마블 히어로 카드로 세 지역을 두고 짧고 빠르게 겨루는 3분 카드 배틀', s: [1, 7, 3] },
+    { id: 'rec_gp177', title: 'SKY 빛의 아이들', platform: 'mobile', tags: ['어드벤처', '힐링'], note: '전체이용가 · 하늘을 날며 빛을 모으는 감성 소셜 어드벤처', s: [1, 8, 3] },
+    { id: 'rec_gp178', title: '로블록스', platform: 'mobile', tags: ['멀티', '샌드박스'], note: '12세 이용가 · 유저가 만든 수많은 게임을 하며 노는 플랫폼', s: [1, 9, 3] },
+    { id: 'rec_gp179', title: '마인크래프트', platform: 'mobile', tags: ['샌드박스', '멀티'], note: '전체이용가 · 블록으로 무엇이든 만들고 탐험하는 샌드박스', s: [1, 10, 3] },
+    { id: 'rec_gp180', title: '쿠키런: 킹덤', platform: 'mobile', tags: ['RPG', '전략', '경영'], note: '전체이용가 · 쿠키 영웅들을 모아 왕국을 지키는 RPG', s: [1, 11, 3] },
+    { id: 'rec_gp181', title: '포켓몬 GO', platform: 'mobile', tags: ['RPG', '멀티'], note: '전체이용가 · 현실을 돌아다니며 포켓몬을 잡는 위치 기반 게임', s: [1, 0, 4] },
+    { id: 'rec_gp182', title: '포켓몬 유나이트', platform: 'mobile', tags: ['액션', '멀티', '전략'], note: '전체이용가 · 포켓몬으로 5대5 팀 배틀을 벌이는 MOBA', s: [1, 1, 4] },
+    { id: 'rec_gp183', title: '포켓몬 카페 리믹스', platform: 'mobile', tags: ['퍼즐', '캐주얼'], note: '전체이용가 · 포켓몬 카페를 운영하며 퍼즐을 푸는 캐주얼 게임', s: [1, 2, 4] },
+    { id: 'rec_gp184', title: '마리오 카트 투어', platform: 'mobile', tags: ['레이싱', '멀티'], note: '전체이용가 · 모바일로 즐기는 마리오 카트', s: [1, 3, 4] },
+    { id: 'rec_gp185', title: '슈퍼 마리오 런', platform: 'mobile', tags: ['액션', '플랫포머'], note: '전체이용가 · 한 손으로 달리는 마리오 런', s: [1, 4, 4] },
+    { id: 'rec_gp186', title: '서머너즈 워: 천공의 아레나', platform: 'mobile', tags: ['RPG', '전략', '멀티'], note: '12세 이용가 · 몬스터를 육성해 펼치는 턴제 소환사 대전', s: [1, 5, 4] },
+    { id: 'rec_gp187', title: '모바일 레전드: 뱅뱅', platform: 'mobile', tags: ['전략', '멀티', 'MOBA'], note: '12세 이용가 · 5대5 팀 전투 중심의 모바일 MOBA', s: [1, 6, 4] },
+    { id: 'rec_gp188', title: '리그 오브 레전드: 와일드 리프트', platform: 'mobile', tags: ['전략', '멀티', 'MOBA'], note: '12세 이용가 · 리그 오브 레전드를 모바일로 옮긴 5대5 MOBA', s: [1, 7, 4] },
+    { id: 'rec_gp189', title: '배틀그라운드 모바일', platform: 'mobile', tags: ['액션', '멀티', '생존'], note: '15세 이용가 · 100인이 섬에 내려 최후의 생존자를 가리는 배틀 로열', s: [1, 8, 4] },
+    { id: 'rec_gp190', title: '프리 파이어', platform: 'mobile', tags: ['액션', '멀티', '생존'], note: '12세 이용가 · 빠른 템포의 모바일 배틀 로열', s: [1, 9, 4] },
+    { id: 'rec_gp191', title: '서브웨이 서퍼', platform: 'mobile', tags: ['캐주얼', '러너'], note: '전체이용가 · 달리고 회피하는 끝없는 달리기 게임', s: [1, 10, 4] },
+    { id: 'rec_gp192', title: '템플 런 2', platform: 'mobile', tags: ['캐주얼', '러너'], note: '전체이용가 · 사원을 달리며 장애물을 피하는 클래식 러너', s: [1, 11, 4] },
+    { id: 'rec_gp193', title: '헤이 데이', platform: 'mobile', tags: ['시뮬레이션', '경영'], note: '전체이용가 · 작은 마을 농장을 꾸리는 힐링 경영', s: [1, 0, 5] },
+    { id: 'rec_gp194', title: '붐비치', platform: 'mobile', tags: ['전략', '액션'], note: '12세 이용가 · 섬 기지를 키우고 두뇌 전투로 상대를 공략하는 전략', s: [1, 1, 5] },
+    { id: 'rec_gp195', title: '우마무스메: 프리티 더비', platform: 'mobile', tags: ['시뮬레이션', '육성'], note: '12세 이용가 · 경주마 소녀를 육성하는 육성 시뮬레이션', s: [1, 2, 5] },
+    { id: 'rec_gp196', title: '명일방주', platform: 'mobile', tags: ['전략', '타워디펜스'], note: '15세 이용가 · 오퍼레이터를 배치해 적을 막는 전략 타워 디펜스', s: [1, 3, 5] },
+    { id: 'rec_gp197', title: '승리의 여신: 니케', platform: 'mobile', tags: ['액션', 'RPG'], note: '15세 이용가 · 니케 소대를 지휘하는 슈팅 액션 RPG', s: [1, 4, 5] },
+    { id: 'rec_gp198', title: '세븐나이츠 리버스', platform: 'mobile', tags: ['RPG', '전략'], note: '15세 이용가 · 원작 세븐나이츠를 계승한 턴제 RPG', s: [1, 5, 5] },
+    { id: 'rec_gp199', title: '모뉴먼트 밸리', platform: 'mobile', tags: ['퍼즐', '힐링'], note: '전체이용가 · 착시 건축물을 회전하며 길을 찾는 아름다운 퍼즐', s: [1, 6, 5] },
+    { id: 'rec_gp200', title: '모뉴먼트 밸리 2', platform: 'mobile', tags: ['퍼즐', '힐링'], note: '전체이용가 · 어머니와 아이의 여정을 그린 감성 퍼즐', s: [1, 7, 5] },
+    { id: 'rec_gp201', title: '알토의 어드벤처', platform: 'mobile', tags: ['캐주얼', '힐링'], note: '전체이용가 · 설원과 사막을 달리는 미니멀 감성 게임', s: [1, 8, 5] },
+    { id: 'rec_gp202', title: '소울나이트', platform: 'mobile', tags: ['액션', '로그라이크'], note: '전체이용가 · 무기를 들고 던전을 공략하는 픽셀 로그라이크', s: [1, 9, 5] },
+    { id: 'rec_gp203', title: '컷 더 로프', platform: 'mobile', tags: ['퍼즐', '캐주얼'], note: '전체이용가 · 줄을 잘라 사탕을 몬스터에게 먹이는 퍼즐 게임', s: [1, 10, 5] }
   ];
+
+
+  // 추천 풀 순환 — 30편씩 보여 주고, 담기·지우기로 빠진 자리는 안 본 게임으로 자동 보충한다.
+  // 한 바퀴를 다 돌면 처음부터 다시 순환하며, 담거나 지운 게임(또는 이미 내 백로그에 있는 게임)은 영구 제외.
+  const REC_PAGE_SIZE = 30;
+  const REC_SEEN_KEY = 'gb_rec_seen_v1';
+  const REC_BATCHES_KEY = 'gb_rec_batches_v1';
+  const REC_SPRITE_COLS = 12;
+  const REC_SPRITE_ROWS = 11;
+  const REC_BY_ID = {};
+  RECOMMENDED_ITEMS.forEach(r => { REC_BY_ID[r.id] = r; });
+  const POOL_IDS = RECOMMENDED_ITEMS.map(r => r.id);
+  // 이전 두 배치(rec_ga·rec_gb)에 이미 나왔던 게임들 — 첫 순환에서는 먼저 보여 주지 않는다.
+  const REC_LEGACY_IDS = ["rec_gp1", "rec_gp2", "rec_gp3", "rec_gp5", "rec_gp6", "rec_gp14", "rec_gp18", "rec_gp19", "rec_gp21", "rec_gp24", "rec_gp26", "rec_gp27", "rec_gp28", "rec_gp64", "rec_gp67", "rec_gp69", "rec_gp70", "rec_gp71", "rec_gp72", "rec_gp73", "rec_gp76", "rec_gp85", "rec_gp91", "rec_gp102", "rec_gp108", "rec_gp110", "rec_gp121", "rec_gp126", "rec_gp127", "rec_gp128", "rec_gp129", "rec_gp130", "rec_gp135", "rec_gp136", "rec_gp137", "rec_gp138", "rec_gp139", "rec_gp145", "rec_gp146", "rec_gp148", "rec_gp169", "rec_gp170", "rec_gp171", "rec_gp173", "rec_gp176", "rec_gp177"];
+  let lastShownRecIds = [];
+
+  function resolveRecPlatform(plat) {
+    return ['all', 'steam', 'console', 'mobile'].includes(plat) ? plat : 'all';
+  }
+  function readRecSeen() {
+    try {
+      const raw = localStorage.getItem(REC_SEEN_KEY);
+      if (raw === null) {
+        const seed = new Set(REC_LEGACY_IDS.filter(id => REC_BY_ID[id]));
+        saveRecSeen(seed);
+        return seed;
+      }
+      const arr = JSON.parse(raw || '[]');
+      if (Array.isArray(arr)) return new Set(arr.filter(id => REC_BY_ID[id]));
+    } catch (_) {}
+    return new Set();
+  }
+  function saveRecSeen(set) {
+    try { localStorage.setItem(REC_SEEN_KEY, JSON.stringify(Array.from(set))); } catch (_) {}
+  }
+  // 내 백로그(찜·하는 중·완료·유기)에 이미 있는 게임 제목(소문자)
+  function readBacklogTitles() {
+    const set = new Set();
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || !k.startsWith(KEY_PREFIX)) continue;
+        try {
+          const obj = JSON.parse(localStorage.getItem(k));
+          if (obj && obj.title) set.add(String(obj.title).trim().toLowerCase());
+        } catch (_) {}
+      }
+    } catch (_) {}
+    return set;
+  }
+  function recHandled(id, titles) {
+    if (localStorage.getItem(REC_DEL_PREFIX + id)) return true;
+    const rec = REC_BY_ID[id];
+    return !!(rec && titles && titles.has(String(rec.title).trim().toLowerCase()));
+  }
+  function readRecBatches() {
+    try {
+      const raw = localStorage.getItem(REC_BATCHES_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (obj && typeof obj === 'object' && !Array.isArray(obj)) {
+          const out = {};
+          Object.keys(obj).forEach(k => {
+            if (Array.isArray(obj[k])) out[k] = obj[k].filter(id => REC_BY_ID[id]);
+          });
+          return out;
+        }
+      }
+    } catch (_) {}
+    return {};
+  }
+  function saveRecBatches(batches) {
+    try { localStorage.setItem(REC_BATCHES_KEY, JSON.stringify(batches)); } catch (_) {}
+  }
+  function saveRecBatch(cat, ids) {
+    const c = resolveRecPlatform(cat);
+    const batches = readRecBatches();
+    if (ids && ids.length) batches[c] = ids; else delete batches[c];
+    saveRecBatches(batches);
+  }
+  function hasRecHistory() {
+    try {
+      if (localStorage.getItem(REC_SEEN_KEY) !== null) return true;
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(REC_DEL_PREFIX)) return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+  function shuffleRec(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function recPlatformPoolIds(cat) {
+    const c = resolveRecPlatform(cat);
+    return c === 'all' ? POOL_IDS.slice() : POOL_IDS.filter(id => REC_BY_ID[id].platform === c);
+  }
+  function recAvailableIds(cat, titles) {
+    const t = titles || readBacklogTitles();
+    return recPlatformPoolIds(cat).filter(id => !recHandled(id, t));
+  }
+  // 분류(플랫폼) [c]에서 최대 30편을 뽑아 그 분류의 배치로 저장한다.
+  function drawRecBatch(cat, opts) {
+    const c = resolveRecPlatform(cat);
+    const keep = (opts && opts.keep) || [];
+    const defer = (opts && opts.defer) || [];
+    const available = recAvailableIds(c);
+    const target = Math.min(REC_PAGE_SIZE, available.length);
+    if (target === 0) {
+      saveRecBatch(c, []);
+      return [];
+    }
+    const availSet = new Set(available);
+    const chosen = [];
+    const chosenSet = new Set();
+    keep.forEach(id => {
+      if (availSet.has(id) && !chosenSet.has(id) && chosen.length < target) {
+        chosen.push(id);
+        chosenSet.add(id);
+      }
+    });
+    const seen = readRecSeen();
+    const unseen = shuffleRec(available.filter(id => !seen.has(id) && !chosenSet.has(id)));
+    unseen.slice(0, target - chosen.length).forEach(id => {
+      chosen.push(id);
+      chosenSet.add(id);
+    });
+    let need = target - chosen.length;
+    if (need > 0) {
+      // 안 본 게임을 한 바퀴 다 돌았습니다. 이 분류의 seen을 초기화하고 새 순환을 시작합니다.
+      recPlatformPoolIds(c).forEach(id => seen.delete(id));
+      const deferSet = new Set(defer);
+      const fresh = available.filter(id => !chosenSet.has(id) && !deferSet.has(id));
+      const delayed = available.filter(id => !chosenSet.has(id) && deferSet.has(id));
+      shuffleRec(fresh).concat(shuffleRec(delayed)).slice(0, need).forEach(id => {
+        chosen.push(id);
+        chosenSet.add(id);
+      });
+    }
+    chosen.forEach(id => seen.add(id));
+    saveRecSeen(seen);
+    saveRecBatch(c, chosen);
+    return chosen;
+  }
+  function ensureRecBatch(cat) {
+    const c = resolveRecPlatform(cat);
+    const available = recAvailableIds(c);
+    const target = Math.min(REC_PAGE_SIZE, available.length);
+    const batches = readRecBatches();
+    const stored = (batches[c] || []).filter(id => available.indexOf(id) >= 0);
+    if (target === 0) {
+      if ((batches[c] || []).length) saveRecBatch(c, []);
+      return [];
+    }
+    if (stored.length >= target) {
+      if (stored.length !== (batches[c] || []).length) saveRecBatch(c, stored);
+      return stored;
+    }
+    return drawRecBatch(c, { keep: stored, defer: lastShownRecIds });
+  }
+  // '🔄 새 추천 30편 받기' — 방금 보이던 게임을 뒤로 미루고 아직 안 본 새 30편으로 교체합니다.
+  function refreshRecBatch(cat) {
+    const c = resolveRecPlatform(cat);
+    const batches = readRecBatches();
+    return drawRecBatch(c, { keep: [], defer: batches[c] || [] });
+  }
+  function resetRecHistory() {
+    try {
+      const remove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith(REC_DEL_PREFIX)) remove.push(k);
+      }
+      remove.forEach(k => localStorage.removeItem(k));
+      localStorage.removeItem(REC_SEEN_KEY);
+      localStorage.removeItem(REC_BATCHES_KEY);
+    } catch (_) {}
+  }
+  function recSpriteStyle(rec) {
+    if (!rec || !Array.isArray(rec.s)) return '';
+    const sheet = Number(rec.s[0]) || 0;
+    const col = Number(rec.s[1]) || 0;
+    const row = Number(rec.s[2]) || 0;
+    const x = REC_SPRITE_COLS > 1 ? (col / (REC_SPRITE_COLS - 1)) * 100 : 0;
+    const y = REC_SPRITE_ROWS > 1 ? (row / (REC_SPRITE_ROWS - 1)) * 100 : 0;
+    return `background-image:url('posters/rec_sprite_${sheet + 1}.jpg');background-position:${x.toFixed(4)}% ${y.toFixed(4)}%;`;
+  }
+  function loadRecs() {
+    return ensureRecBatch(filterPlatform).map(id => REC_BY_ID[id]).filter(Boolean);
+  }
 
   const savedTab = sessionStorage.getItem('gb_filter_tab');
   let filterTab = ['all', 'wish', 'playing', 'ended', 'paused', 'rec'].includes(savedTab) ? savedTab : 'all';
@@ -1301,10 +1692,6 @@
       if (oa !== ob) return oa - ob;
       return (b.updatedAt || 0) - (a.updatedAt || 0);
     });
-  }
-
-  function loadRecs() {
-    return RECOMMENDED_ITEMS.filter(r => !localStorage.getItem(REC_DEL_PREFIX + r.id));
   }
 
   function escapeHtml(str) {
@@ -1365,15 +1752,21 @@
 
   function buildRecRow(rec) {
     const platformLabel = PLATFORM_LABEL[rec.platform] || '';
-    const pic = POSTER_MAP[rec.title] || PLATFORM_PIC[rec.platform] || PLATFORM_PIC.steam;
     const tags = Array.isArray(rec.tags) ? rec.tags : [];
     const metaParts = [];
     if (platformLabel) metaParts.push(`<span>${escapeHtml(platformLabel)}</span>`);
     if (tags.length) metaParts.push(`<span class="item-tags">${escapeHtml(tags.join(' · '))}</span>`);
+    let picHtml;
+    if (Array.isArray(rec.s)) {
+      picHtml = `<span class="rec-pic is-sprite" style="${recSpriteStyle(rec)}" aria-hidden="true"></span>`;
+    } else {
+      const pic = POSTER_MAP[rec.title] || PLATFORM_PIC[rec.platform] || PLATFORM_PIC.steam;
+      picHtml = `<img class="rec-pic" src="${pic}" alt="" loading="lazy">`;
+    }
 
     return `
         <div class="rec-row" data-rec-id="${escapeHtml(rec.id)}">
-          <img class="rec-pic" src="${pic}" alt="" loading="lazy">
+          ${picHtml}
           <div class="item-body">
             <div class="item-head">
               <span class="item-title">${escapeHtml(rec.title)}</span>
@@ -1419,12 +1812,17 @@
       btn.classList.toggle('active', btn.dataset.rating === filterRating);
     });
     document.getElementById('rating-row').style.display = filterTab === 'ended' ? 'flex' : 'none';
+    const recRefreshBtn = document.getElementById('rec-refresh-btn');
+    const recResetBtn = document.getElementById('rec-reset-btn');
+    document.getElementById('rec-action-row').style.display = filterTab === 'rec' ? 'flex' : 'none';
+    recRefreshBtn.style.display = recAvailableIds(resolveRecPlatform(filterPlatform)).length > 0 ? 'inline-flex' : 'none';
+    recResetBtn.style.display = hasRecHistory() ? 'inline-flex' : 'none';
 
     const q = searchQuery.trim().toLowerCase();
     const listEl = document.getElementById('list-card');
 
     if (filterTab === 'rec') {
-      const moreLink = '';
+      lastShownRecIds = recs.map(r => r.id);
       const filteredRecs = recs.filter(r => {
         if (filterPlatform !== 'all' && r.platform !== filterPlatform) return false;
         if (q) {
@@ -1433,11 +1831,20 @@
         }
         return true;
       });
-      if (filteredRecs.length === 0) {
-        listEl.innerHTML = `<div class="empty">조건에 맞는 추천 게임이 없어요.<br>필터를 바꿔 보세요.</div>${moreLink}`;
+      if (recs.length === 0) {
+        listEl.innerHTML = `<div class="empty">
+          <div class="empty-emoji" aria-hidden="true">🎮</div>
+          <div class="empty-title">추천 풀을 모두 담았거나 지웠어요</div>
+          <div class="empty-desc">추천 기록을 초기화하면 처음부터 다시 추천받을 수 있어요.<br>내 게임 백로그는 그대로 남아요.</div>
+          <button class="empty-cta" type="button" data-rec-reset="1">추천 기록 초기화하고 처음부터 다시 추천받기</button>
+        </div>`;
         return;
       }
-      listEl.innerHTML = filteredRecs.map(buildRecRow).join('') + moreLink;
+      if (filteredRecs.length === 0) {
+        listEl.innerHTML = `<div class="empty">조건에 맞는 추천 게임이 없어요.<br>검색어를 지우거나 <b>🔄 새 추천 30편 받기</b>를 눌러 보세요.</div>`;
+        return;
+      }
+      listEl.innerHTML = filteredRecs.map(buildRecRow).join('');
       return;
     }
 
@@ -1605,7 +2012,23 @@
     render();
   });
 
+  document.getElementById('rec-refresh-btn').addEventListener('click', () => {
+    refreshRecBatch(filterPlatform);
+    render();
+  });
+
+  document.getElementById('rec-reset-btn').addEventListener('click', () => {
+    resetRecHistory();
+    render();
+  });
+
   document.getElementById('list-card').addEventListener('click', e => {
+    const resetRecEl = e.target.closest('[data-rec-reset]');
+    if (resetRecEl) {
+      resetRecHistory();
+      render();
+      return;
+    }
     const addRecBtn = e.target.closest('[data-rec-add]');
     if (addRecBtn) {
       const recId = addRecBtn.dataset.recAdd;
@@ -1625,14 +2048,6 @@
         };
         localStorage.setItem(KEY_PREFIX + newId, JSON.stringify(obj));
         localStorage.setItem(REC_DEL_PREFIX + recId, '1');
-        if (rec.platform === 'steam') {
-          localStorage.setItem('gb_steam_wish_pending_' + rec.id, JSON.stringify({
-            id: rec.id,
-            appid: rec.appid || null,
-            title: rec.title,
-            addedAt: Date.now()
-          }));
-        }
         render();
       }
       return;
