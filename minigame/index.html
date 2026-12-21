@@ -1881,12 +1881,282 @@
     min-height: 1.2em;
   }
 
+  /* ===== 🃏 블랙잭 ===== */
+  .bj-stage { gap: 12px; }
+  .bj-top {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bj-stat {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .bj-stat-label { font-size: 12px; font-weight: 600; color: var(--quiet); }
+  .bj-stat-value { font-size: clamp(16px, 4.4vw, 20px); font-weight: 700; color: var(--text); white-space: nowrap; }
+  .bj-record { font-size: 12.5px; font-weight: 600; color: var(--quiet); text-align: center; }
+  .bj-table { width: 100%; display: flex; flex-direction: column; gap: 10px; }
+  .bj-side {
+    width: 100%;
+    background: var(--fill);
+    border-radius: 16px;
+    padding: 10px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .bj-side-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .bj-total {
+    background: var(--card);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 3px 10px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .bj-total.bust { color: var(--red); }
+  .bj-cards {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 6px;
+    min-height: 80px;
+    width: 100%;
+  }
+  .bj-cards-empty { font-size: 12px; color: var(--faint); }
+  .bj-card {
+    position: relative;
+    width: clamp(44px, 13vw, 58px);
+    aspect-ratio: 5 / 7;
+    border-radius: 8px;
+    background: #FFFFFF;
+    color: #111214;
+    border: 1px solid #D7DBE2;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .14);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 4px 5px;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-shrink: 0;
+  }
+  .bj-card.red { color: #D92D20; }
+  .bj-card .bj-corner { display: flex; flex-direction: column; align-items: flex-start; line-height: 1; }
+  .bj-card .bj-corner-b { align-self: flex-end; transform: rotate(180deg); }
+  .bj-card .bj-rank { font-size: clamp(12px, 3.6vw, 15px); font-weight: 800; line-height: 1; }
+  .bj-card .bj-suit { font-size: clamp(11px, 3.2vw, 14px); line-height: 1; }
+  .bj-card .bj-pip {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: clamp(20px, 6vw, 28px);
+    line-height: 1;
+    opacity: .9;
+    pointer-events: none;
+  }
+  .bj-card.back {
+    background-color: #1E3A8A;
+    background-image:
+      repeating-linear-gradient(45deg, rgb(255 255 255 / .24) 0 3px, transparent 3px 8px),
+      repeating-linear-gradient(-45deg, rgb(255 255 255 / .18) 0 3px, transparent 3px 8px);
+    border: 2px solid #FFFFFF;
+    box-shadow: 0 2px 6px rgb(0 0 0 / .22);
+  }
+  .bj-card.dealt { animation: bj-deal 240ms ease-out; }
+  @keyframes bj-deal {
+    from { transform: translateY(-10px) scale(.9); opacity: .2; }
+    to { transform: translateY(0) scale(1); opacity: 1; }
+  }
+  .bj-bets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .bj-bet-btn {
+    appearance: none;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: clamp(12px, 3.4vw, 14px);
+    font-weight: 700;
+    min-height: 46px;
+    min-width: 0;
+    padding: 4px 2px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .bj-bet-btn:active { transform: scale(.95); }
+  .bj-bet-btn:disabled { opacity: .4; cursor: default; }
+  .bj-bet-btn.danger { color: var(--red); }
+  .bj-actions { gap: 8px; }
+  .bj-actions .row-2 { width: 100%; }
+  .bj-bet-label { font-weight: 700; }
+
+  /* ===== 🔤 자모 워들 ===== */
+  .wd-stage { gap: 12px; }
+  .wd-mode-tabs { width: 100%; }
+  .wd-stats { font-size: 12.5px; font-weight: 600; color: var(--quiet); text-align: center; }
+  .wd-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px;
+    width: 100%;
+    max-width: 330px;
+    margin: 0 auto;
+  }
+  .wd-grid.shake { animation: wd-shake 240ms ease-out; }
+  @keyframes wd-shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+  .wd-cell {
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: clamp(18px, 6.4vw, 26px);
+    font-weight: 700;
+    line-height: 1;
+    box-shadow: inset 0 0 0 2px transparent;
+    transition: background 160ms ease-out, color 160ms ease-out, transform 140ms ease-out;
+  }
+  .wd-cell.typed { background: var(--card); box-shadow: inset 0 0 0 2px var(--key); }
+  .wd-cell.correct { background: #16803C; color: #FFFFFF; box-shadow: inset 0 0 0 2px #16803C; }
+  .wd-cell.present { background: #EAB308; color: #111214; box-shadow: inset 0 0 0 2px #EAB308; }
+  .wd-cell.absent { background: #6B7078; color: #FFFFFF; box-shadow: inset 0 0 0 2px #6B7078; }
+  .wd-kb-card { padding: 10px 8px; gap: 6px; }
+  .wd-kb { width: 100%; display: flex; flex-direction: column; gap: 6px; }
+  .wd-kb-row { display: flex; gap: 3px; width: 100%; }
+  .wd-key {
+    appearance: none;
+    border: 0;
+    border-radius: 8px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(13px, 3.6vw, 15px);
+    min-height: 46px;
+    min-width: 0;
+    flex: 1 1 0;
+    padding: 0;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 140ms ease-out, color 140ms ease-out, transform 100ms ease-out;
+  }
+  .wd-key:active { transform: scale(.94); }
+  .wd-key.correct { background: #16803C; color: #FFFFFF; }
+  .wd-key.present { background: #EAB308; color: #111214; }
+  .wd-key.absent { background: #6B7078; color: #FFFFFF; opacity: .85; }
+  .wd-key.wide { flex: 1.45 1 0; font-size: clamp(11px, 3.1vw, 13px); }
+  .wd-key.on { background: var(--key); color: var(--on-key); }
+  .wd-key.enter { flex: 1 1 100%; background: var(--key); color: var(--on-key); font-size: 15px; }
+  .wd-key.enter:disabled { opacity: .45; cursor: default; }
+  .wd-result-name { font-size: clamp(16px, 4.2vw, 21px) !important; }
+
+  /* ===== 🃏 트럼프 카드 게임 가이드 ===== */
+  .cg-card { gap: 10px; }
+  .cg-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .cg-filter {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 44px;
+    padding: 0 12px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .cg-filter:active { transform: scale(.96); }
+  .cg-filter.active { background: var(--key); color: var(--on-key); }
+  .cg-list { display: flex; flex-direction: column; gap: 8px; }
+  .cg-item { border-radius: 14px; background: var(--fill); overflow: hidden; }
+  .cg-item[hidden] { display: none !important; }
+  .cg-head {
+    appearance: none;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    padding: 10px 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .cg-emoji { font-size: 22px; line-height: 1; flex-shrink: 0; }
+  .cg-title-wrap { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .cg-name { font-size: 15px; font-weight: 700; color: var(--text); line-height: 1.3; }
+  .cg-meta { font-size: 12px; font-weight: 600; color: var(--quiet); line-height: 1.4; }
+  .cg-chev { font-size: 13px; color: var(--quiet); flex-shrink: 0; transition: transform 140ms ease; }
+  .cg-item.open .cg-chev { transform: rotate(180deg); }
+  .cg-body {
+    background: var(--card);
+    margin: 0 6px 6px;
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cg-step { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .cg-step-tag {
+    align-self: flex-start;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-text);
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 2px 8px;
+    line-height: 1.5;
+  }
+  .cg-step p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
+
   /* 키보드 포커스 표시 */
   .mode-tab:focus-visible, .seg-tab:focus-visible, .spin-cta:focus-visible, .ghost-btn:focus-visible,
   .step-btn:focus-visible, .add-input:focus-visible, .add-btn:focus-visible, .reset-btn:focus-visible,
   .ladder-name:focus-visible, .hub-btn:focus-visible, .add-select:focus-visible, .chip-del:focus-visible,
   .fr-chip:focus-visible, .fr-add-btn:focus-visible,
-  .arcade-key:focus-visible {
+  .arcade-key:focus-visible,
+  .bj-bet-btn:focus-visible, .wd-key:focus-visible, .cg-filter:focus-visible, .cg-head:focus-visible {
     outline: 2px solid var(--key);
     outline-offset: 2px;
   }
@@ -1924,6 +2194,8 @@
     <button class="mode-tab" type="button" data-app="liar" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🕵️</span><span>라이어</span></button>
     <button class="mode-tab" type="button" data-app="quiz" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>초성퀴즈</span></button>
     <button class="mode-tab" type="button" data-app="arcade" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🕹️</span><span>아케이드</span></button>
+    <button class="mode-tab" type="button" data-app="blackjack" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🃏</span><span>블랙잭</span></button>
+    <button class="mode-tab" type="button" data-app="wordle" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>자모 워들</span></button>
   </div>
 
   <section class="panel" id="panel-roulette" role="tabpanel" aria-label="메뉴 돌림판">
@@ -2392,6 +2664,91 @@
 
       <p class="hint" id="arcade-hint">방향키 · 화면 D-pad · 스와이프로 조작해요. 다른 탭으로 가면 자동으로 일시정지돼요.</p>
     </div>
+  </section>
+
+  <section class="panel" id="panel-blackjack" role="tabpanel" aria-label="블랙잭" hidden>
+    <div class="stage bj-stage">
+      <div class="bj-top">
+        <div class="bj-stat"><span class="bj-stat-label">칩 잔액</span><span class="bj-stat-value" id="bj-chips">1,000</span></div>
+        <div class="bj-stat"><span class="bj-stat-label">최고 칩</span><span class="bj-stat-value" id="bj-best">1,000</span></div>
+      </div>
+      <div class="bj-record" id="bj-record">승 0 · 패 0 · 무 0 · 블랙잭 0</div>
+
+      <div class="result-banner bj-banner">
+        <div class="result-kicker" id="bj-kicker">베팅하고 딜을 눌러 시작하세요</div>
+        <div class="result-name" id="bj-result">🃏 블랙잭</div>
+      </div>
+
+      <div class="bj-table">
+        <div class="bj-side">
+          <div class="bj-side-head"><span>딜러</span><span class="bj-total" id="bj-dealer-total">0</span></div>
+          <div class="bj-cards" id="bj-dealer-cards"></div>
+        </div>
+        <div class="bj-side">
+          <div class="bj-side-head"><span>나</span><span class="bj-total" id="bj-player-total">0</span></div>
+          <div class="bj-cards" id="bj-player-cards"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card bj-bet-card">
+      <div class="card-head">
+        <h2 class="card-title">베팅 <span class="count-label" id="bj-bet-label">10칩</span></h2>
+        <button class="reset-btn" id="bj-recharge" type="button" hidden>🔄 칩 리충전(1,000)</button>
+      </div>
+      <div class="bj-bets">
+        <button class="bj-bet-btn" type="button" data-bj-bet="10">+10</button>
+        <button class="bj-bet-btn" type="button" data-bj-bet="50">+50</button>
+        <button class="bj-bet-btn" type="button" data-bj-bet="100">+100</button>
+        <button class="bj-bet-btn" type="button" data-bj-bet="allin">올인</button>
+        <button class="bj-bet-btn danger" type="button" data-bj-bet="clear">초기화</button>
+      </div>
+      <button class="spin-cta" id="bj-deal" type="button">🃏 딜 (Deal)</button>
+    </div>
+
+    <div class="card bj-actions" id="bj-actions" hidden>
+      <div class="row-2">
+        <button class="spin-cta" id="bj-hit" type="button">🔺 히트 (Hit)</button>
+        <button class="ghost-btn" id="bj-stand" type="button">✋ 스탠드 (Stand)</button>
+      </div>
+      <button class="ghost-btn" id="bj-double" type="button">⏫ 더블다운 (Double Down)</button>
+    </div>
+
+    <p class="hint">A는 1 또는 11로 자동 계산되고, 첫 2장으로 21을 만들면 내추럴 블랙잭(3:2)이에요. 딜러는 17 이상에서 멈춰요. 칩과 전적은 이 기기에 저장되고, 잔액이 부족하면 무료로 리충전할 수 있어요.</p>
+
+    <div class="card cg-card">
+      <div class="card-head">
+        <h2 class="card-title">🃏 트럼프 카드로 하는 게임 가이드</h2>
+      </div>
+      <p class="hint">실제 트럼프 카드 한 벌로 친구들과 바로 즐길 수 있는 게임 13가지예요. 게임 이름을 누르면 방법이 펼쳐지고, 분류 버튼으로 골라 볼 수 있어요.</p>
+      <div class="cg-filters" id="cg-filters" role="group" aria-label="게임 분류"></div>
+      <div class="cg-list" id="cg-list"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="panel-wordle" role="tabpanel" aria-label="자모 워들" hidden>
+    <div class="stage wd-stage">
+      <div class="seg-tabs sub wd-mode-tabs" role="tablist" aria-label="자모 워들 모드">
+        <button class="seg-tab active" type="button" data-wd-mode="daily" role="tab" aria-selected="true">📅 오늘의 단어</button>
+        <button class="seg-tab" type="button" data-wd-mode="random" role="tab" aria-selected="false">🎲 무작위</button>
+      </div>
+
+      <div class="result-banner">
+        <div class="result-kicker" id="wd-kicker">자모 6개로 숨은 단어를 맞혀 보세요</div>
+        <div class="result-name wd-result-name" id="wd-result">남은 기회 6번</div>
+      </div>
+
+      <div class="wd-grid" id="wd-grid" role="grid" aria-label="자모 워들 판"></div>
+      <div class="wd-stats" id="wd-stats">승 0 · 패 0 · 연승 0 · 최고 연승 0</div>
+    </div>
+
+    <button class="ghost-btn" id="wd-new" type="button">🔄 무작위 새 문제</button>
+
+    <div class="card wd-kb-card">
+      <div class="wd-kb" id="wd-keyboard" role="group" aria-label="두벌식 자모 키보드"></div>
+    </div>
+
+    <p class="hint">두벌식 키보드 순서 그대로 자모 6개를 입력해요. 초록은 자리와 자모가 모두 맞음, 노랑은 자리는 다르지만 그 자모가 단어에 있음, 회색은 없음이에요. PC에서는 한글 자모나 영문 두벌식 키, Shift로 쌍자음(ㄲㄸㅃㅆㅉ)을 입력할 수 있어요. ⇧ 쌍 버튼을 누르면 화면 키보드도 쌍자음으로 바뀌어요.</p>
   </section>
 
 </div>
@@ -3471,7 +3828,7 @@
     if (el) el.textContent = text;
   }
 
-  const APP_LIST = ['roulette', 'ladder', 'bomb', 'dice', 'chotdaeng', 'liar', 'quiz', 'arcade'];
+  const APP_LIST = ['roulette', 'ladder', 'bomb', 'dice', 'chotdaeng', 'liar', 'quiz', 'arcade', 'blackjack', 'wordle'];
   let currentApp = sessionStorage.getItem('mr_app');
   if (APP_LIST.indexOf(currentApp) < 0) currentApp = 'roulette';
 
@@ -3511,6 +3868,8 @@
     if (currentApp === 'dice') syncOrderView();
     if (currentApp === 'chotdaeng') syncChotNames();
     if (currentApp === 'arcade' && typeof window.__mrArcadeResume === 'function') window.__mrArcadeResume();
+    if (currentApp === 'blackjack' && typeof window.__mrBlackjackEnter === 'function') window.__mrBlackjackEnter();
+    if (currentApp === 'wordle' && typeof window.__mrWordleEnter === 'function') window.__mrWordleEnter();
   }
 
   document.querySelectorAll('[data-app]').forEach(tab => {
@@ -7955,6 +8314,1449 @@
     games[activeGame].draw();
   }
   syncHud();
+})();
+</script>
+<script>
+(() => {
+  'use strict';
+
+  // =====================================================================
+  //  🃏 블랙잭 · 🔤 자모 워들 · 🃏 트럼프 카드 게임 가이드
+  // =====================================================================
+  const $ = (id) => document.getElementById(id);
+  const bjPanel = $('panel-blackjack');
+  const wdPanel = $('panel-wordle');
+
+  function fmt(n) { n = Math.round(Number(n) || 0); return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  // ---------------------------------------------------------------------
+  //  🃏 블랙잭 — 가상 칩 & 전적, 히트/스탠드/더블다운, 내추럴 3:2
+  // ---------------------------------------------------------------------
+  const BJ_KEYS = { chips: 'mr_bj_chips', best: 'mr_bj_best', stats: 'mr_bj_stats' };
+  const BJ_START = 1000;
+  const BJ_SUITS = ['♠', '♥', '♦', '♣'];
+  const BJ_RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+  let bj = null;
+
+  function bjLoadInt(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return fallback;
+      const n = parseInt(raw, 10);
+      return (isFinite(n) && n >= 0) ? n : fallback;
+    } catch (e) { return fallback; }
+  }
+  function bjLoadStats() {
+    const fb = { wins: 0, losses: 0, pushes: 0, blackjacks: 0 };
+    try {
+      const raw = localStorage.getItem(BJ_KEYS.stats);
+      if (!raw) return fb;
+      const o = JSON.parse(raw) || {};
+      return { wins: o.wins | 0, losses: o.losses | 0, pushes: o.pushes | 0, blackjacks: o.blackjacks | 0 };
+    } catch (e) { return fb; }
+  }
+  function bjSave() {
+    try {
+      localStorage.setItem(BJ_KEYS.chips, String(bj.chips));
+      localStorage.setItem(BJ_KEYS.best, String(bj.best));
+      localStorage.setItem(BJ_KEYS.stats, JSON.stringify(bj.stats));
+    } catch (e) {}
+  }
+  function bjNewDeck() {
+    const d = [];
+    for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++) d.push({ rank: BJ_RANKS[r], suit: BJ_SUITS[s] });
+    for (let i = d.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const t = d[i]; d[i] = d[j]; d[j] = t;
+    }
+    return d;
+  }
+  function bjCardValue(card) {
+    if (card.rank === 'A') return 11;
+    if (card.rank === 'K' || card.rank === 'Q' || card.rank === 'J') return 10;
+    return parseInt(card.rank, 10);
+  }
+  function bjHandValue(cards) {
+    let total = 0, aces = 0;
+    for (let i = 0; i < cards.length; i++) {
+      total += bjCardValue(cards[i]);
+      if (cards[i].rank === 'A') aces++;
+    }
+    while (total > 21 && aces > 0) { total -= 10; aces--; }
+    return { total: total, soft: aces > 0 && total <= 21 };
+  }
+  function bjIsBlackjack(cards) {
+    return cards.length === 2 && bjHandValue(cards).total === 21;
+  }
+  // Pure settlement: bet was already taken from chips at deal time.
+  function bjSettle(player, dealer, bet) {
+    const pv = bjHandValue(player).total;
+    const dv = bjHandValue(dealer).total;
+    const pBJ = bjIsBlackjack(player);
+    const dBJ = bjIsBlackjack(dealer);
+    const pBust = pv > 21;
+    const dBust = dv > 21;
+    let outcome, payout, label, kicker;
+    if (pBJ && dBJ) {
+      outcome = 'push'; payout = bet;
+      label = '무승부 · 베팅 반환'; kicker = '둘 다 블랙잭 — 베팅한 ' + fmt(bet) + '칩을 돌려받았어요';
+    } else if (pBJ) {
+      outcome = 'blackjack'; payout = bet + Math.floor(bet * 1.5);
+      label = '🃏 블랙잭! +' + fmt(payout - bet) + '칩'; kicker = '내추럴 21 · 3:2 지급';
+    } else if (dBJ) {
+      outcome = 'lose'; payout = 0;
+      label = '패배 -' + fmt(bet) + '칩'; kicker = '딜러 블랙잭 · 나 ' + pv;
+    } else if (pBust) {
+      outcome = 'lose'; payout = 0;
+      label = '버스트 😵 -' + fmt(bet) + '칩'; kicker = '나 ' + pv + ' (21 초과) · 딜러 ' + dv;
+    } else if (dBust) {
+      outcome = 'win'; payout = bet * 2;
+      label = '승리! +' + fmt(payout - bet) + '칩'; kicker = '딜러 버스트 ' + dv + ' · 나 ' + pv;
+    } else if (pv > dv) {
+      outcome = 'win'; payout = bet * 2;
+      label = '승리! +' + fmt(payout - bet) + '칩'; kicker = '나 ' + pv + ' · 딜러 ' + dv;
+    } else if (pv < dv) {
+      outcome = 'lose'; payout = 0;
+      label = '패배 -' + fmt(bet) + '칩'; kicker = '나 ' + pv + ' · 딜러 ' + dv;
+    } else {
+      outcome = 'push'; payout = bet;
+      label = '무승부 · 베팅 반환'; kicker = '나 ' + pv + ' · 딜러 ' + dv;
+    }
+    return { outcome: outcome, payout: payout, profit: payout - bet, pv: pv, dv: dv, pBJ: pBJ, dBJ: dBJ, label: label, kicker: kicker };
+  }
+
+  function bjInitState() {
+    const chips = bjLoadInt(BJ_KEYS.chips, BJ_START);
+    const best = Math.max(bjLoadInt(BJ_KEYS.best, BJ_START), chips);
+    bj = {
+      chips: chips, best: best, stats: bjLoadStats(),
+      deck: bjNewDeck(),
+      phase: 'bet', // 'bet' | 'player'
+      bet: 0, player: [], dealer: [], holeHidden: true,
+      doubled: false, anim: null,
+      message: '🃏 블랙잭', kicker: '베팅하고 딜을 눌러 시작하세요'
+    };
+    bj.bet = bj.chips >= 10 ? Math.min(10, bj.chips) : 0;
+  }
+  function bjDraw() {
+    if (!bj.deck.length) bj.deck = bjNewDeck();
+    return bj.deck.pop();
+  }
+  function bjDeal() {
+    if (bj.phase !== 'bet' || bj.bet <= 0 || bj.bet > bj.chips) return;
+    if (bj.deck.length < 20) bj.deck = bjNewDeck();
+    bj.chips -= bj.bet;
+    bj.player = [bjDraw(), bjDraw()];
+    bj.dealer = [bjDraw(), bjDraw()];
+    bj.holeHidden = true;
+    bj.doubled = false;
+    bj.anim = 'deal';
+    bj.phase = 'player';
+    if (bjIsBlackjack(bj.player) || bjIsBlackjack(bj.dealer)) {
+      bj.holeHidden = false;
+      bjFinish(bjSettle(bj.player, bj.dealer, bj.bet));
+      return;
+    }
+    bj.message = '내 차례';
+    bj.kicker = '히트 · 스탠드 · 더블다운 중 선택하세요';
+    bjRender();
+  }
+  function bjDealerPlay() {
+    let guard = 0;
+    while (bjHandValue(bj.dealer).total < 17 && guard < 20) {
+      bj.dealer.push(bjDraw());
+      guard++;
+    }
+  }
+  function bjHit() {
+    if (bj.phase !== 'player') return;
+    bj.player.push(bjDraw());
+    bj.anim = 'player';
+    const v = bjHandValue(bj.player).total;
+    if (v > 21) {
+      bj.holeHidden = false;
+      bjFinish(bjSettle(bj.player, bj.dealer, bj.bet));
+      return;
+    }
+    if (v === 21) { bjStand(); return; }
+    bjRender();
+  }
+  function bjStand() {
+    if (bj.phase !== 'player') return;
+    bj.holeHidden = false;
+    bj.anim = 'dealer';
+    bjDealerPlay();
+    bjFinish(bjSettle(bj.player, bj.dealer, bj.bet));
+  }
+  function bjDouble() {
+    if (bj.phase !== 'player' || bj.player.length !== 2 || bj.chips < bj.bet) return;
+    bj.chips -= bj.bet;
+    bj.bet *= 2;
+    bj.doubled = true;
+    bj.player.push(bjDraw());
+    bj.anim = 'player';
+    bj.holeHidden = false;
+    if (bjHandValue(bj.player).total <= 21) bjDealerPlay();
+    bjFinish(bjSettle(bj.player, bj.dealer, bj.bet));
+  }
+  function bjFinish(result) {
+    bj.chips += result.payout;
+    if (bj.chips > bj.best) bj.best = bj.chips;
+    if (result.outcome === 'blackjack') { bj.stats.wins++; bj.stats.blackjacks++; }
+    else if (result.outcome === 'win') { bj.stats.wins++; }
+    else if (result.outcome === 'lose') { bj.stats.losses++; }
+    else { bj.stats.pushes++; }
+    bjSave();
+    bj.holeHidden = false;
+    bj.phase = 'bet';
+    bj.doubled = false;
+    bj.message = result.label;
+    bj.kicker = result.kicker;
+    bj.bet = bj.chips >= 10 ? 10 : bj.chips;
+    bjRender();
+  }
+  function bjAddBet(amount) {
+    if (bj.phase !== 'bet') return;
+    if (bj.chips < 10) return;
+    bj.bet = Math.min(bj.chips, bj.bet + amount);
+    bj.kicker = '베팅 ' + fmt(bj.bet) + '칩 · 딜을 눌러 시작하세요';
+    bjRender();
+  }
+  function bjAllIn() {
+    if (bj.phase !== 'bet' || bj.chips <= 0) return;
+    bj.bet = bj.chips;
+    bj.kicker = '올인! 베팅 ' + fmt(bj.bet) + '칩 · 딜을 눌러 시작하세요';
+    bjRender();
+  }
+  function bjClearBet() {
+    if (bj.phase !== 'bet') return;
+    bj.bet = 0;
+    bj.kicker = '베팅 금액을 비웠어요';
+    bjRender();
+  }
+  function bjRecharge() {
+    if (!bj || bj.phase !== 'bet' || bj.chips >= 10) return;
+    bj.chips = BJ_START;
+    if (bj.chips > bj.best) bj.best = bj.chips;
+    bj.bet = Math.min(10, bj.chips);
+    bj.kicker = '칩 ' + fmt(BJ_START) + '개를 무료로 리필했어요';
+    bj.message = '🃏 블랙잭';
+    bjSave();
+    bjRender();
+  }
+
+  function bjCardHTML(card, hidden, dealt) {
+    if (hidden) return '<div class="bj-card back' + (dealt ? ' dealt' : '') + '" aria-label="카드 뒷면"></div>';
+    const red = card.suit === '♥' || card.suit === '♦';
+    const rank = card.rank;
+    const suit = card.suit;
+    return '<div class="bj-card' + (red ? ' red' : '') + (dealt ? ' dealt' : '') + '" aria-label="' + suit + ' ' + rank + '">' +
+      '<span class="bj-corner"><span class="bj-rank">' + rank + '</span><span class="bj-suit">' + suit + '</span></span>' +
+      '<span class="bj-pip" aria-hidden="true">' + suit + '</span>' +
+      '<span class="bj-corner bj-corner-b"><span class="bj-rank">' + rank + '</span><span class="bj-suit">' + suit + '</span></span>' +
+      '</div>';
+  }
+  function bjRender() {
+    if (!bj) return;
+    const anim = bj.anim; bj.anim = null;
+    const chipsEl = $('bj-chips'); if (chipsEl) chipsEl.textContent = fmt(bj.chips);
+    const bestEl = $('bj-best'); if (bestEl) bestEl.textContent = fmt(bj.best);
+    const recEl = $('bj-record');
+    if (recEl) recEl.textContent = '승 ' + bj.stats.wins + ' · 패 ' + bj.stats.losses + ' · 무 ' + bj.stats.pushes + ' · 블랙잭 ' + bj.stats.blackjacks;
+    const betLabel = $('bj-bet-label'); if (betLabel) betLabel.textContent = fmt(bj.bet) + '칩';
+    const kickEl = $('bj-kicker'); if (kickEl) kickEl.textContent = bj.kicker;
+    const msgEl = $('bj-result'); if (msgEl) msgEl.textContent = bj.message;
+
+    // dealer
+    const dEl = $('bj-dealer-cards');
+    if (dEl) {
+      if (!bj.dealer.length) dEl.innerHTML = '<span class="bj-cards-empty">딜러 카드를 기다리는 중…</span>';
+      else {
+        let h = '';
+        for (let i = 0; i < bj.dealer.length; i++) {
+          const hid = (i === 1 && bj.holeHidden);
+          const dealt = anim === 'deal' || (anim === 'dealer' && i === bj.dealer.length - 1);
+          h += bjCardHTML(bj.dealer[i], hid, dealt);
+        }
+        dEl.innerHTML = h;
+      }
+    }
+    const dTot = $('bj-dealer-total');
+    if (dTot) {
+      dTot.className = 'bj-total';
+      if (!bj.dealer.length) dTot.textContent = '0';
+      else if (bj.holeHidden) dTot.textContent = bjHandValue([bj.dealer[0]]).total + ' + ?';
+      else {
+        const dv = bjHandValue(bj.dealer).total;
+        dTot.textContent = dv > 21 ? dv + ' 버스트' : String(dv);
+        if (dv > 21) dTot.className = 'bj-total bust';
+      }
+    }
+
+    // player
+    const pEl = $('bj-player-cards');
+    if (pEl) {
+      if (!bj.player.length) pEl.innerHTML = '<span class="bj-cards-empty">베팅 후 딜을 누르면 카드가 나와요</span>';
+      else {
+        let h = '';
+        for (let i = 0; i < bj.player.length; i++) {
+          const dealt = anim === 'deal' || (anim === 'player' && i === bj.player.length - 1);
+          h += bjCardHTML(bj.player[i], false, dealt);
+        }
+        pEl.innerHTML = h;
+      }
+    }
+    const pTot = $('bj-player-total');
+    if (pTot) {
+      pTot.className = 'bj-total';
+      if (!bj.player.length) pTot.textContent = '0';
+      else {
+        const pv = bjHandValue(bj.player).total;
+        pTot.textContent = pv > 21 ? pv + ' 버스트' : String(pv);
+        if (pv > 21) pTot.className = 'bj-total bust';
+      }
+    }
+
+    const dealBtn = $('bj-deal');
+    if (dealBtn) dealBtn.disabled = (bj.phase !== 'bet' || bj.bet <= 0 || bj.bet > bj.chips);
+    const actions = $('bj-actions');
+    if (actions) actions.hidden = (bj.phase !== 'player');
+    const dbl = $('bj-double');
+    if (dbl) dbl.disabled = !(bj.phase === 'player' && bj.player.length === 2 && bj.chips >= bj.bet);
+    const rech = $('bj-recharge');
+    if (rech) rech.hidden = !(bj.phase === 'bet' && bj.chips < 10);
+
+    const betBtns = document.querySelectorAll('[data-bj-bet]');
+    for (let i = 0; i < betBtns.length; i++) {
+      const btn = betBtns[i];
+      const key = btn.dataset.bjBet;
+      let dis = (bj.phase !== 'bet');
+      if (key === 'clear') dis = dis || bj.bet <= 0;
+      else if (bj.chips < 10) dis = true;
+      else if (bj.bet >= bj.chips) dis = true;
+      btn.disabled = dis;
+    }
+  }
+
+  bjInitState();
+  if (bjPanel) {
+    const dealBtn = $('bj-deal'); if (dealBtn) dealBtn.addEventListener('click', bjDeal);
+    const hitBtn = $('bj-hit'); if (hitBtn) hitBtn.addEventListener('click', bjHit);
+    const standBtn = $('bj-stand'); if (standBtn) standBtn.addEventListener('click', bjStand);
+    const dblBtn = $('bj-double'); if (dblBtn) dblBtn.addEventListener('click', bjDouble);
+    const rechBtn = $('bj-recharge'); if (rechBtn) rechBtn.addEventListener('click', bjRecharge);
+    const betBtns = document.querySelectorAll('[data-bj-bet]');
+    for (let i = 0; i < betBtns.length; i++) {
+      (function (btn) {
+        btn.addEventListener('click', function () {
+          const key = btn.dataset.bjBet;
+          if (key === 'allin') bjAllIn();
+          else if (key === 'clear') bjClearBet();
+          else bjAddBet(parseInt(key, 10) || 0);
+        });
+      })(betBtns[i]);
+    }
+    bjRender();
+  }
+
+  // ---------------------------------------------------------------------
+  //  🔤 자모 워들 — 6자모 × 6번, 두벌식 가상 키보드 + PC 키보드
+  // ---------------------------------------------------------------------
+  const WD_WORDS = [
+    {word:"바나나",jamo:['ㅂ','ㅏ','ㄴ','ㅏ','ㄴ','ㅏ']},
+    {word:"고구마",jamo:['ㄱ','ㅗ','ㄱ','ㅜ','ㅁ','ㅏ']},
+    {word:"카메라",jamo:['ㅋ','ㅏ','ㅁ','ㅔ','ㄹ','ㅏ']},
+    {word:"아버지",jamo:['ㅇ','ㅏ','ㅂ','ㅓ','ㅈ','ㅣ']},
+    {word:"어머니",jamo:['ㅇ','ㅓ','ㅁ','ㅓ','ㄴ','ㅣ']},
+    {word:"토마토",jamo:['ㅌ','ㅗ','ㅁ','ㅏ','ㅌ','ㅗ']},
+    {word:"피아노",jamo:['ㅍ','ㅣ','ㅇ','ㅏ','ㄴ','ㅗ']},
+    {word:"라디오",jamo:['ㄹ','ㅏ','ㄷ','ㅣ','ㅇ','ㅗ']},
+    {word:"비디오",jamo:['ㅂ','ㅣ','ㄷ','ㅣ','ㅇ','ㅗ']},
+    {word:"파자마",jamo:['ㅍ','ㅏ','ㅈ','ㅏ','ㅁ','ㅏ']},
+    {word:"소시지",jamo:['ㅅ','ㅗ','ㅅ','ㅣ','ㅈ','ㅣ']},
+    {word:"파스타",jamo:['ㅍ','ㅏ','ㅅ','ㅡ','ㅌ','ㅏ']},
+    {word:"아시아",jamo:['ㅇ','ㅏ','ㅅ','ㅣ','ㅇ','ㅏ']},
+    {word:"아저씨",jamo:['ㅇ','ㅏ','ㅈ','ㅓ','ㅆ','ㅣ']},
+    {word:"아파트",jamo:['ㅇ','ㅏ','ㅍ','ㅏ','ㅌ','ㅡ']},
+    {word:"아가씨",jamo:['ㅇ','ㅏ','ㄱ','ㅏ','ㅆ','ㅣ']},
+    {word:"캐나다",jamo:['ㅋ','ㅐ','ㄴ','ㅏ','ㄷ','ㅏ']},
+    {word:"주니어",jamo:['ㅈ','ㅜ','ㄴ','ㅣ','ㅇ','ㅓ']},
+    {word:"도토리",jamo:['ㄷ','ㅗ','ㅌ','ㅗ','ㄹ','ㅣ']},
+    {word:"미나리",jamo:['ㅁ','ㅣ','ㄴ','ㅏ','ㄹ','ㅣ']},
+    {word:"고사리",jamo:['ㄱ','ㅗ','ㅅ','ㅏ','ㄹ','ㅣ']},
+    {word:"도라지",jamo:['ㄷ','ㅗ','ㄹ','ㅏ','ㅈ','ㅣ']},
+    {word:"느타리",jamo:['ㄴ','ㅡ','ㅌ','ㅏ','ㄹ','ㅣ']},
+    {word:"메추리",jamo:['ㅁ','ㅔ','ㅊ','ㅜ','ㄹ','ㅣ']},
+    {word:"미꾸리",jamo:['ㅁ','ㅣ','ㄲ','ㅜ','ㄹ','ㅣ']},
+    {word:"지우개",jamo:['ㅈ','ㅣ','ㅇ','ㅜ','ㄱ','ㅐ']},
+    {word:"스카프",jamo:['ㅅ','ㅡ','ㅋ','ㅏ','ㅍ','ㅡ']},
+    {word:"티셔츠",jamo:['ㅌ','ㅣ','ㅅ','ㅕ','ㅊ','ㅡ']},
+    {word:"국밥",jamo:['ㄱ','ㅜ','ㄱ','ㅂ','ㅏ','ㅂ']},
+    {word:"김밥",jamo:['ㄱ','ㅣ','ㅁ','ㅂ','ㅏ','ㅂ']},
+    {word:"한국",jamo:['ㅎ','ㅏ','ㄴ','ㄱ','ㅜ','ㄱ']},
+    {word:"중국",jamo:['ㅈ','ㅜ','ㅇ','ㄱ','ㅜ','ㄱ']},
+    {word:"영국",jamo:['ㅇ','ㅕ','ㅇ','ㄱ','ㅜ','ㄱ']},
+    {word:"독일",jamo:['ㄷ','ㅗ','ㄱ','ㅇ','ㅣ','ㄹ']},
+    {word:"일본",jamo:['ㅇ','ㅣ','ㄹ','ㅂ','ㅗ','ㄴ']},
+    {word:"달력",jamo:['ㄷ','ㅏ','ㄹ','ㄹ','ㅕ','ㄱ']},
+    {word:"능력",jamo:['ㄴ','ㅡ','ㅇ','ㄹ','ㅕ','ㄱ']},
+    {word:"입력",jamo:['ㅇ','ㅣ','ㅂ','ㄹ','ㅕ','ㄱ']},
+    {word:"출력",jamo:['ㅊ','ㅜ','ㄹ','ㄹ','ㅕ','ㄱ']},
+    {word:"국적",jamo:['ㄱ','ㅜ','ㄱ','ㅈ','ㅓ','ㄱ']},
+    {word:"인적",jamo:['ㅇ','ㅣ','ㄴ','ㅈ','ㅓ','ㄱ']},
+    {word:"성적",jamo:['ㅅ','ㅓ','ㅇ','ㅈ','ㅓ','ㄱ']},
+    {word:"성격",jamo:['ㅅ','ㅓ','ㅇ','ㄱ','ㅕ','ㄱ']},
+    {word:"학생",jamo:['ㅎ','ㅏ','ㄱ','ㅅ','ㅐ','ㅇ']},
+    {word:"학년",jamo:['ㅎ','ㅏ','ㄱ','ㄴ','ㅕ','ㄴ']},
+    {word:"면접",jamo:['ㅁ','ㅕ','ㄴ','ㅈ','ㅓ','ㅂ']},
+    {word:"혈액",jamo:['ㅎ','ㅕ','ㄹ','ㅇ','ㅐ','ㄱ']},
+    {word:"운동",jamo:['ㅇ','ㅜ','ㄴ','ㄷ','ㅗ','ㅇ']},
+    {word:"건강",jamo:['ㄱ','ㅓ','ㄴ','ㄱ','ㅏ','ㅇ']},
+    {word:"질병",jamo:['ㅈ','ㅣ','ㄹ','ㅂ','ㅕ','ㅇ']},
+    {word:"약국",jamo:['ㅇ','ㅑ','ㄱ','ㄱ','ㅜ','ㄱ']},
+    {word:"심장",jamo:['ㅅ','ㅣ','ㅁ','ㅈ','ㅏ','ㅇ']},
+    {word:"신장",jamo:['ㅅ','ㅣ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"간장",jamo:['ㄱ','ㅏ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"설탕",jamo:['ㅅ','ㅓ','ㄹ','ㅌ','ㅏ','ㅇ']},
+    {word:"달걀",jamo:['ㄷ','ㅏ','ㄹ','ㄱ','ㅑ','ㄹ']},
+    {word:"족발",jamo:['ㅈ','ㅗ','ㄱ','ㅂ','ㅏ','ㄹ']},
+    {word:"곰탕",jamo:['ㄱ','ㅗ','ㅁ','ㅌ','ㅏ','ㅇ']},
+    {word:"목살",jamo:['ㅁ','ㅗ','ㄱ','ㅅ','ㅏ','ㄹ']},
+    {word:"등심",jamo:['ㄷ','ㅡ','ㅇ','ㅅ','ㅣ','ㅁ']},
+    {word:"안심",jamo:['ㅇ','ㅏ','ㄴ','ㅅ','ㅣ','ㅁ']},
+    {word:"떡국",jamo:['ㄸ','ㅓ','ㄱ','ㄱ','ㅜ','ㄱ']},
+    {word:"냉면",jamo:['ㄴ','ㅐ','ㅇ','ㅁ','ㅕ','ㄴ']},
+    {word:"당면",jamo:['ㄷ','ㅏ','ㅇ','ㅁ','ㅕ','ㄴ']},
+    {word:"덮밥",jamo:['ㄷ','ㅓ','ㅍ','ㅂ','ㅏ','ㅂ']},
+    {word:"함박",jamo:['ㅎ','ㅏ','ㅁ','ㅂ','ㅏ','ㄱ']},
+    {word:"빵집",jamo:['ㅃ','ㅏ','ㅇ','ㅈ','ㅣ','ㅂ']},
+    {word:"땅콩",jamo:['ㄸ','ㅏ','ㅇ','ㅋ','ㅗ','ㅇ']},
+    {word:"쌈장",jamo:['ㅆ','ㅏ','ㅁ','ㅈ','ㅏ','ㅇ']},
+    {word:"컵밥",jamo:['ㅋ','ㅓ','ㅂ','ㅂ','ㅏ','ㅂ']},
+    {word:"식탁",jamo:['ㅅ','ㅣ','ㄱ','ㅌ','ㅏ','ㄱ']},
+    {word:"방석",jamo:['ㅂ','ㅏ','ㅇ','ㅅ','ㅓ','ㄱ']},
+    {word:"전등",jamo:['ㅈ','ㅓ','ㄴ','ㄷ','ㅡ','ㅇ']},
+    {word:"등불",jamo:['ㄷ','ㅡ','ㅇ','ㅂ','ㅜ','ㄹ']},
+    {word:"밥솥",jamo:['ㅂ','ㅏ','ㅂ','ㅅ','ㅗ','ㅌ']},
+    {word:"찬장",jamo:['ㅊ','ㅏ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"책장",jamo:['ㅊ','ㅐ','ㄱ','ㅈ','ㅏ','ㅇ']},
+    {word:"책상",jamo:['ㅊ','ㅐ','ㄱ','ㅅ','ㅏ','ㅇ']},
+    {word:"안방",jamo:['ㅇ','ㅏ','ㄴ','ㅂ','ㅏ','ㅇ']},
+    {word:"칫솔",jamo:['ㅊ','ㅣ','ㅅ','ㅅ','ㅗ','ㄹ']},
+    {word:"간격",jamo:['ㄱ','ㅏ','ㄴ','ㄱ','ㅕ','ㄱ']},
+    {word:"갈등",jamo:['ㄱ','ㅏ','ㄹ','ㄷ','ㅡ','ㅇ']},
+    {word:"감동",jamo:['ㄱ','ㅏ','ㅁ','ㄷ','ㅗ','ㅇ']},
+    {word:"감정",jamo:['ㄱ','ㅏ','ㅁ','ㅈ','ㅓ','ㅇ']},
+    {word:"강당",jamo:['ㄱ','ㅏ','ㅇ','ㄷ','ㅏ','ㅇ']},
+    {word:"강력",jamo:['ㄱ','ㅏ','ㅇ','ㄹ','ㅕ','ㄱ']},
+    {word:"강물",jamo:['ㄱ','ㅏ','ㅇ','ㅁ','ㅜ','ㄹ']},
+    {word:"강변",jamo:['ㄱ','ㅏ','ㅇ','ㅂ','ㅕ','ㄴ']},
+    {word:"객실",jamo:['ㄱ','ㅐ','ㄱ','ㅅ','ㅣ','ㄹ']},
+    {word:"건물",jamo:['ㄱ','ㅓ','ㄴ','ㅁ','ㅜ','ㄹ']},
+    {word:"건설",jamo:['ㄱ','ㅓ','ㄴ','ㅅ','ㅓ','ㄹ']},
+    {word:"결심",jamo:['ㄱ','ㅕ','ㄹ','ㅅ','ㅣ','ㅁ']},
+    {word:"결정",jamo:['ㄱ','ㅕ','ㄹ','ㅈ','ㅓ','ㅇ']},
+    {word:"경력",jamo:['ㄱ','ㅕ','ㅇ','ㄹ','ㅕ','ㄱ']},
+    {word:"경상",jamo:['ㄱ','ㅕ','ㅇ','ㅅ','ㅏ','ㅇ']},
+    {word:"경찰",jamo:['ㄱ','ㅕ','ㅇ','ㅊ','ㅏ','ㄹ']},
+    {word:"공간",jamo:['ㄱ','ㅗ','ㅇ','ㄱ','ㅏ','ㄴ']},
+    {word:"공격",jamo:['ㄱ','ㅗ','ㅇ','ㄱ','ㅕ','ㄱ']},
+    {word:"공연",jamo:['ㄱ','ㅗ','ㅇ','ㅇ','ㅕ','ㄴ']},
+    {word:"공장",jamo:['ㄱ','ㅗ','ㅇ','ㅈ','ㅏ','ㅇ']},
+    {word:"공책",jamo:['ㄱ','ㅗ','ㅇ','ㅊ','ㅐ','ㄱ']},
+    {word:"국민",jamo:['ㄱ','ㅜ','ㄱ','ㅁ','ㅣ','ㄴ']},
+    {word:"국방",jamo:['ㄱ','ㅜ','ㄱ','ㅂ','ㅏ','ㅇ']},
+    {word:"균형",jamo:['ㄱ','ㅠ','ㄴ','ㅎ','ㅕ','ㅇ']},
+    {word:"극장",jamo:['ㄱ','ㅡ','ㄱ','ㅈ','ㅏ','ㅇ']},
+    {word:"근육",jamo:['ㄱ','ㅡ','ㄴ','ㅇ','ㅠ','ㄱ']},
+    {word:"금속",jamo:['ㄱ','ㅡ','ㅁ','ㅅ','ㅗ','ㄱ']},
+    {word:"급식",jamo:['ㄱ','ㅡ','ㅂ','ㅅ','ㅣ','ㄱ']},
+    {word:"긴급",jamo:['ㄱ','ㅣ','ㄴ','ㄱ','ㅡ','ㅂ']},
+    {word:"김장",jamo:['ㄱ','ㅣ','ㅁ','ㅈ','ㅏ','ㅇ']},
+    {word:"깜짝",jamo:['ㄲ','ㅏ','ㅁ','ㅉ','ㅏ','ㄱ']},
+    {word:"깡통",jamo:['ㄲ','ㅏ','ㅇ','ㅌ','ㅗ','ㅇ']},
+    {word:"꽃집",jamo:['ㄲ','ㅗ','ㅊ','ㅈ','ㅣ','ㅂ']},
+    {word:"꽃병",jamo:['ㄲ','ㅗ','ㅊ','ㅂ','ㅕ','ㅇ']},
+    {word:"꽃잎",jamo:['ㄲ','ㅗ','ㅊ','ㅇ','ㅣ','ㅍ']},
+    {word:"꿀잠",jamo:['ㄲ','ㅜ','ㄹ','ㅈ','ㅏ','ㅁ']},
+    {word:"낙엽",jamo:['ㄴ','ㅏ','ㄱ','ㅇ','ㅕ','ㅂ']},
+    {word:"난방",jamo:['ㄴ','ㅏ','ㄴ','ㅂ','ㅏ','ㅇ']},
+    {word:"남성",jamo:['ㄴ','ㅏ','ㅁ','ㅅ','ㅓ','ㅇ']},
+    {word:"납득",jamo:['ㄴ','ㅏ','ㅂ','ㄷ','ㅡ','ㄱ']},
+    {word:"낮잠",jamo:['ㄴ','ㅏ','ㅈ','ㅈ','ㅏ','ㅁ']},
+    {word:"냉동",jamo:['ㄴ','ㅐ','ㅇ','ㄷ','ㅗ','ㅇ']},
+    {word:"냉방",jamo:['ㄴ','ㅐ','ㅇ','ㅂ','ㅏ','ㅇ']},
+    {word:"냉장",jamo:['ㄴ','ㅐ','ㅇ','ㅈ','ㅏ','ㅇ']},
+    {word:"농담",jamo:['ㄴ','ㅗ','ㅇ','ㄷ','ㅏ','ㅁ']},
+    {word:"농업",jamo:['ㄴ','ㅗ','ㅇ','ㅇ','ㅓ','ㅂ']},
+    {word:"농장",jamo:['ㄴ','ㅗ','ㅇ','ㅈ','ㅏ','ㅇ']},
+    {word:"농촌",jamo:['ㄴ','ㅗ','ㅇ','ㅊ','ㅗ','ㄴ']},
+    {word:"단속",jamo:['ㄷ','ㅏ','ㄴ','ㅅ','ㅗ','ㄱ']},
+    {word:"단점",jamo:['ㄷ','ㅏ','ㄴ','ㅈ','ㅓ','ㅁ']},
+    {word:"담당",jamo:['ㄷ','ㅏ','ㅁ','ㄷ','ㅏ','ㅇ']},
+    {word:"당근",jamo:['ㄷ','ㅏ','ㅇ','ㄱ','ㅡ','ㄴ']},
+    {word:"당일",jamo:['ㄷ','ㅏ','ㅇ','ㅇ','ㅣ','ㄹ']},
+    {word:"당첨",jamo:['ㄷ','ㅏ','ㅇ','ㅊ','ㅓ','ㅁ']},
+    {word:"덕분",jamo:['ㄷ','ㅓ','ㄱ','ㅂ','ㅜ','ㄴ']},
+    {word:"동물",jamo:['ㄷ','ㅗ','ㅇ','ㅁ','ㅜ','ㄹ']},
+    {word:"동생",jamo:['ㄷ','ㅗ','ㅇ','ㅅ','ㅐ','ㅇ']},
+    {word:"동작",jamo:['ㄷ','ㅗ','ㅇ','ㅈ','ㅏ','ㄱ']},
+    {word:"동전",jamo:['ㄷ','ㅗ','ㅇ','ㅈ','ㅓ','ㄴ']},
+    {word:"동창",jamo:['ㄷ','ㅗ','ㅇ','ㅊ','ㅏ','ㅇ']},
+    {word:"등급",jamo:['ㄷ','ㅡ','ㅇ','ㄱ','ㅡ','ㅂ']},
+    {word:"등산",jamo:['ㄷ','ㅡ','ㅇ','ㅅ','ㅏ','ㄴ']},
+    {word:"등장",jamo:['ㄷ','ㅡ','ㅇ','ㅈ','ㅏ','ㅇ']},
+    {word:"땀복",jamo:['ㄸ','ㅏ','ㅁ','ㅂ','ㅗ','ㄱ']},
+    {word:"떡집",jamo:['ㄸ','ㅓ','ㄱ','ㅈ','ㅣ','ㅂ']},
+    {word:"만점",jamo:['ㅁ','ㅏ','ㄴ','ㅈ','ㅓ','ㅁ']},
+    {word:"말벌",jamo:['ㅁ','ㅏ','ㄹ','ㅂ','ㅓ','ㄹ']},
+    {word:"맨발",jamo:['ㅁ','ㅐ','ㄴ','ㅂ','ㅏ','ㄹ']},
+    {word:"맨손",jamo:['ㅁ','ㅐ','ㄴ','ㅅ','ㅗ','ㄴ']},
+    {word:"멸종",jamo:['ㅁ','ㅕ','ㄹ','ㅈ','ㅗ','ㅇ']},
+    {word:"명단",jamo:['ㅁ','ㅕ','ㅇ','ㄷ','ㅏ','ㄴ']},
+    {word:"명성",jamo:['ㅁ','ㅕ','ㅇ','ㅅ','ㅓ','ㅇ']},
+    {word:"명절",jamo:['ㅁ','ㅕ','ㅇ','ㅈ','ㅓ','ㄹ']},
+    {word:"명함",jamo:['ㅁ','ㅕ','ㅇ','ㅎ','ㅏ','ㅁ']},
+    {word:"목격",jamo:['ㅁ','ㅗ','ㄱ','ㄱ','ㅕ','ㄱ']},
+    {word:"목돈",jamo:['ㅁ','ㅗ','ㄱ','ㄷ','ㅗ','ㄴ']},
+    {word:"목록",jamo:['ㅁ','ㅗ','ㄱ','ㄹ','ㅗ','ㄱ']},
+    {word:"목욕",jamo:['ㅁ','ㅗ','ㄱ','ㅇ','ㅛ','ㄱ']},
+    {word:"목적",jamo:['ㅁ','ㅗ','ㄱ','ㅈ','ㅓ','ㄱ']},
+    {word:"목줄",jamo:['ㅁ','ㅗ','ㄱ','ㅈ','ㅜ','ㄹ']},
+    {word:"문단",jamo:['ㅁ','ㅜ','ㄴ','ㄷ','ㅏ','ㄴ']},
+    {word:"문법",jamo:['ㅁ','ㅜ','ㄴ','ㅂ','ㅓ','ㅂ']},
+    {word:"문병",jamo:['ㅁ','ㅜ','ㄴ','ㅂ','ㅕ','ㅇ']},
+    {word:"문장",jamo:['ㅁ','ㅜ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"문학",jamo:['ㅁ','ㅜ','ㄴ','ㅎ','ㅏ','ㄱ']},
+    {word:"물건",jamo:['ㅁ','ㅜ','ㄹ','ㄱ','ㅓ','ㄴ']},
+    {word:"물결",jamo:['ㅁ','ㅜ','ㄹ','ㄱ','ㅕ','ㄹ']},
+    {word:"물병",jamo:['ㅁ','ㅜ','ㄹ','ㅂ','ㅕ','ㅇ']},
+    {word:"물약",jamo:['ㅁ','ㅜ','ㄹ','ㅇ','ㅑ','ㄱ']},
+    {word:"물음",jamo:['ㅁ','ㅜ','ㄹ','ㅇ','ㅡ','ㅁ']},
+    {word:"물질",jamo:['ㅁ','ㅜ','ㄹ','ㅈ','ㅣ','ㄹ']},
+    {word:"민박",jamo:['ㅁ','ㅣ','ㄴ','ㅂ','ㅏ','ㄱ']},
+    {word:"민족",jamo:['ㅁ','ㅣ','ㄴ','ㅈ','ㅗ','ㄱ']},
+    {word:"밀림",jamo:['ㅁ','ㅣ','ㄹ','ㄹ','ㅣ','ㅁ']},
+    {word:"밀실",jamo:['ㅁ','ㅣ','ㄹ','ㅅ','ㅣ','ㄹ']},
+    {word:"밀집",jamo:['ㅁ','ㅣ','ㄹ','ㅈ','ㅣ','ㅂ']},
+    {word:"반납",jamo:['ㅂ','ㅏ','ㄴ','ㄴ','ㅏ','ㅂ']},
+    {word:"반말",jamo:['ㅂ','ㅏ','ㄴ','ㅁ','ㅏ','ㄹ']},
+    {word:"반복",jamo:['ㅂ','ㅏ','ㄴ','ㅂ','ㅗ','ㄱ']},
+    {word:"반성",jamo:['ㅂ','ㅏ','ㄴ','ㅅ','ㅓ','ㅇ']},
+    {word:"반전",jamo:['ㅂ','ㅏ','ㄴ','ㅈ','ㅓ','ㄴ']},
+    {word:"반점",jamo:['ㅂ','ㅏ','ㄴ','ㅈ','ㅓ','ㅁ']},
+    {word:"반찬",jamo:['ㅂ','ㅏ','ㄴ','ㅊ','ㅏ','ㄴ']},
+    {word:"발급",jamo:['ㅂ','ㅏ','ㄹ','ㄱ','ㅡ','ㅂ']},
+    {word:"발달",jamo:['ㅂ','ㅏ','ㄹ','ㄷ','ㅏ','ㄹ']},
+    {word:"발명",jamo:['ㅂ','ㅏ','ㄹ','ㅁ','ㅕ','ㅇ']},
+    {word:"발톱",jamo:['ㅂ','ㅏ','ㄹ','ㅌ','ㅗ','ㅂ']},
+    {word:"방문",jamo:['ㅂ','ㅏ','ㅇ','ㅁ','ㅜ','ㄴ']},
+    {word:"방식",jamo:['ㅂ','ㅏ','ㅇ','ㅅ','ㅣ','ㄱ']},
+    {word:"방송",jamo:['ㅂ','ㅏ','ㅇ','ㅅ','ㅗ','ㅇ']},
+    {word:"방학",jamo:['ㅂ','ㅏ','ㅇ','ㅎ','ㅏ','ㄱ']},
+    {word:"방향",jamo:['ㅂ','ㅏ','ㅇ','ㅎ','ㅑ','ㅇ']},
+    {word:"백색",jamo:['ㅂ','ㅐ','ㄱ','ㅅ','ㅐ','ㄱ']},
+    {word:"백신",jamo:['ㅂ','ㅐ','ㄱ','ㅅ','ㅣ','ㄴ']},
+    {word:"뱃속",jamo:['ㅂ','ㅐ','ㅅ','ㅅ','ㅗ','ㄱ']},
+    {word:"벌금",jamo:['ㅂ','ㅓ','ㄹ','ㄱ','ㅡ','ㅁ']},
+    {word:"벌점",jamo:['ㅂ','ㅓ','ㄹ','ㅈ','ㅓ','ㅁ']},
+    {word:"법률",jamo:['ㅂ','ㅓ','ㅂ','ㄹ','ㅠ','ㄹ']},
+    {word:"법칙",jamo:['ㅂ','ㅓ','ㅂ','ㅊ','ㅣ','ㄱ']},
+    {word:"벽돌",jamo:['ㅂ','ㅕ','ㄱ','ㄷ','ㅗ','ㄹ']},
+    {word:"변명",jamo:['ㅂ','ㅕ','ㄴ','ㅁ','ㅕ','ㅇ']},
+    {word:"변신",jamo:['ㅂ','ㅕ','ㄴ','ㅅ','ㅣ','ㄴ']},
+    {word:"별명",jamo:['ㅂ','ㅕ','ㄹ','ㅁ','ㅕ','ㅇ']},
+    {word:"별빛",jamo:['ㅂ','ㅕ','ㄹ','ㅂ','ㅣ','ㅊ']},
+    {word:"별일",jamo:['ㅂ','ㅕ','ㄹ','ㅇ','ㅣ','ㄹ']},
+    {word:"별점",jamo:['ㅂ','ㅕ','ㄹ','ㅈ','ㅓ','ㅁ']},
+    {word:"병력",jamo:['ㅂ','ㅕ','ㅇ','ㄹ','ㅕ','ㄱ']},
+    {word:"병목",jamo:['ㅂ','ㅕ','ㅇ','ㅁ','ㅗ','ㄱ']},
+    {word:"병실",jamo:['ㅂ','ㅕ','ㅇ','ㅅ','ㅣ','ㄹ']},
+    {word:"복날",jamo:['ㅂ','ㅗ','ㄱ','ㄴ','ㅏ','ㄹ']},
+    {word:"복장",jamo:['ㅂ','ㅗ','ㄱ','ㅈ','ㅏ','ㅇ']},
+    {word:"복학",jamo:['ㅂ','ㅗ','ㄱ','ㅎ','ㅏ','ㄱ']},
+    {word:"본능",jamo:['ㅂ','ㅗ','ㄴ','ㄴ','ㅡ','ㅇ']},
+    {word:"본문",jamo:['ㅂ','ㅗ','ㄴ','ㅁ','ㅜ','ㄴ']},
+    {word:"북극",jamo:['ㅂ','ㅜ','ㄱ','ㄱ','ㅡ','ㄱ']},
+    {word:"북한",jamo:['ㅂ','ㅜ','ㄱ','ㅎ','ㅏ','ㄴ']},
+    {word:"분량",jamo:['ㅂ','ㅜ','ㄴ','ㄹ','ㅑ','ㅇ']},
+    {word:"분석",jamo:['ㅂ','ㅜ','ㄴ','ㅅ','ㅓ','ㄱ']},
+    {word:"분실",jamo:['ㅂ','ㅜ','ㄴ','ㅅ','ㅣ','ㄹ']},
+    {word:"분필",jamo:['ㅂ','ㅜ','ㄴ','ㅍ','ㅣ','ㄹ']},
+    {word:"불능",jamo:['ㅂ','ㅜ','ㄹ','ㄴ','ㅡ','ㅇ']},
+    {word:"불만",jamo:['ㅂ','ㅜ','ㄹ','ㅁ','ㅏ','ㄴ']},
+    {word:"불법",jamo:['ㅂ','ㅜ','ㄹ','ㅂ','ㅓ','ㅂ']},
+    {word:"불빛",jamo:['ㅂ','ㅜ','ㄹ','ㅂ','ㅣ','ㅊ']},
+    {word:"불안",jamo:['ㅂ','ㅜ','ㄹ','ㅇ','ㅏ','ㄴ']},
+    {word:"불편",jamo:['ㅂ','ㅜ','ㄹ','ㅍ','ㅕ','ㄴ']},
+    {word:"빈칸",jamo:['ㅂ','ㅣ','ㄴ','ㅋ','ㅏ','ㄴ']},
+    {word:"빙판",jamo:['ㅂ','ㅣ','ㅇ','ㅍ','ㅏ','ㄴ']},
+    {word:"빗길",jamo:['ㅂ','ㅣ','ㅅ','ㄱ','ㅣ','ㄹ']},
+    {word:"빗물",jamo:['ㅂ','ㅣ','ㅅ','ㅁ','ㅜ','ㄹ']},
+    {word:"빛깔",jamo:['ㅂ','ㅣ','ㅊ','ㄲ','ㅏ','ㄹ']},
+    {word:"빨강",jamo:['ㅃ','ㅏ','ㄹ','ㄱ','ㅏ','ㅇ']},
+    {word:"산길",jamo:['ㅅ','ㅏ','ㄴ','ㄱ','ㅣ','ㄹ']},
+    {word:"산불",jamo:['ㅅ','ㅏ','ㄴ','ㅂ','ㅜ','ㄹ']},
+    {word:"산속",jamo:['ㅅ','ㅏ','ㄴ','ㅅ','ㅗ','ㄱ']},
+    {word:"산악",jamo:['ㅅ','ㅏ','ㄴ','ㅇ','ㅏ','ㄱ']},
+    {word:"산업",jamo:['ㅅ','ㅏ','ㄴ','ㅇ','ㅓ','ㅂ']},
+    {word:"살림",jamo:['ㅅ','ㅏ','ㄹ','ㄹ','ㅣ','ㅁ']},
+    {word:"살인",jamo:['ㅅ','ㅏ','ㄹ','ㅇ','ㅣ','ㄴ']},
+    {word:"삼각",jamo:['ㅅ','ㅏ','ㅁ','ㄱ','ㅏ','ㄱ']},
+    {word:"삼촌",jamo:['ㅅ','ㅏ','ㅁ','ㅊ','ㅗ','ㄴ']},
+    {word:"상금",jamo:['ㅅ','ㅏ','ㅇ','ㄱ','ㅡ','ㅁ']},
+    {word:"상상",jamo:['ㅅ','ㅏ','ㅇ','ㅅ','ㅏ','ㅇ']},
+    {word:"상식",jamo:['ㅅ','ㅏ','ㅇ','ㅅ','ㅣ','ㄱ']},
+    {word:"상장",jamo:['ㅅ','ㅏ','ㅇ','ㅈ','ㅏ','ㅇ']},
+    {word:"상점",jamo:['ㅅ','ㅏ','ㅇ','ㅈ','ㅓ','ㅁ']},
+    {word:"상품",jamo:['ㅅ','ㅏ','ㅇ','ㅍ','ㅜ','ㅁ']},
+    {word:"색깔",jamo:['ㅅ','ㅐ','ㄱ','ㄲ','ㅏ','ㄹ']},
+    {word:"색상",jamo:['ㅅ','ㅐ','ㄱ','ㅅ','ㅏ','ㅇ']},
+    {word:"생강",jamo:['ㅅ','ㅐ','ㅇ','ㄱ','ㅏ','ㅇ']},
+    {word:"생명",jamo:['ㅅ','ㅐ','ㅇ','ㅁ','ㅕ','ㅇ']},
+    {word:"생산",jamo:['ㅅ','ㅐ','ㅇ','ㅅ','ㅏ','ㄴ']},
+    {word:"생선",jamo:['ㅅ','ㅐ','ㅇ','ㅅ','ㅓ','ㄴ']},
+    {word:"생일",jamo:['ㅅ','ㅐ','ㅇ','ㅇ','ㅣ','ㄹ']},
+    {word:"석탄",jamo:['ㅅ','ㅓ','ㄱ','ㅌ','ㅏ','ㄴ']},
+    {word:"선장",jamo:['ㅅ','ㅓ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"선전",jamo:['ㅅ','ㅓ','ㄴ','ㅈ','ㅓ','ㄴ']},
+    {word:"선출",jamo:['ㅅ','ㅓ','ㄴ','ㅊ','ㅜ','ㄹ']},
+    {word:"설득",jamo:['ㅅ','ㅓ','ㄹ','ㄷ','ㅡ','ㄱ']},
+    {word:"설명",jamo:['ㅅ','ㅓ','ㄹ','ㅁ','ㅕ','ㅇ']},
+    {word:"성경",jamo:['ㅅ','ㅓ','ㅇ','ㄱ','ㅕ','ㅇ']},
+    {word:"성공",jamo:['ㅅ','ㅓ','ㅇ','ㄱ','ㅗ','ㅇ']},
+    {word:"성당",jamo:['ㅅ','ㅓ','ㅇ','ㄷ','ㅏ','ㅇ']},
+    {word:"성별",jamo:['ㅅ','ㅓ','ㅇ','ㅂ','ㅕ','ㄹ']},
+    {word:"성분",jamo:['ㅅ','ㅓ','ㅇ','ㅂ','ㅜ','ㄴ']},
+    {word:"성실",jamo:['ㅅ','ㅓ','ㅇ','ㅅ','ㅣ','ㄹ']},
+    {word:"성장",jamo:['ㅅ','ㅓ','ㅇ','ㅈ','ㅏ','ㅇ']},
+    {word:"속담",jamo:['ㅅ','ㅗ','ㄱ','ㄷ','ㅏ','ㅁ']},
+    {word:"속성",jamo:['ㅅ','ㅗ','ㄱ','ㅅ','ㅓ','ㅇ']},
+    {word:"속옷",jamo:['ㅅ','ㅗ','ㄱ','ㅇ','ㅗ','ㅅ']},
+    {word:"손길",jamo:['ㅅ','ㅗ','ㄴ','ㄱ','ㅣ','ㄹ']},
+    {word:"손님",jamo:['ㅅ','ㅗ','ㄴ','ㄴ','ㅣ','ㅁ']},
+    {word:"손등",jamo:['ㅅ','ㅗ','ㄴ','ㄷ','ㅡ','ㅇ']},
+    {word:"손목",jamo:['ㅅ','ㅗ','ㄴ','ㅁ','ㅗ','ㄱ']},
+    {word:"손발",jamo:['ㅅ','ㅗ','ㄴ','ㅂ','ㅏ','ㄹ']},
+    {word:"손톱",jamo:['ㅅ','ㅗ','ㄴ','ㅌ','ㅗ','ㅂ']},
+    {word:"솔직",jamo:['ㅅ','ㅗ','ㄹ','ㅈ','ㅣ','ㄱ']},
+    {word:"송별",jamo:['ㅅ','ㅗ','ㅇ','ㅂ','ㅕ','ㄹ']},
+    {word:"숙박",jamo:['ㅅ','ㅜ','ㄱ','ㅂ','ㅏ','ㄱ']},
+    {word:"술집",jamo:['ㅅ','ㅜ','ㄹ','ㅈ','ㅣ','ㅂ']},
+    {word:"술잔",jamo:['ㅅ','ㅜ','ㄹ','ㅈ','ㅏ','ㄴ']},
+    {word:"숲길",jamo:['ㅅ','ㅜ','ㅍ','ㄱ','ㅣ','ㄹ']},
+    {word:"슬픔",jamo:['ㅅ','ㅡ','ㄹ','ㅍ','ㅡ','ㅁ']},
+    {word:"승객",jamo:['ㅅ','ㅡ','ㅇ','ㄱ','ㅐ','ㄱ']},
+    {word:"식당",jamo:['ㅅ','ㅣ','ㄱ','ㄷ','ㅏ','ㅇ']},
+    {word:"식량",jamo:['ㅅ','ㅣ','ㄱ','ㄹ','ㅑ','ㅇ']},
+    {word:"식물",jamo:['ㅅ','ㅣ','ㄱ','ㅁ','ㅜ','ㄹ']},
+    {word:"식빵",jamo:['ㅅ','ㅣ','ㄱ','ㅃ','ㅏ','ㅇ']},
+    {word:"식품",jamo:['ㅅ','ㅣ','ㄱ','ㅍ','ㅜ','ㅁ']},
+    {word:"신상",jamo:['ㅅ','ㅣ','ㄴ','ㅅ','ㅏ','ㅇ']},
+    {word:"신선",jamo:['ㅅ','ㅣ','ㄴ','ㅅ','ㅓ','ㄴ']},
+    {word:"실력",jamo:['ㅅ','ㅣ','ㄹ','ㄹ','ㅕ','ㄱ']},
+    {word:"실습",jamo:['ㅅ','ㅣ','ㄹ','ㅅ','ㅡ','ㅂ']},
+    {word:"실장",jamo:['ㅅ','ㅣ','ㄹ','ㅈ','ㅏ','ㅇ']},
+    {word:"실전",jamo:['ㅅ','ㅣ','ㄹ','ㅈ','ㅓ','ㄴ']},
+    {word:"실천",jamo:['ㅅ','ㅣ','ㄹ','ㅊ','ㅓ','ㄴ']},
+    {word:"실험",jamo:['ㅅ','ㅣ','ㄹ','ㅎ','ㅓ','ㅁ']},
+    {word:"싱글",jamo:['ㅅ','ㅣ','ㅇ','ㄱ','ㅡ','ㄹ']},
+    {word:"쑥떡",jamo:['ㅆ','ㅜ','ㄱ','ㄸ','ㅓ','ㄱ']},
+    {word:"악몽",jamo:['ㅇ','ㅏ','ㄱ','ㅁ','ㅗ','ㅇ']},
+    {word:"안경",jamo:['ㅇ','ㅏ','ㄴ','ㄱ','ㅕ','ㅇ']},
+    {word:"안녕",jamo:['ㅇ','ㅏ','ㄴ','ㄴ','ㅕ','ㅇ']},
+    {word:"안색",jamo:['ㅇ','ㅏ','ㄴ','ㅅ','ㅐ','ㄱ']},
+    {word:"안전",jamo:['ㅇ','ㅏ','ㄴ','ㅈ','ㅓ','ㄴ']},
+    {word:"안쪽",jamo:['ㅇ','ㅏ','ㄴ','ㅉ','ㅗ','ㄱ']},
+    {word:"알림",jamo:['ㅇ','ㅏ','ㄹ','ㄹ','ㅣ','ㅁ']},
+    {word:"알밤",jamo:['ㅇ','ㅏ','ㄹ','ㅂ','ㅏ','ㅁ']},
+    {word:"알약",jamo:['ㅇ','ㅏ','ㄹ','ㅇ','ㅑ','ㄱ']},
+    {word:"압력",jamo:['ㅇ','ㅏ','ㅂ','ㄹ','ㅕ','ㄱ']},
+    {word:"약속",jamo:['ㅇ','ㅑ','ㄱ','ㅅ','ㅗ','ㄱ']},
+    {word:"약점",jamo:['ㅇ','ㅑ','ㄱ','ㅈ','ㅓ','ㅁ']},
+    {word:"양념",jamo:['ㅇ','ㅑ','ㅇ','ㄴ','ㅕ','ㅁ']},
+    {word:"양말",jamo:['ㅇ','ㅑ','ㅇ','ㅁ','ㅏ','ㄹ']},
+    {word:"양식",jamo:['ㅇ','ㅑ','ㅇ','ㅅ','ㅣ','ㄱ']},
+    {word:"얼굴",jamo:['ㅇ','ㅓ','ㄹ','ㄱ','ㅜ','ㄹ']},
+    {word:"연락",jamo:['ㅇ','ㅕ','ㄴ','ㄹ','ㅏ','ㄱ']},
+    {word:"연말",jamo:['ㅇ','ㅕ','ㄴ','ㅁ','ㅏ','ㄹ']},
+    {word:"연상",jamo:['ㅇ','ㅕ','ㄴ','ㅅ','ㅏ','ㅇ']},
+    {word:"연설",jamo:['ㅇ','ㅕ','ㄴ','ㅅ','ㅓ','ㄹ']},
+    {word:"연속",jamo:['ㅇ','ㅕ','ㄴ','ㅅ','ㅗ','ㄱ']},
+    {word:"연습",jamo:['ㅇ','ㅕ','ㄴ','ㅅ','ㅡ','ㅂ']},
+    {word:"연인",jamo:['ㅇ','ㅕ','ㄴ','ㅇ','ㅣ','ㄴ']},
+    {word:"연장",jamo:['ㅇ','ㅕ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"연필",jamo:['ㅇ','ㅕ','ㄴ','ㅍ','ㅣ','ㄹ']},
+    {word:"염색",jamo:['ㅇ','ㅕ','ㅁ','ㅅ','ㅐ','ㄱ']},
+    {word:"영상",jamo:['ㅇ','ㅕ','ㅇ','ㅅ','ㅏ','ㅇ']},
+    {word:"영양",jamo:['ㅇ','ㅕ','ㅇ','ㅇ','ㅑ','ㅇ']},
+    {word:"영업",jamo:['ㅇ','ㅕ','ㅇ','ㅇ','ㅓ','ㅂ']},
+    {word:"옷감",jamo:['ㅇ','ㅗ','ㅅ','ㄱ','ㅏ','ㅁ']},
+    {word:"옷장",jamo:['ㅇ','ㅗ','ㅅ','ㅈ','ㅏ','ㅇ']},
+    {word:"온천",jamo:['ㅇ','ㅗ','ㄴ','ㅊ','ㅓ','ㄴ']},
+    {word:"욕실",jamo:['ㅇ','ㅛ','ㄱ','ㅅ','ㅣ','ㄹ']},
+    {word:"욕심",jamo:['ㅇ','ㅛ','ㄱ','ㅅ','ㅣ','ㅁ']},
+    {word:"운영",jamo:['ㅇ','ㅜ','ㄴ','ㅇ','ㅕ','ㅇ']},
+    {word:"운전",jamo:['ㅇ','ㅜ','ㄴ','ㅈ','ㅓ','ㄴ']},
+    {word:"은행",jamo:['ㅇ','ㅡ','ㄴ','ㅎ','ㅐ','ㅇ']},
+    {word:"음악",jamo:['ㅇ','ㅡ','ㅁ','ㅇ','ㅏ','ㄱ']},
+    {word:"음식",jamo:['ㅇ','ㅡ','ㅁ','ㅅ','ㅣ','ㄱ']},
+    {word:"인력",jamo:['ㅇ','ㅣ','ㄴ','ㄹ','ㅕ','ㄱ']},
+    {word:"인물",jamo:['ㅇ','ㅣ','ㄴ','ㅁ','ㅜ','ㄹ']},
+    {word:"인상",jamo:['ㅇ','ㅣ','ㄴ','ㅅ','ㅏ','ㅇ']},
+    {word:"인생",jamo:['ㅇ','ㅣ','ㄴ','ㅅ','ㅐ','ㅇ']},
+    {word:"인연",jamo:['ㅇ','ㅣ','ㄴ','ㅇ','ㅕ','ㄴ']},
+    {word:"인정",jamo:['ㅇ','ㅣ','ㄴ','ㅈ','ㅓ','ㅇ']},
+    {word:"인증",jamo:['ㅇ','ㅣ','ㄴ','ㅈ','ㅡ','ㅇ']},
+    {word:"인형",jamo:['ㅇ','ㅣ','ㄴ','ㅎ','ㅕ','ㅇ']},
+    {word:"일단",jamo:['ㅇ','ㅣ','ㄹ','ㄷ','ㅏ','ㄴ']},
+    {word:"일등",jamo:['ㅇ','ㅣ','ㄹ','ㄷ','ㅡ','ㅇ']},
+    {word:"일상",jamo:['ㅇ','ㅣ','ㄹ','ㅅ','ㅏ','ㅇ']},
+    {word:"일식",jamo:['ㅇ','ㅣ','ㄹ','ㅅ','ㅣ','ㄱ']},
+    {word:"일정",jamo:['ㅇ','ㅣ','ㄹ','ㅈ','ㅓ','ㅇ']},
+    {word:"일출",jamo:['ㅇ','ㅣ','ㄹ','ㅊ','ㅜ','ㄹ']},
+    {word:"임금",jamo:['ㅇ','ㅣ','ㅁ','ㄱ','ㅡ','ㅁ']},
+    {word:"입국",jamo:['ㅇ','ㅣ','ㅂ','ㄱ','ㅜ','ㄱ']},
+    {word:"입덧",jamo:['ㅇ','ㅣ','ㅂ','ㄷ','ㅓ','ㅅ']},
+    {word:"입문",jamo:['ㅇ','ㅣ','ㅂ','ㅁ','ㅜ','ㄴ']},
+    {word:"입술",jamo:['ㅇ','ㅣ','ㅂ','ㅅ','ㅜ','ㄹ']},
+    {word:"입장",jamo:['ㅇ','ㅣ','ㅂ','ㅈ','ㅏ','ㅇ']},
+    {word:"입학",jamo:['ㅇ','ㅣ','ㅂ','ㅎ','ㅏ','ㄱ']},
+    {word:"작업",jamo:['ㅈ','ㅏ','ㄱ','ㅇ','ㅓ','ㅂ']},
+    {word:"작별",jamo:['ㅈ','ㅏ','ㄱ','ㅂ','ㅕ','ㄹ']},
+    {word:"작전",jamo:['ㅈ','ㅏ','ㄱ','ㅈ','ㅓ','ㄴ']},
+    {word:"작품",jamo:['ㅈ','ㅏ','ㄱ','ㅍ','ㅜ','ㅁ']},
+    {word:"잠깐",jamo:['ㅈ','ㅏ','ㅁ','ㄲ','ㅏ','ㄴ']},
+    {word:"잠옷",jamo:['ㅈ','ㅏ','ㅁ','ㅇ','ㅗ','ㅅ']},
+    {word:"장갑",jamo:['ㅈ','ㅏ','ㅇ','ㄱ','ㅏ','ㅂ']},
+    {word:"장난",jamo:['ㅈ','ㅏ','ㅇ','ㄴ','ㅏ','ㄴ']},
+    {word:"장단",jamo:['ㅈ','ㅏ','ㅇ','ㄷ','ㅏ','ㄴ']},
+    {word:"장면",jamo:['ㅈ','ㅏ','ㅇ','ㅁ','ㅕ','ㄴ']},
+    {word:"장식",jamo:['ㅈ','ㅏ','ㅇ','ㅅ','ㅣ','ㄱ']},
+    {word:"장점",jamo:['ㅈ','ㅏ','ㅇ','ㅈ','ㅓ','ㅁ']},
+    {word:"쟁반",jamo:['ㅈ','ㅐ','ㅇ','ㅂ','ㅏ','ㄴ']},
+    {word:"적성",jamo:['ㅈ','ㅓ','ㄱ','ㅅ','ㅓ','ㅇ']},
+    {word:"전국",jamo:['ㅈ','ㅓ','ㄴ','ㄱ','ㅜ','ㄱ']},
+    {word:"전달",jamo:['ㅈ','ㅓ','ㄴ','ㄷ','ㅏ','ㄹ']},
+    {word:"전력",jamo:['ㅈ','ㅓ','ㄴ','ㄹ','ㅕ','ㄱ']},
+    {word:"전망",jamo:['ㅈ','ㅓ','ㄴ','ㅁ','ㅏ','ㅇ']},
+    {word:"전문",jamo:['ㅈ','ㅓ','ㄴ','ㅁ','ㅜ','ㄴ']},
+    {word:"전선",jamo:['ㅈ','ㅓ','ㄴ','ㅅ','ㅓ','ㄴ']},
+    {word:"전설",jamo:['ㅈ','ㅓ','ㄴ','ㅅ','ㅓ','ㄹ']},
+    {word:"전신",jamo:['ㅈ','ㅓ','ㄴ','ㅅ','ㅣ','ㄴ']},
+    {word:"절반",jamo:['ㅈ','ㅓ','ㄹ','ㅂ','ㅏ','ㄴ']},
+    {word:"절약",jamo:['ㅈ','ㅓ','ㄹ','ㅇ','ㅑ','ㄱ']},
+    {word:"접근",jamo:['ㅈ','ㅓ','ㅂ','ㄱ','ㅡ','ㄴ']},
+    {word:"젓갈",jamo:['ㅈ','ㅓ','ㅅ','ㄱ','ㅏ','ㄹ']},
+    {word:"정답",jamo:['ㅈ','ㅓ','ㅇ','ㄷ','ㅏ','ㅂ']},
+    {word:"정면",jamo:['ㅈ','ㅓ','ㅇ','ㅁ','ㅕ','ㄴ']},
+    {word:"정문",jamo:['ㅈ','ㅓ','ㅇ','ㅁ','ㅜ','ㄴ']},
+    {word:"정상",jamo:['ㅈ','ㅓ','ㅇ','ㅅ','ㅏ','ㅇ']},
+    {word:"정성",jamo:['ㅈ','ㅓ','ㅇ','ㅅ','ㅓ','ㅇ']},
+    {word:"정식",jamo:['ㅈ','ㅓ','ㅇ','ㅅ','ㅣ','ㄱ']},
+    {word:"정신",jamo:['ㅈ','ㅓ','ㅇ','ㅅ','ㅣ','ㄴ']},
+    {word:"정전",jamo:['ㅈ','ㅓ','ㅇ','ㅈ','ㅓ','ㄴ']},
+    {word:"정점",jamo:['ㅈ','ㅓ','ㅇ','ㅈ','ㅓ','ㅁ']},
+    {word:"젖병",jamo:['ㅈ','ㅓ','ㅈ','ㅂ','ㅕ','ㅇ']},
+    {word:"졸업",jamo:['ㅈ','ㅗ','ㄹ','ㅇ','ㅓ','ㅂ']},
+    {word:"종점",jamo:['ㅈ','ㅗ','ㅇ','ㅈ','ㅓ','ㅁ']},
+    {word:"중간",jamo:['ㅈ','ㅜ','ㅇ','ㄱ','ㅏ','ㄴ']},
+    {word:"중단",jamo:['ㅈ','ㅜ','ㅇ','ㄷ','ㅏ','ㄴ']},
+    {word:"중독",jamo:['ㅈ','ㅜ','ㅇ','ㄷ','ㅗ','ㄱ']},
+    {word:"중앙",jamo:['ㅈ','ㅜ','ㅇ','ㅇ','ㅏ','ㅇ']},
+    {word:"중점",jamo:['ㅈ','ㅜ','ㅇ','ㅈ','ㅓ','ㅁ']},
+    {word:"중학",jamo:['ㅈ','ㅜ','ㅇ','ㅎ','ㅏ','ㄱ']},
+    {word:"증상",jamo:['ㅈ','ㅡ','ㅇ','ㅅ','ㅏ','ㅇ']},
+    {word:"증인",jamo:['ㅈ','ㅡ','ㅇ','ㅇ','ㅣ','ㄴ']},
+    {word:"진급",jamo:['ㅈ','ㅣ','ㄴ','ㄱ','ㅡ','ㅂ']},
+    {word:"진단",jamo:['ㅈ','ㅣ','ㄴ','ㄷ','ㅏ','ㄴ']},
+    {word:"진동",jamo:['ㅈ','ㅣ','ㄴ','ㄷ','ㅗ','ㅇ']},
+    {word:"진상",jamo:['ㅈ','ㅣ','ㄴ','ㅅ','ㅏ','ㅇ']},
+    {word:"진실",jamo:['ㅈ','ㅣ','ㄴ','ㅅ','ㅣ','ㄹ']},
+    {word:"진심",jamo:['ㅈ','ㅣ','ㄴ','ㅅ','ㅣ','ㅁ']},
+    {word:"진입",jamo:['ㅈ','ㅣ','ㄴ','ㅇ','ㅣ','ㅂ']},
+    {word:"질문",jamo:['ㅈ','ㅣ','ㄹ','ㅁ','ㅜ','ㄴ']},
+    {word:"집단",jamo:['ㅈ','ㅣ','ㅂ','ㄷ','ㅏ','ㄴ']},
+    {word:"집중",jamo:['ㅈ','ㅣ','ㅂ','ㅈ','ㅜ','ㅇ']},
+    {word:"집합",jamo:['ㅈ','ㅣ','ㅂ','ㅎ','ㅏ','ㅂ']},
+    {word:"짝꿍",jamo:['ㅉ','ㅏ','ㄱ','ㄲ','ㅜ','ㅇ']},
+    {word:"짬뽕",jamo:['ㅉ','ㅏ','ㅁ','ㅃ','ㅗ','ㅇ']},
+    {word:"쫄면",jamo:['ㅉ','ㅗ','ㄹ','ㅁ','ㅕ','ㄴ']},
+    {word:"찜질",jamo:['ㅉ','ㅣ','ㅁ','ㅈ','ㅣ','ㄹ']},
+    {word:"착각",jamo:['ㅊ','ㅏ','ㄱ','ㄱ','ㅏ','ㄱ']},
+    {word:"착석",jamo:['ㅊ','ㅏ','ㄱ','ㅅ','ㅓ','ㄱ']},
+    {word:"착용",jamo:['ㅊ','ㅏ','ㄱ','ㅇ','ㅛ','ㅇ']},
+    {word:"참석",jamo:['ㅊ','ㅏ','ㅁ','ㅅ','ㅓ','ㄱ']},
+    {word:"창문",jamo:['ㅊ','ㅏ','ㅇ','ㅁ','ㅜ','ㄴ']},
+    {word:"창작",jamo:['ㅊ','ㅏ','ㅇ','ㅈ','ㅏ','ㄱ']},
+    {word:"천장",jamo:['ㅊ','ㅓ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"철학",jamo:['ㅊ','ㅓ','ㄹ','ㅎ','ㅏ','ㄱ']},
+    {word:"첫날",jamo:['ㅊ','ㅓ','ㅅ','ㄴ','ㅏ','ㄹ']},
+    {word:"청춘",jamo:['ㅊ','ㅓ','ㅇ','ㅊ','ㅜ','ㄴ']},
+    {word:"촉감",jamo:['ㅊ','ㅗ','ㄱ','ㄱ','ㅏ','ㅁ']},
+    {word:"총각",jamo:['ㅊ','ㅗ','ㅇ','ㄱ','ㅏ','ㄱ']},
+    {word:"총알",jamo:['ㅊ','ㅗ','ㅇ','ㅇ','ㅏ','ㄹ']},
+    {word:"출국",jamo:['ㅊ','ㅜ','ㄹ','ㄱ','ㅜ','ㄱ']},
+    {word:"출발",jamo:['ㅊ','ㅜ','ㄹ','ㅂ','ㅏ','ㄹ']},
+    {word:"출석",jamo:['ㅊ','ㅜ','ㄹ','ㅅ','ㅓ','ㄱ']},
+    {word:"출신",jamo:['ㅊ','ㅜ','ㄹ','ㅅ','ㅣ','ㄴ']},
+    {word:"출입",jamo:['ㅊ','ㅜ','ㄹ','ㅇ','ㅣ','ㅂ']},
+    {word:"출장",jamo:['ㅊ','ㅜ','ㄹ','ㅈ','ㅏ','ㅇ']},
+    {word:"춤곡",jamo:['ㅊ','ㅜ','ㅁ','ㄱ','ㅗ','ㄱ']},
+    {word:"충격",jamo:['ㅊ','ㅜ','ㅇ','ㄱ','ㅕ','ㄱ']},
+    {word:"충돌",jamo:['ㅊ','ㅜ','ㅇ','ㄷ','ㅗ','ㄹ']},
+    {word:"친절",jamo:['ㅊ','ㅣ','ㄴ','ㅈ','ㅓ','ㄹ']},
+    {word:"칠판",jamo:['ㅊ','ㅣ','ㄹ','ㅍ','ㅏ','ㄴ']},
+    {word:"침입",jamo:['ㅊ','ㅣ','ㅁ','ㅇ','ㅣ','ㅂ']},
+    {word:"침착",jamo:['ㅊ','ㅣ','ㅁ','ㅊ','ㅏ','ㄱ']},
+    {word:"탄력",jamo:['ㅌ','ㅏ','ㄴ','ㄹ','ㅕ','ㄱ']},
+    {word:"탄생",jamo:['ㅌ','ㅏ','ㄴ','ㅅ','ㅐ','ㅇ']},
+    {word:"탈출",jamo:['ㅌ','ㅏ','ㄹ','ㅊ','ㅜ','ㄹ']},
+    {word:"털실",jamo:['ㅌ','ㅓ','ㄹ','ㅅ','ㅣ','ㄹ']},
+    {word:"통신",jamo:['ㅌ','ㅗ','ㅇ','ㅅ','ㅣ','ㄴ']},
+    {word:"통일",jamo:['ㅌ','ㅗ','ㅇ','ㅇ','ㅣ','ㄹ']},
+    {word:"통장",jamo:['ㅌ','ㅗ','ㅇ','ㅈ','ㅏ','ㅇ']},
+    {word:"통증",jamo:['ㅌ','ㅗ','ㅇ','ㅈ','ㅡ','ㅇ']},
+    {word:"특급",jamo:['ㅌ','ㅡ','ㄱ','ㄱ','ㅡ','ㅂ']},
+    {word:"특색",jamo:['ㅌ','ㅡ','ㄱ','ㅅ','ㅐ','ㄱ']},
+    {word:"특성",jamo:['ㅌ','ㅡ','ㄱ','ㅅ','ㅓ','ㅇ']},
+    {word:"특정",jamo:['ㅌ','ㅡ','ㄱ','ㅈ','ㅓ','ㅇ']},
+    {word:"틀림",jamo:['ㅌ','ㅡ','ㄹ','ㄹ','ㅣ','ㅁ']},
+    {word:"팔뚝",jamo:['ㅍ','ㅏ','ㄹ','ㄸ','ㅜ','ㄱ']},
+    {word:"폭발",jamo:['ㅍ','ㅗ','ㄱ','ㅂ','ㅏ','ㄹ']},
+    {word:"폭염",jamo:['ㅍ','ㅗ','ㄱ','ㅇ','ㅕ','ㅁ']},
+    {word:"폭탄",jamo:['ㅍ','ㅗ','ㄱ','ㅌ','ㅏ','ㄴ']},
+    {word:"풍선",jamo:['ㅍ','ㅜ','ㅇ','ㅅ','ㅓ','ㄴ']},
+    {word:"풍속",jamo:['ㅍ','ㅜ','ㅇ','ㅅ','ㅗ','ㄱ']},
+    {word:"학급",jamo:['ㅎ','ㅏ','ㄱ','ㄱ','ㅡ','ㅂ']},
+    {word:"학력",jamo:['ㅎ','ㅏ','ㄱ','ㄹ','ㅕ','ㄱ']},
+    {word:"학번",jamo:['ㅎ','ㅏ','ㄱ','ㅂ','ㅓ','ㄴ']},
+    {word:"학술",jamo:['ㅎ','ㅏ','ㄱ','ㅅ','ㅜ','ㄹ']},
+    {word:"학업",jamo:['ㅎ','ㅏ','ㄱ','ㅇ','ㅓ','ㅂ']},
+    {word:"학점",jamo:['ㅎ','ㅏ','ㄱ','ㅈ','ㅓ','ㅁ']},
+    {word:"한강",jamo:['ㅎ','ㅏ','ㄴ','ㄱ','ㅏ','ㅇ']},
+    {word:"한글",jamo:['ㅎ','ㅏ','ㄴ','ㄱ','ㅡ','ㄹ']},
+    {word:"한달",jamo:['ㅎ','ㅏ','ㄴ','ㄷ','ㅏ','ㄹ']},
+    {word:"한밤",jamo:['ㅎ','ㅏ','ㄴ','ㅂ','ㅏ','ㅁ']},
+    {word:"한복",jamo:['ㅎ','ㅏ','ㄴ','ㅂ','ㅗ','ㄱ']},
+    {word:"한식",jamo:['ㅎ','ㅏ','ㄴ','ㅅ','ㅣ','ㄱ']},
+    {word:"한잔",jamo:['ㅎ','ㅏ','ㄴ','ㅈ','ㅏ','ㄴ']},
+    {word:"한정",jamo:['ㅎ','ㅏ','ㄴ','ㅈ','ㅓ','ㅇ']},
+    {word:"한쪽",jamo:['ㅎ','ㅏ','ㄴ','ㅉ','ㅗ','ㄱ']},
+    {word:"할인",jamo:['ㅎ','ㅏ','ㄹ','ㅇ','ㅣ','ㄴ']},
+    {word:"함정",jamo:['ㅎ','ㅏ','ㅁ','ㅈ','ㅓ','ㅇ']},
+    {word:"합격",jamo:['ㅎ','ㅏ','ㅂ','ㄱ','ㅕ','ㄱ']},
+    {word:"합성",jamo:['ㅎ','ㅏ','ㅂ','ㅅ','ㅓ','ㅇ']},
+    {word:"항상",jamo:['ㅎ','ㅏ','ㅇ','ㅅ','ㅏ','ㅇ']},
+    {word:"핵심",jamo:['ㅎ','ㅐ','ㄱ','ㅅ','ㅣ','ㅁ']},
+    {word:"행동",jamo:['ㅎ','ㅐ','ㅇ','ㄷ','ㅗ','ㅇ']},
+    {word:"행복",jamo:['ㅎ','ㅐ','ㅇ','ㅂ','ㅗ','ㄱ']},
+    {word:"헌법",jamo:['ㅎ','ㅓ','ㄴ','ㅂ','ㅓ','ㅂ']},
+    {word:"현상",jamo:['ㅎ','ㅕ','ㄴ','ㅅ','ㅏ','ㅇ']},
+    {word:"현실",jamo:['ㅎ','ㅕ','ㄴ','ㅅ','ㅣ','ㄹ']},
+    {word:"현장",jamo:['ㅎ','ㅕ','ㄴ','ㅈ','ㅏ','ㅇ']},
+    {word:"협박",jamo:['ㅎ','ㅕ','ㅂ','ㅂ','ㅏ','ㄱ']},
+    {word:"형님",jamo:['ㅎ','ㅕ','ㅇ','ㄴ','ㅣ','ㅁ']},
+    {word:"훈련",jamo:['ㅎ','ㅜ','ㄴ','ㄹ','ㅕ','ㄴ']},
+    {word:"흑백",jamo:['ㅎ','ㅡ','ㄱ','ㅂ','ㅐ','ㄱ']},
+    {word:"흔적",jamo:['ㅎ','ㅡ','ㄴ','ㅈ','ㅓ','ㄱ']},
+    {word:"달빛",jamo:['ㄷ','ㅏ','ㄹ','ㅂ','ㅣ','ㅊ']},
+    {word:"햇빛",jamo:['ㅎ','ㅐ','ㅅ','ㅂ','ㅣ','ㅊ']},
+    {word:"햇볕",jamo:['ㅎ','ㅐ','ㅅ','ㅂ','ㅕ','ㅌ']},
+    {word:"햇살",jamo:['ㅎ','ㅐ','ㅅ','ㅅ','ㅏ','ㄹ']},
+    {word:"촛불",jamo:['ㅊ','ㅗ','ㅅ','ㅂ','ㅜ','ㄹ']},
+    {word:"숯불",jamo:['ㅅ','ㅜ','ㅊ','ㅂ','ㅜ','ㄹ']},
+    {word:"장작",jamo:['ㅈ','ㅏ','ㅇ','ㅈ','ㅏ','ㄱ']},
+    {word:"충전",jamo:['ㅊ','ㅜ','ㅇ','ㅈ','ㅓ','ㄴ']},
+    {word:"촛농",jamo:['ㅊ','ㅗ','ㅅ','ㄴ','ㅗ','ㅇ']},
+    {word:"성냥",jamo:['ㅅ','ㅓ','ㅇ','ㄴ','ㅑ','ㅇ']},
+    {word:"알람",jamo:['ㅇ','ㅏ','ㄹ','ㄹ','ㅏ','ㅁ']},
+    {word:"탁상",jamo:['ㅌ','ㅏ','ㄱ','ㅅ','ㅏ','ㅇ']},
+    {word:"현금",jamo:['ㅎ','ㅕ','ㄴ','ㄱ','ㅡ','ㅁ']},
+    {word:"볼펜",jamo:['ㅂ','ㅗ','ㄹ','ㅍ','ㅔ','ㄴ']},
+    {word:"필통",jamo:['ㅍ','ㅣ','ㄹ','ㅌ','ㅗ','ㅇ']},
+    {word:"물감",jamo:['ㅁ','ㅜ','ㄹ','ㄱ','ㅏ','ㅁ']},
+    {word:"분식",jamo:['ㅂ','ㅜ','ㄴ','ㅅ','ㅣ','ㄱ']},
+    {word:"문틀",jamo:['ㅁ','ㅜ','ㄴ','ㅌ','ㅡ','ㄹ']},
+    {word:"창틀",jamo:['ㅊ','ㅏ','ㅇ','ㅌ','ㅡ','ㄹ']},
+    {word:"벽면",jamo:['ㅂ','ㅕ','ㄱ','ㅁ','ㅕ','ㄴ']},
+    {word:"장판",jamo:['ㅈ','ㅏ','ㅇ','ㅍ','ㅏ','ㄴ']},
+    {word:"온돌",jamo:['ㅇ','ㅗ','ㄴ','ㄷ','ㅗ','ㄹ']},
+    {word:"쓰레기",jamo:['ㅆ','ㅡ','ㄹ','ㅔ','ㄱ','ㅣ']},
+    {word:"간식",jamo:['ㄱ','ㅏ','ㄴ','ㅅ','ㅣ','ㄱ']},
+    {word:"점심",jamo:['ㅈ','ㅓ','ㅁ','ㅅ','ㅣ','ㅁ']},
+    {word:"폭식",jamo:['ㅍ','ㅗ','ㄱ','ㅅ','ㅣ','ㄱ']}
+  ];
+
+  const WD_KEYS = { daily: 'mr_wordle_daily', stats: 'mr_wordle_stats', random: 'mr_wordle_random' };
+  const WD_LEN = 6, WD_TRIES = 6;
+  const WD_INIT = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const WD_MED = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
+  const WD_FIN = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  const WD_ONSETS = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  const WD_NUCLEI = 'ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅔ';
+  const WD_CODAS = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㅆ';
+  const WD_JAMO = WD_ONSETS + WD_NUCLEI;
+  const WD_DOUBLES = { 'ㅂ': 'ㅃ', 'ㅈ': 'ㅉ', 'ㄷ': 'ㄸ', 'ㄱ': 'ㄲ', 'ㅅ': 'ㅆ' };
+  const WD_DOUBLE_LIST = 'ㄲㄸㅃㅆㅉ';
+  const WD_ROWS = [
+    ['ㅂ', 'ㅈ', 'ㄷ', 'ㄱ', 'ㅅ', 'ㅛ', 'ㅕ', 'ㅑ', 'ㅐ', 'ㅔ'],
+    ['ㅁ', 'ㄴ', 'ㅇ', 'ㄹ', 'ㅎ', 'ㅗ', 'ㅓ', 'ㅏ', 'ㅣ'],
+    ['shift', 'ㅋ', 'ㅌ', 'ㅊ', 'ㅍ', 'ㅠ', 'ㅜ', 'ㅡ', 'back']
+  ];
+  const WD_QWERTY = {
+    q: 'ㅂ', w: 'ㅈ', e: 'ㄷ', r: 'ㄱ', t: 'ㅅ', y: 'ㅛ', u: 'ㅕ', i: 'ㅑ', o: 'ㅐ', p: 'ㅔ',
+    a: 'ㅁ', s: 'ㄴ', d: 'ㅇ', f: 'ㄹ', g: 'ㅎ', h: 'ㅗ', j: 'ㅓ', k: 'ㅏ', l: 'ㅣ',
+    z: 'ㅋ', x: 'ㅌ', c: 'ㅊ', v: 'ㅍ', b: 'ㅠ', n: 'ㅜ', m: 'ㅡ'
+  };
+  const WD_QWERTY_SHIFT = { q: 'ㅃ', w: 'ㅉ', e: 'ㄸ', r: 'ㄲ', t: 'ㅆ' };
+  let wd = null;
+
+  function wdDecomposeChar(ch) {
+    const code = ch.charCodeAt(0) - 0xAC00;
+    if (code < 0 || code > 11171) return null;
+    const i = Math.floor(code / 588);
+    const m = Math.floor((code % 588) / 28);
+    const f = code % 28;
+    const arr = [WD_INIT.charAt(i), WD_MED.charAt(m)];
+    if (f) arr.push(WD_FIN[f]);
+    return arr;
+  }
+  // 6 jamo can be merged into valid syllables (초성+중성(+종성)) — e.g. ㄱㅜㄱㅂㅏㅂ → 국밥.
+  function wdCanFormSyllables(jamo) {
+    let i = 0;
+    const n = jamo.length;
+    if (n === 0) return false;
+    while (i < n) {
+      if (WD_ONSETS.indexOf(jamo[i]) < 0) return false;
+      if (i + 1 >= n || WD_NUCLEI.indexOf(jamo[i + 1]) < 0) return false;
+      i += 2;
+      if (i < n && WD_NUCLEI.indexOf(jamo[i]) < 0) {
+        if (WD_CODAS.indexOf(jamo[i]) < 0) return false;
+        if (i === n - 1 || WD_NUCLEI.indexOf(jamo[i + 1]) < 0) i += 1;
+      }
+    }
+    return true;
+  }
+  // Wordle two-pass judgement: exact positions first, then remaining letter counts.
+  function wdEvaluate(guess, answer) {
+    const res = new Array(WD_LEN).fill('absent');
+    const counts = {};
+    for (let i = 0; i < WD_LEN; i++) {
+      if (guess[i] === answer[i]) res[i] = 'correct';
+      else counts[answer[i]] = (counts[answer[i]] || 0) + 1;
+    }
+    for (let i = 0; i < WD_LEN; i++) {
+      if (res[i] === 'correct') continue;
+      const ch = guess[i];
+      if (counts[ch] > 0) { res[i] = 'present'; counts[ch]--; }
+    }
+    return res;
+  }
+  function wdTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+    return y + '-' + (m < 10 ? '0' : '') + m + '-' + (dd < 10 ? '0' : '') + dd;
+  }
+  function wdSeedIdx(str, len) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return (h >>> 0) % len;
+  }
+  function wdDailyWordFor(dateStr) {
+    return WD_WORDS[wdSeedIdx('jamo-wordle-' + dateStr, WD_WORDS.length)];
+  }
+  function wdFindWord(word) {
+    for (let i = 0; i < WD_WORDS.length; i++) if (WD_WORDS[i].word === word) return WD_WORDS[i];
+    return null;
+  }
+  function wdLoadStats() {
+    const fb = { played: 0, wins: 0, losses: 0, streak: 0, best: 0 };
+    try {
+      const raw = localStorage.getItem(WD_KEYS.stats);
+      if (!raw) return fb;
+      const o = JSON.parse(raw) || {};
+      return { played: o.played | 0, wins: o.wins | 0, losses: o.losses | 0, streak: o.streak | 0, best: o.best | 0 };
+    } catch (e) { return fb; }
+  }
+  function wdCleanState(st) {
+    if (!st || typeof st !== 'object') return null;
+    if (typeof st.word !== 'string' || !Array.isArray(st.jamo) || st.jamo.length !== WD_LEN) return null;
+    st.guesses = Array.isArray(st.guesses) ? st.guesses.filter(function (g) {
+      return Array.isArray(g) && g.length === WD_LEN;
+    }) : [];
+    st.done = !!st.done;
+    st.won = !!st.won;
+    return st;
+  }
+  function wdLoadDaily() {
+    const today = wdTodayStr();
+    let st = null;
+    try {
+      const raw = localStorage.getItem(WD_KEYS.daily);
+      if (raw) st = wdCleanState(JSON.parse(raw));
+    } catch (e) { st = null; }
+    if (!st || st.date !== today) {
+      const w = wdDailyWordFor(today);
+      st = { date: today, word: w.word, jamo: w.jamo.slice(), guesses: [], done: false, won: false };
+    }
+    return st;
+  }
+  function wdLoadRandom() {
+    try {
+      const raw = sessionStorage.getItem(WD_KEYS.random);
+      if (raw) return wdCleanState(JSON.parse(raw));
+    } catch (e) {}
+    return null;
+  }
+  function wdCur() {
+    if (!wd) return null;
+    return wd.mode === 'random' ? wd.random : wd.daily;
+  }
+  function wdSaveState() {
+    try { localStorage.setItem(WD_KEYS.daily, JSON.stringify(wd.daily)); } catch (e) {}
+    if (wd.random) { try { sessionStorage.setItem(WD_KEYS.random, JSON.stringify(wd.random)); } catch (e) {} }
+  }
+  function wdUpdateStats(won) {
+    wd.stats.played++;
+    if (won) {
+      wd.stats.wins++;
+      wd.stats.streak++;
+      if (wd.stats.streak > wd.stats.best) wd.stats.best = wd.stats.streak;
+    } else {
+      wd.stats.losses++;
+      wd.stats.streak = 0;
+    }
+    try { localStorage.setItem(WD_KEYS.stats, JSON.stringify(wd.stats)); } catch (e) {}
+  }
+  function wdFlash() {
+    const grid = $('wd-grid');
+    if (!grid || !grid.classList) return;
+    grid.classList.remove('shake');
+    grid.classList.add('shake');
+    setTimeout(function () { grid.classList.remove('shake'); }, 260);
+  }
+  function wdAddJamo(ch) {
+    const st = wdCur();
+    if (!st || st.done) return;
+    if (WD_JAMO.indexOf(ch) < 0) return;
+    if (wd.input.length >= WD_LEN) return;
+    wd.input.push(ch);
+    wd.kicker = '';
+    wdRender();
+  }
+  function wdBackspace() {
+    const st = wdCur();
+    if (!st || st.done) return;
+    if (!wd.input.length) return;
+    wd.input.pop();
+    wd.kicker = '';
+    wdRender();
+  }
+  function wdSubmit() {
+    const st = wdCur();
+    if (!st || st.done) return;
+    if (wd.input.length < WD_LEN) {
+      wd.kicker = '자모 ' + WD_LEN + '개를 모두 입력하세요 (' + wd.input.length + '/' + WD_LEN + ')';
+      wdFlash();
+      wdRender();
+      return;
+    }
+    if (!wdCanFormSyllables(wd.input)) {
+      wd.kicker = '초성·중성 순서가 맞지 않아요. 한국어 음절이 되는 자모인지 확인해 주세요';
+      wdFlash();
+      wdRender();
+      return;
+    }
+    const guess = wd.input.slice();
+    st.guesses.push(guess);
+    wd.input = [];
+    const won = guess.join('') === st.jamo.join('');
+    if (won) {
+      st.done = true; st.won = true;
+      wdUpdateStats(true);
+      wd.kicker = '🎉 정답! ' + st.guesses.length + '번 만에 맞혔어요';
+    } else if (st.guesses.length >= WD_TRIES) {
+      st.done = true; st.won = false;
+      wdUpdateStats(false);
+      wd.kicker = '😢 아쉬워요! 정답은 아래와 같아요';
+    } else {
+      wd.kicker = '자모 ' + WD_LEN + '개 · 남은 기회 ' + (WD_TRIES - st.guesses.length) + '번';
+    }
+    wdSaveState();
+    wdRender();
+  }
+  function wdBuildKeyboardHTML(kb) {
+    let h = '';
+    for (let r = 0; r < WD_ROWS.length; r++) {
+      h += '<div class="wd-kb-row">';
+      const row = WD_ROWS[r];
+      for (let c = 0; c < row.length; c++) {
+        const k = row[c];
+        if (k === 'shift') {
+          h += '<button class="wd-key wide' + (wd.shifting ? ' on' : '') + '" type="button" data-wd-key="shift" aria-pressed="' + (wd.shifting ? 'true' : 'false') + '">⇧ 쌍</button>';
+        } else if (k === 'back') {
+          h += '<button class="wd-key wide" type="button" data-wd-key="back" aria-label="지우기">⌫</button>';
+        } else {
+          let out = k;
+          if (wd.shifting && WD_DOUBLES[k]) out = WD_DOUBLES[k];
+          const stt = kb[out];
+          h += '<button class="wd-key' + (stt ? ' ' + stt : '') + '" type="button" data-wd-key="' + out + '">' + out + '</button>';
+        }
+      }
+      h += '</div>';
+    }
+    h += '<div class="wd-kb-row"><button class="wd-key enter" type="button" data-wd-key="enter">입력</button></div>';
+    return h;
+  }
+  function wdSyncModeTabs() {
+    const tabs = document.querySelectorAll('[data-wd-mode]');
+    for (let i = 0; i < tabs.length; i++) {
+      const on = tabs[i].dataset.wdMode === wd.mode;
+      if (tabs[i].classList) tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+  function wdRender() {
+    const st = wdCur();
+    if (!st) return;
+    const kb = {};
+    const rank = { absent: 1, present: 2, correct: 3 };
+    for (let g = 0; g < st.guesses.length; g++) {
+      const ev = wdEvaluate(st.guesses[g], st.jamo);
+      for (let i = 0; i < WD_LEN; i++) {
+        const ch = st.guesses[g][i];
+        if (!kb[ch] || rank[ev[i]] > rank[kb[ch]]) kb[ch] = ev[i];
+      }
+    }
+    const grid = $('wd-grid');
+    if (grid) {
+      let html = '';
+      for (let r = 0; r < WD_TRIES; r++) {
+        const g = st.guesses[r];
+        let ev = null;
+        if (g) ev = wdEvaluate(g, st.jamo);
+        for (let c = 0; c < WD_LEN; c++) {
+          let cls = 'wd-cell', txt = '';
+          if (g) { cls += ' ' + ev[c]; txt = g[c]; }
+          else if (r === st.guesses.length && !st.done && c < wd.input.length) { cls += ' typed'; txt = wd.input[c]; }
+          html += '<div class="' + cls + '" data-wd-cell="' + r + '-' + c + '" aria-label="' + (txt || '빈칸') + '">' + txt + '</div>';
+        }
+      }
+      grid.innerHTML = html;
+    }
+    const kbEl = $('wd-keyboard');
+    if (kbEl) kbEl.innerHTML = wdBuildKeyboardHTML(kb);
+    const statsEl = $('wd-stats');
+    if (statsEl) statsEl.textContent = '승 ' + wd.stats.wins + ' · 패 ' + wd.stats.losses + ' · 연승 ' + wd.stats.streak + ' · 최고 연승 ' + wd.stats.best;
+    const kickEl = $('wd-kicker');
+    const resEl = $('wd-result');
+    if (st.done) {
+      if (kickEl) kickEl.textContent = wd.kicker || (st.won ? '🎉 정답!' : '😢 아쉬워요! 정답은 아래와 같아요');
+      if (resEl) resEl.textContent = st.jamo.join('') + ' · ' + st.word;
+    } else {
+      if (kickEl) kickEl.textContent = wd.kicker || ('자모 ' + WD_LEN + '개로 숨은 단어를 맞혀 보세요');
+      if (resEl) resEl.textContent = '남은 기회 ' + (WD_TRIES - st.guesses.length) + '번';
+    }
+    wdSyncModeTabs();
+  }
+  function wdNewRandom() {
+    const prev = wdCur();
+    let w = null, guard = 0;
+    do {
+      w = WD_WORDS[Math.floor(Math.random() * WD_WORDS.length)];
+      guard++;
+    } while (prev && w.word === prev.word && WD_WORDS.length > 1 && guard < 20);
+    wd.random = { word: w.word, jamo: w.jamo.slice(), guesses: [], done: false, won: false };
+    wd.mode = 'random';
+    wd.input = [];
+    wd.kicker = '새 무작위 문제가 나왔어요';
+    wd.shifting = false;
+    try { sessionStorage.setItem('mr_wordle_mode', 'random'); } catch (e) {}
+    wdSaveState();
+    wdRender();
+  }
+  function wdSetMode(mode) {
+    if (mode !== 'daily' && mode !== 'random') return;
+    if (mode === 'random' && (!wd.random || wd.random.done)) { wdNewRandom(); return; }
+    wd.mode = mode;
+    wd.input = [];
+    wd.kicker = '';
+    wd.shifting = false;
+    try { sessionStorage.setItem('mr_wordle_mode', mode); } catch (e) {}
+    wdRender();
+  }
+  function wdOnKeyEl(el) {
+    const k = el.getAttribute('data-wd-key');
+    if (!k) return;
+    if (k === 'shift') { wd.shifting = !wd.shifting; wdRender(); return; }
+    if (k === 'back') { wdBackspace(); return; }
+    if (k === 'enter') { wdSubmit(); return; }
+    wdAddJamo(k);
+    if (WD_DOUBLE_LIST.indexOf(k) >= 0 && wd.shifting) { wd.shifting = false; wdRender(); }
+  }
+  function wdOnKeydown(e) {
+    if (!wdPanel || wdPanel.hidden) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.isComposing || e.key === 'Process') return;
+    const k = e.key;
+    if (k === 'Backspace') { if (e.preventDefault) e.preventDefault(); wdBackspace(); return; }
+    if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); wdSubmit(); return; }
+    if (!k || k.length !== 1) return;
+    if (WD_JAMO.indexOf(k) >= 0) { if (e.preventDefault) e.preventDefault(); wdAddJamo(k); return; }
+    const lower = k.toLowerCase();
+    if (WD_QWERTY[lower]) {
+      if (e.preventDefault) e.preventDefault();
+      let ch = WD_QWERTY[lower];
+      if (e.shiftKey && WD_QWERTY_SHIFT[lower]) ch = WD_QWERTY_SHIFT[lower];
+      wdAddJamo(ch);
+    }
+  }
+  function wdOnCompositionEnd(e) {
+    if (!wdPanel || wdPanel.hidden) return;
+    const data = e.data || '';
+    for (let i = 0; i < data.length; i++) {
+      const ch = data.charAt(i);
+      const parts = wdDecomposeChar(ch);
+      if (parts) {
+        for (let p = 0; p < parts.length; p++) if (WD_JAMO.indexOf(parts[p]) >= 0) wdAddJamo(parts[p]);
+      } else if (WD_JAMO.indexOf(ch) >= 0) {
+        wdAddJamo(ch);
+      }
+    }
+  }
+
+  function wdInit() {
+    let mode = 'daily';
+    try { if (sessionStorage.getItem('mr_wordle_mode') === 'random') mode = 'random'; } catch (e) {}
+    wd = {
+      mode: mode,
+      daily: wdLoadDaily(),
+      random: wdLoadRandom(),
+      stats: wdLoadStats(),
+      input: [], shifting: false, kicker: ''
+    };
+    if (wd.mode === 'random' && !wd.random) {
+      const w = WD_WORDS[Math.floor(Math.random() * WD_WORDS.length)];
+      wd.random = { word: w.word, jamo: w.jamo.slice(), guesses: [], done: false, won: false };
+    }
+    if (wdPanel) {
+      const kb = $('wd-keyboard');
+      if (kb) kb.addEventListener('click', function (e) {
+        let el = e.target;
+        while (el && el !== kb && !(el.getAttribute && el.getAttribute('data-wd-key'))) el = el.parentNode;
+        if (el && el !== kb && el.getAttribute) wdOnKeyEl(el);
+      });
+      const newBtn = $('wd-new');
+      if (newBtn) newBtn.addEventListener('click', wdNewRandom);
+      const modeTabs = document.querySelectorAll('[data-wd-mode]');
+      for (let i = 0; i < modeTabs.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { wdSetMode(btn.dataset.wdMode); });
+        })(modeTabs[i]);
+      }
+      if (typeof window !== 'undefined' && window.addEventListener) {
+        window.addEventListener('keydown', wdOnKeydown);
+        window.addEventListener('compositionend', wdOnCompositionEnd);
+      }
+      wdRender();
+    }
+  }
+  wdInit();
+
+  // ---------------------------------------------------------------------
+  //  🃏 트럼프 카드로 하는 게임 가이드 (블랙잭 탭 아래 아코디언)
+  // ---------------------------------------------------------------------
+  const CG_FILTERS = [
+    { id: 'all', label: '전체' },
+    { id: 'speed', label: '⚡ 순발력' },
+    { id: 'party', label: '🎉 파티·심리' },
+    { id: 'bet', label: '💰 베팅·포커' }
+  ];
+  const CG_GAMES = [
+    {
+      cat: 'party', emoji: '🃏', name: '원카드', meta: '2~5명 · 조커 2장 포함(선택) · 52~54장',
+      prep: '카드를 섞어 각자 5장씩 나눠 들고, 남은 카드는 뽑을 더미로 둔다. 맨 위 카드 1장을 뒤집어 바닥에 놓는다. 2·A·J·Q·K·조커 같은 특수 카드의 효과(카드 넘기기·건너뛰기·방향 바꾸기 등)는 시작 전에 정한다.',
+      play: '자기 차례에 더미에서 1장을 뽑은 뒤, 바닥 맨 위 카드와 무늬가 같거나 숫자가 같은 카드를 1장 낸다. 특수 카드를 내면 다음 사람이 카드를 더 받거나 차례를 건너뛰는 식으로 효과가 이어진다. 낼 카드가 없으면 더미에서 1장 가져오며 차례를 넘긴다.',
+      win: '손에 든 카드를 가장 먼저 모두 내려놓는 사람이 이긴다.',
+      special: '조커는 무늬와 숫자를 자유롭게 정할 수 있는 만능 카드다. 마지막 한 장이 남았을 때는 「원카드!」를 외친 뒤 내야 하며, 깜빡하면 카드 2장을 벌칙으로 받는다.'
+    },
+    {
+      cat: 'party', emoji: '🕵️', name: '도둑잡기', meta: '2~6명 · 조커 1장(도둑) 포함 · 53장',
+      prep: '조커 1장을 섞어 넣고 카드를 각자 같은 장수로 나눠 준다(한 장이 남으면 더미에 둔다). 자기 손에서 같은 숫자 짝을 모두 찾아 바닥에 내려놓는다.',
+      play: '시계 방향으로 돌아가며 자기 차례에 옆 사람의 손에서 카드 1장을 골라 가져온다. 가져온 카드가 손의 카드와 숫자가 같으면 짝을 지어 바로 내려놓는다. 손에 카드가 없어진 사람은 게임에서 빠진다.',
+      win: '마지막까지 조커(도둑)를 들고 있는 사람이 지고, 짝을 다 맞춰 조커를 남기지 않은 사람들이 이긴다.',
+      special: '조커는 짝이 없어 절대 내려놓을 수 없다. 손에 카드가 적을수록 유리하므로, 도둑이 어느 손에 있는지 눈치껏 피하는 것이 핵심이다.'
+    },
+    {
+      cat: 'bet', emoji: '🌴', name: '훌라', meta: '2~6명 · 조커 1~2장 포함 · 53~54장',
+      prep: '각자 4장씩 받고, 바닥에 카드 4장을 앞면으로 펼쳐 놓는다. 남은 카드는 뽑을 더미, 앞사람이 버린 카드는 버린 더미가 된다. 칩이나 점수를 정해 둔다.',
+      play: '자기 차례에 더미에서 1장을 뽑거나 버린 더미 맨 위의 카드를 가져온다. 그다음 손에서 같은 숫자 2장 이상(페어) 또는 같은 무늬의 연속 숫자 3장 이상(스트레이트)을 바닥에 내려놓는다. 이미 내려둔 조합에 이어 붙여도 된다.',
+      win: '손에 든 카드를 가장 먼저 모두 내려놓은 사람이 이번 판에서 이기고, 남은 사람들의 카드 수·점수만큼 칩을 받는다.',
+      special: '조커는 어디에나 붙일 수 있는 만능 카드이고 A는 1 또는 14로 쓴다. 7을 내려놓을 때 자기 7을 하나 더 내거나 다음 사람에게 7을 요구하는 「7 규칙」 등 세부 규칙은 시작 전에 정한다.'
+    },
+    {
+      cat: 'bet', emoji: '♠️', name: '세븐 포커 (7포커)', meta: '2~6명 · 조커 없음 · 52장',
+      prep: '각자 칩을 정해 앤티를 내고, 딜러가 카드를 섞는다. 보통 2~3장은 뒷면으로, 이후 카드는 앞면으로 받는다.',
+      play: '총 7장을 나눠 받으며 카드가 열릴 때마다 체크·콜·레이즈·폴드로 베팅한다. 최종 베팅이 끝나면 7장 중 가장 좋은 5장 조합으로 승부한다.',
+      win: '가장 높은 포커 족보를 가진 사람이 판돈을 갖는다. 로열 플러시 > 스트레이트 플러시 > 포카드 > 풀하우스 > 플러시 > 스트레이트 > 트리플 > 투 페어 > 원 페어 > 하이카드 순이다.',
+      special: '앞면 카드가 4장이 되는 4th 스트리트부터는 공개된 카드가 가장 낮은 사람부터 베팅을 시작한다. A는 보통 가장 높은 카드로 쓰며, 하이로우 변형은 미리 족보를 정한다.'
+    },
+    {
+      cat: 'bet', emoji: '🤠', name: '텍사스 홀덤', meta: '2~9명 · 조커 없음 · 52장',
+      prep: '딜러 버튼을 정하고 각자 홀 카드 2장을 뒷면으로 받는다. 버튼 왼쪽 두 사람이 스몰 블라인드·빅 블라인드를 미리 낸다.',
+      play: '① 프리플랍 베팅 → ② 플랍(공용 카드 3장 공개) 베팅 → ③ 턴(4번째 공개) 베팅 → ④ 리버(5번째 공개) 베팅 → ⑤ 쇼다운 순서로 진행한다. 차례마다 체크·콜·레이즈·폴드 중 하나를 고른다.',
+      win: '자기 홀 카드 2장과 공용 카드 5장을 합쳐 가장 좋은 5장 조합을 만든 사람이 판돈을 갖는다. 모두 폴드하면 마지막까지 남은 한 명이 이긴다.',
+      special: '공용 카드(보드)는 모든 플레이어가 함께 쓴다. 베팅 라운드에서 모두의 베팅액이 같아지면 다음 단계로 넘어가고, 같은 족보면 남은 카드로 승부를 가린다.'
+    },
+    {
+      cat: 'bet', emoji: '🎴', name: '파이브 카드 드로우', meta: '2~5명 · 조커 없음(선택) · 52장',
+      prep: '앤티를 내고 각자 5장을 받는다. 조커를 넣기로 했다면 와일드 카드로 쓴다고 미리 정한다.',
+      play: '① 첫 베팅 → ② 원하는 만큼(0~5장) 버리고 같은 수의 새 카드로 교체 → ③ 두 번째 베팅 → ④ 쇼다운 순서로 진행한다. 교체할 때는 버릴 카드를 뒷면으로 내고 새 카드를 받는다.',
+      win: '최고의 5장 포커 족보를 가진 사람이 판돈을 갖는다. 세븐 포커와 같은 족보 순서를 따른다.',
+      special: '드로우 포커는 교체할 카드를 눈치껏 고르는 것이 핵심이다. 한 번에 여러 장을 버리면 상대에게 족보를 짐작당하기 쉬우니 베팅과 교체 횟수를 함께 고려한다.'
+    },
+    {
+      cat: 'bet', emoji: '🂡', name: '블랙잭 (오프라인 룰)', meta: '2~7명 · 조커 없음 · 52장(1~2벌)',
+      prep: '딜러 1명을 정하고 각자 칩을 건다. 딜러가 모두에게 카드 2장을 앞면으로 주고, 자기 카드는 1장만 앞면으로 둔다.',
+      play: '자기 차례에 히트(카드 1장 더 받기) 또는 스탠드(멈추기)를 고른다. 첫 2장일 때 칩을 두 배로 걸고 1장만 받는 더블다운도 할 수 있다. 합계가 21을 넘으면 버스트로 바로 진다.',
+      win: '21에 가깝되 넘지 않는 쪽이 이긴다. 같은 합계면 무승부(푸시)이고, 첫 2장으로 21을 만든 내추럴 블랙잭은 3:2로 더 받는다.',
+      special: 'A는 1 또는 11, J·Q·K는 10으로 계산한다. 딜러는 17 이상이면 멈추고 16 이하면 계속 받는다. 딜러가 블랙잭이면 플레이어의 블랙잭은 무승부, 나머지는 패배다.'
+    },
+    {
+      cat: 'speed', emoji: '⚡', name: '스피드', meta: '2명 · 조커 없음 · 52장',
+      prep: '카드를 반으로 나눠 각자 뒤집힌 더미로 갖고, 바닥 양옆에 5장씩 앞면으로 펼쳐 놓는다. 가운데 더미용으로 쓸 카드 2장을 나눠 갖는다.',
+      play: '시작 신호와 함께 자기 앞 5장과 손의 카드를 번갈아 내며, 가운데 더미 맨 위 카드와 숫자가 1 차이 나는 카드(예: 7 위에 6 또는 8)를 올린다. 낼 카드가 없으면 손에서 1장을 보충한다.',
+      win: '자기 손과 앞에 펼친 5장을 먼저 모두 내려놓는 사람이 이긴다.',
+      special: 'A는 1 또는 K와 이어지는 카드로 쓸 수 있다. 두 사람이 동시에 내려고 하면 먼저 바닥에 닿은 카드가 인정된다. 상대가 못 내는 틈에 여러 장을 연달아 내면 유리하다.'
+    },
+    {
+      cat: 'speed', emoji: '🐈', name: '이집트 랫스크류', meta: '3~6명 · 조커 없음 · 52장',
+      prep: '카드를 모두 섞어 각자 같은 장수로 나눠 들고, 앞면이 보이지 않게 자기 더미로 쌓아 둔다. J·Q·K·A가 나왔을 때 상대가 낼 수 있는 장수(예: J 1장, Q 2장, K 3장, A 4장)를 정한다.',
+      play: '번갈아 자기 더미에서 1장씩 가운데에 뒤집어 놓는다. 페이스 카드(J·Q·K·A)가 나오면 상대는 정해진 횟수 안에 다른 페이스 카드를 내야 하고, 못 내면 낸 사람이 가운데 더미를 모두 가져간다.',
+      win: '카드 52장을 모두 가져가 상대의 더미를 비우게 만드는 사람이 이긴다.',
+      special: '같은 숫자(페어)나 연속 숫자가 가운데에 보이면 누구든 먼저 손으로 더미를 쳐서 가져갈 수 있다. 잘못 쳐서 가져갔다가 들키면 카드 1장을 벌칙으로 내려놓는다.'
+    },
+    {
+      cat: 'speed', emoji: '🔔', name: '할리갈리 변형 (트럼프)', meta: '2~6명 · 조커 없음 · 52장',
+      prep: '카드를 모두 섞어 각자 같은 장수로 나누고, 앞면이 보이지 않게 자기 더미로 쌓아 둔다. 종이 없으면 손바닥으로 탁자 가운데를 치는 규칙으로 정한다.',
+      play: '각자 자기 더미에서 1장씩 가운데에 뒤집어 놓는다. 같은 숫자가 5장 모이거나 앞사람이 낸 카드와 같은 숫자가 겹치면, 종(또는 손바닥)을 먼저 친 사람이 가운데 더미를 가져간다.',
+      win: '정해진 시간이 끝났을 때 카드를 가장 많이 모은 사람이 이기거나, 다른 사람의 카드를 모두 가져가 한 명만 남으면 이긴다.',
+      special: '잘못 치면 자기 카드 1장을 벌칙으로 내려놓는다. 숫자만 볼지 무늬까지 볼지는 시작 전에 정해 두면 헷갈리지 않는다.'
+    },
+    {
+      cat: 'party', emoji: '🧙', name: '달무티', meta: '3~8명 · 조커 없음 · 52장',
+      prep: '카드를 섞어 각자 같은 장수(보통 8~10장)를 나눠 갖고, 남는 카드는 뽑을 더미로 둔다. 각자 비밀 목표 카드(예: 특정 카드의 주인 맞히기, 가장 적은 카드 만들기)를 1장씩 받아 자기만 본다.',
+      play: '자기 차례에 더미에서 1장을 뽑거나 앞사람이 버린 카드 1장을 가져와 손에 넣는다. 손에서 1장을 골라 뒷면으로 앞사람에게 넘기고, 받은 카드는 손에 넣는다. 자신이 있으면 「달무티!」를 외쳐 예측을 선언한다.',
+      win: '자기 목표 카드의 주인을 정확히 맞히거나, 정해진 목표(예: 특정 카드 3장 모으기)를 먼저 달성한 사람이 이긴다.',
+      special: '목표 카드는 게임 중 한 번만 공개하고, 틀리면 벌점을 받는다. 뽑을 카드가 떨어지면 버린 더미를 섞어 새 더미로 만든다.'
+    },
+    {
+      cat: 'party', emoji: '👑', name: '프레지던트 (대부호)', meta: '3~8명 · 조커 포함(가장 높은 카드) · 54장',
+      prep: '카드를 섞어 각자 같은 장수로 나눠 갖는다. 첫 판은 스페이드 3이나 조커를 가진 사람이 먼저 낸다.',
+      play: '리드한 사람이 카드를 내면 다음 사람들은 같은 장수이면서 더 높은 숫자로만 받아 낸다. 낼 수 없으면 패스하고, 모두 패스하면 마지막에 낸 사람이 새로 리드한다.',
+      win: '손의 카드를 가장 먼저 모두 내려놓은 사람이 「대통령」이 되고, 마지막까지 남은 사람이 「거지」가 된다.',
+      special: '다음 판에는 거지가 대통령에게 가장 높은 카드를 주고, 대통령은 가장 낮은 카드를 주는 교환을 한다. 조커는 가장 높은 카드로 쓰며, 혁명 같은 변형 규칙은 시작 전에 정한다.'
+    },
+    {
+      cat: 'party', emoji: '🤥', name: '거짓말쟁이 (치트 / BS)', meta: '3~8명 · 조커 없음(선택) · 52장',
+      prep: '카드를 섞어 각자 같은 장수로 나눠 갖는다. 첫 사람이 낼 숫자(예: A)를 정한다.',
+      play: '자기 차례에 그 숫자(또는 다음 숫자)의 카드를 1~4장 내려놓으며 「A 두 장」처럼 개수를 말한다. 실제로 그 카드여도 되고 아니어도 된다. 다른 사람은 의심되면 「거짓말!」을 외쳐 카드를 공개하게 한다.',
+      win: '손의 카드를 가장 먼저 모두 내려놓고, 마지막 선언이 의심받지 않으면 이긴다.',
+      special: '거짓말이 들통나면 낸 사람이 가운데 더미를 모두 가져가고, 진짜였으면 의심한 사람이 가져간다. 조커를 넣으면 어떤 숫자로도 쓸 수 있는 만능 카드가 된다.'
+    }
+  ];
+  let cgFilter = 'all';
+  const cgOpen = {};
+
+  function cgEsc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function cgStep(tag, text) {
+    return '<div class="cg-step"><span class="cg-step-tag">' + tag + '</span><p>' + cgEsc(text) + '</p></div>';
+  }
+  function cgRender() {
+    const filters = $('cg-filters');
+    const list = $('cg-list');
+    if (!list) return;
+    if (filters) {
+      let fh = '';
+      for (let i = 0; i < CG_FILTERS.length; i++) {
+        const f = CG_FILTERS[i];
+        let count = 0;
+        for (let j = 0; j < CG_GAMES.length; j++) if (f.id === 'all' || CG_GAMES[j].cat === f.id) count++;
+        fh += '<button class="cg-filter' + (cgFilter === f.id ? ' active' : '') + '" type="button" data-cg-filter="' + f.id + '" aria-pressed="' + (cgFilter === f.id ? 'true' : 'false') + '">' + cgEsc(f.label) + ' ' + count + '</button>';
+      }
+      filters.innerHTML = fh;
+    }
+    let h = '';
+    for (let i = 0; i < CG_GAMES.length; i++) {
+      const g = CG_GAMES[i];
+      const open = !!cgOpen[i];
+      const shown = (cgFilter === 'all' || g.cat === cgFilter);
+      h += '<div class="cg-item' + (open ? ' open' : '') + '" data-cg-item="' + i + '" data-cg-cat="' + g.cat + '"' + (shown ? '' : ' hidden="hidden"') + '>';
+      h += '<button class="cg-head" type="button" data-cg-toggle="' + i + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="cg-emoji" aria-hidden="true">' + g.emoji + '</span>' +
+        '<span class="cg-title-wrap"><span class="cg-name">' + cgEsc(g.name) + '</span><span class="cg-meta">' + cgEsc(g.meta) + '</span></span>' +
+        '<span class="cg-chev" aria-hidden="true">▾</span></button>';
+      h += '<div class="cg-body"' + (open ? '' : ' hidden="hidden"') + '>' +
+        cgStep('준비', g.prep) + cgStep('진행', g.play) + cgStep('승리 조건', g.win) + cgStep('특수 규칙', g.special) +
+        '</div></div>';
+    }
+    list.innerHTML = h;
+  }
+  (function initCardGuide() {
+    const filters = $('cg-filters');
+    const list = $('cg-list');
+    if (filters) {
+      filters.addEventListener('click', function (e) {
+        let el = e.target;
+        while (el && el !== filters && !(el.getAttribute && el.getAttribute('data-cg-filter'))) el = el.parentNode;
+        if (el && el !== filters && el.getAttribute) {
+          cgFilter = el.getAttribute('data-cg-filter');
+          cgRender();
+        }
+      });
+    }
+    if (list) {
+      list.addEventListener('click', function (e) {
+        let el = e.target;
+        while (el && el !== list && !(el.getAttribute && el.getAttribute('data-cg-toggle'))) el = el.parentNode;
+        if (el && el !== list && el.getAttribute) {
+          const idx = el.getAttribute('data-cg-toggle');
+          cgOpen[idx] = !cgOpen[idx];
+          cgRender();
+        }
+      });
+    }
+    cgRender();
+  })();
+
+  // ---------------------------------------------------------------------
+  //  탭 전환 훅 & 스모크 테스트용 노출
+  // ---------------------------------------------------------------------
+  window.__mrBlackjackEnter = function () { if (bj) bjRender(); };
+  window.__mrWordleEnter = function () { if (wd) wdRender(); };
+  window.__mrBlackjackTest = {
+    handValue: bjHandValue, settle: bjSettle, isBlackjack: bjIsBlackjack,
+    state: function () { return bj; },
+    setDeck: function (cards) { bj.deck = cards.slice(); }
+  };
+  window.__mrWordleTest = {
+    evaluate: wdEvaluate, canFormSyllables: wdCanFormSyllables, decomposeChar: wdDecomposeChar,
+    words: WD_WORDS, state: function () { return wd; }, current: wdCur,
+    dailyWordFor: wdDailyWordFor
+  };
+  window.__mrCardGuideTest = {
+    games: CG_GAMES, filters: CG_FILTERS,
+    setFilter: function (id) { cgFilter = id; cgRender(); },
+    toggle: function (idx) { cgOpen[idx] = !cgOpen[idx]; cgRender(); }
+  };
 })();
 </script>
 </body>
