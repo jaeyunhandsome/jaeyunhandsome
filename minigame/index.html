@@ -2095,7 +2095,11 @@
       --omok-mark: #FB923C;
     }
   }
-  .omok-stage { gap: 12px; }
+  .omok-stage { gap: 12px; padding: 12px; }
+  @media (max-width: 350px) {
+    .omok-stage { padding: 8px; }
+    .omok-board-wrap { padding: 4px; }
+  }
   .omok-board-wrap {
     width: 100%;
     max-width: 100%;
