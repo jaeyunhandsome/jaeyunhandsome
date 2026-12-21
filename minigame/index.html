@@ -971,7 +971,7 @@
 
 
   /* ============================================================
-     🕵️ 라이어 · 🔤 초성퀴즈 (party-game-board에서 통합)
+     🕵️ 라이어 (party-game-board에서 통합)
      ============================================================ */
 .panel-stack {
     display: flex;
@@ -1082,37 +1082,6 @@
   }
 .hint.msg-ok {
     color: var(--green); font-weight: 600;
-  }
-.filter-chip {
-    appearance: none;
-    border: 0;
-    border-radius: 999px;
-    background: var(--fill);
-    color: var(--text);
-    font-family: inherit;
-    font-size: 13.5px;
-    font-weight: 600;
-    min-height: 44px;
-    padding: 0 14px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-    max-width: 100%;
-    min-width: 0;
-    transition: background 140ms ease-out, color 140ms ease-out, transform 120ms ease-out;
-  }
-.filter-chip:active {
-    transform: scale(.97);
-  }
-.filter-chip.active {
-    background: var(--key);
-    color: var(--on-key);
-  }
-.filter-count {
-    font-size: 11.5px;
-    font-weight: 700;
-    opacity: .62;
   }
 .chip-label {
     min-width: 0; overflow-wrap: anywhere; line-height: 1.35;
@@ -1470,59 +1439,7 @@
     border-top: 1px solid var(--line);
     min-width: 0;
   }
-.quiz-chosung {
-    width: 100%;
-    min-height: 120px;
-    background: var(--fill);
-    border-radius: 18px;
-    padding: 24px 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    font-size: clamp(32px, 10.5vw, 52px);
-    font-weight: 700;
-    line-height: 1.25;
-    color: var(--text);
-    overflow-wrap: anywhere;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-.quiz-hint-box {
-    width: 100%;
-    margin: 0;
-    background: var(--amber-bg);
-    color: var(--amber);
-    border-radius: 14px;
-    padding: 12px 14px;
-    font-size: 14px;
-    font-weight: 600;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
-.quiz-answer-box {
-    width: 100%;
-    background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
-    color: #FFFFFF;
-    border-radius: 18px;
-    padding: 16px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 4px;
-    text-align: center;
-  }
-.quiz-answer-label {
-    font-size: 12.5px; color: rgb(255 255 255 / .72);
-  }
-.quiz-answer-word {
-    font-size: clamp(26px, 8vw, 34px);
-    font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-.filter-chip:focus-visible, .player-del:focus-visible, .pack-btn:focus-visible, .pack-del:focus-visible, .reveal-card:focus-visible, .vote-btn:focus-visible {
+.player-del:focus-visible, .pack-btn:focus-visible, .pack-del:focus-visible, .reveal-card:focus-visible, .vote-btn:focus-visible {
     outline: 2px solid var(--key);
     outline-offset: 2px;
   }
@@ -2155,6 +2072,148 @@
   }
   .cg-step p { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--text); overflow-wrap: anywhere; }
 
+  /* ===== ⚫ 오목 ===== */
+  :root {
+    --omok-wood-a: #EDC58A;
+    --omok-wood-b: #D9A35D;
+    --omok-frame-a: #D9A45E;
+    --omok-frame-b: #B67C36;
+    --omok-line: #7A5426;
+    --omok-star: #6B4720;
+    --omok-win: #F59E0B;
+    --omok-mark: #EA580C;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --omok-wood-a: #A57D45;
+      --omok-wood-b: #83602F;
+      --omok-frame-a: #8E6834;
+      --omok-frame-b: #64471F;
+      --omok-line: #3C280D;
+      --omok-star: #33220B;
+      --omok-win: #FBBF24;
+      --omok-mark: #FB923C;
+    }
+  }
+  .omok-stage { gap: 12px; }
+  .omok-board-wrap {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 6px;
+    border-radius: 16px;
+    background: linear-gradient(150deg, var(--omok-frame-a), var(--omok-frame-b));
+    box-shadow: 0 8px 22px rgb(62 39 10 / .28), inset 0 1px 0 rgb(255 255 255 / .35);
+  }
+  .omok-board {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    display: grid;
+    grid-template-columns: repeat(15, minmax(0, 1fr));
+    grid-template-rows: repeat(15, minmax(0, 1fr));
+    background-color: var(--omok-wood-a);
+    background-image:
+      linear-gradient(to right, transparent calc(50% - 0.6px), var(--omok-line) calc(50% - 0.6px), var(--omok-line) calc(50% + 0.6px), transparent calc(50% + 0.6px)),
+      linear-gradient(to bottom, transparent calc(50% - 0.6px), var(--omok-line) calc(50% - 0.6px), var(--omok-line) calc(50% + 0.6px), transparent calc(50% + 0.6px));
+    background-size: calc(100% / 15) calc(100% / 15);
+    border-radius: 10px;
+    overflow: hidden;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .omok-cell {
+    appearance: none;
+    -webkit-appearance: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .omok-cell.star::before {
+    content: '';
+    position: absolute;
+    left: 40%;
+    top: 40%;
+    width: 20%;
+    height: 20%;
+    border-radius: 50%;
+    background: var(--omok-star);
+  }
+  .omok-cell::after {
+    content: '';
+    position: absolute;
+    left: 6%;
+    top: 6%;
+    width: 88%;
+    height: 88%;
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 100ms ease-out, box-shadow 140ms ease-out;
+  }
+  .omok-cell.black::after {
+    opacity: 1;
+    background: radial-gradient(circle at 34% 28%, #808A99 0%, #2B3440 38%, #0A0E14 100%);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .55), inset 0 -1px 2px rgb(0 0 0 / .55);
+  }
+  .omok-cell.white::after {
+    opacity: 1;
+    background: radial-gradient(circle at 34% 28%, #FFFFFF 0%, #F1F5F9 55%, #B9C2CE 100%);
+    box-shadow: 0 1px 3px rgb(0 0 0 / .45), inset 0 -1px 2px rgb(0 0 0 / .18);
+  }
+  .omok-cell.preview-black::after,
+  .omok-cell.preview-white::after { opacity: .5; }
+  .omok-cell.preview-black::after {
+    background: radial-gradient(circle at 34% 28%, #808A99 0%, #2B3440 38%, #0A0E14 100%);
+  }
+  .omok-cell.preview-white::after {
+    background: radial-gradient(circle at 34% 28%, #FFFFFF 0%, #F1F5F9 55%, #B9C2CE 100%);
+    box-shadow: 0 0 0 1px rgb(0 0 0 / .25);
+  }
+  .omok-cell.last::before {
+    content: '';
+    position: absolute;
+    left: 42%;
+    top: 42%;
+    width: 16%;
+    height: 16%;
+    border-radius: 50%;
+    background: var(--omok-mark);
+    z-index: 2;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / .35);
+  }
+  .omok-cell.win::after {
+    box-shadow: 0 0 0 2px var(--omok-win), 0 0 10px 3px rgb(245 158 11 / .7);
+  }
+  .omok-cell:active::after { transform: scale(.9); }
+  .omok-cell:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; z-index: 2; }
+  .omok-records { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .omok-rec {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    min-width: 0;
+  }
+  .omok-rec.on { box-shadow: inset 0 0 0 1.5px var(--key); }
+  .omok-rec-name { color: var(--quiet); font-weight: 600; white-space: nowrap; }
+  .omok-rec-val { font-weight: 700; text-align: right; }
+
   /* 키보드 포커스 표시 */
   .mode-tab:focus-visible, .seg-tab:focus-visible, .spin-cta:focus-visible, .ghost-btn:focus-visible,
   .step-btn:focus-visible, .add-input:focus-visible, .add-btn:focus-visible, .reset-btn:focus-visible,
@@ -2197,7 +2256,7 @@
     <button class="mode-tab" type="button" data-app="dice" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🎲</span><span>주사위</span></button>
     <button class="mode-tab" type="button" data-app="chotdaeng" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">⏱️</span><span>초땡</span></button>
     <button class="mode-tab" type="button" data-app="liar" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🕵️</span><span>라이어</span></button>
-    <button class="mode-tab" type="button" data-app="quiz" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>초성퀴즈</span></button>
+    <button class="mode-tab" type="button" data-app="omok" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">⚫</span><span>오목</span></button>
     <button class="mode-tab" type="button" data-app="arcade" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🕹️</span><span>아케이드</span></button>
     <button class="mode-tab" type="button" data-app="blackjack" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🃏</span><span>블랙잭</span></button>
     <button class="mode-tab" type="button" data-app="wordle" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>워들</span></button>
@@ -2549,49 +2608,41 @@
     </div>
   </section>
 
-  <!-- ==================== 🔤 초성퀴즈 ==================== -->
-  <section class="panel" id="panel-quiz" role="tabpanel" aria-label="초성퀴즈" hidden>
+  <!-- ==================== ⚫ 오목 ==================== -->
+  <section class="panel" id="panel-omok" role="tabpanel" aria-label="오목" hidden>
     <section class="hero">
-      <p class="hero-label" id="quiz-hero-label">🔤 초성퀴즈 · 전체</p>
-      <p class="hero-figure" id="quiz-timer">01:00</p>
-      <p class="hero-sub" id="quiz-hero-sub">타이머를 시작하고 초성을 풀어 보세요!</p>
+      <p class="hero-label" id="omok-hero-label">⚫ 오목 · 🤖 AI 대전 · 보통</p>
+      <p class="hero-figure" id="omok-hero-figure">내 차례 · ⚫ 흑</p>
+      <p class="hero-sub" id="omok-hero-sub">교차점을 눌러 돌을 놓아요.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-num" id="omok-stat-1">0</div><div class="hero-stat-cap" id="omok-stat-cap-1">승</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="omok-stat-2">0</div><div class="hero-stat-cap" id="omok-stat-cap-2">패</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="omok-stat-3">—</div><div class="hero-stat-cap" id="omok-stat-cap-3">승률</div></div>
+      </div>
     </section>
 
-    <div class="chips" id="quiz-cats" role="tablist" aria-label="초성퀴즈 카테고리"></div>
+    <div class="seg-tabs sub" id="omok-mode-tabs" role="tablist" aria-label="대전 모드"></div>
+    <div class="seg-tabs" id="omok-diff-tabs" role="tablist" aria-label="AI 난이도" hidden></div>
+    <div class="seg-tabs sub" id="omok-color-tabs" role="tablist" aria-label="선공 선택" hidden></div>
 
-    <div class="stage">
-      <div class="seg-tabs" id="quiz-time-tabs" role="tablist" aria-label="타이머 시간">
-        <button class="seg-tab" type="button" data-quiz-sec="30" role="tab" aria-selected="false">30초</button>
-        <button class="seg-tab active" type="button" data-quiz-sec="60" role="tab" aria-selected="true">60초</button>
-        <button class="seg-tab" type="button" data-quiz-sec="90" role="tab" aria-selected="false">90초</button>
-      </div>
-      <div class="quiz-chosung" id="quiz-chosung">ㄱ ㅊ ㅉ ㄱ</div>
-      <p class="quiz-hint-box" id="quiz-hint" hidden></p>
-      <div class="quiz-answer-box" id="quiz-answer" hidden>
-        <span class="quiz-answer-label">정답</span>
-        <span class="quiz-answer-word" id="quiz-answer-word">김치찌개</span>
+    <div class="stage omok-stage">
+      <div class="omok-board-wrap">
+        <div class="omok-board" id="omok-board" role="grid" aria-label="오목판 15×15"></div>
       </div>
       <div class="row-2">
-        <button id="quiz-hint-btn" class="ghost-btn" type="button">💡 힌트 보기</button>
-        <button id="quiz-answer-btn" class="ghost-btn" type="button">👁️ 정답 공개</button>
+        <button id="omok-undo" class="ghost-btn" type="button" disabled>↩️ 무르기</button>
+        <button id="omok-new" class="ghost-btn" type="button">🔄 새 게임</button>
       </div>
-      <div class="row-2">
-        <button id="quiz-timer-toggle" class="spin-cta" type="button">▶ 타이머 시작</button>
-        <button id="quiz-timer-reset" class="ghost-btn" type="button">↺ 초기화</button>
-      </div>
-    </div>
-
-    <div class="row-2">
-      <button id="quiz-hit" class="spin-cta" type="button">✅ 맞혔어요</button>
-      <button id="quiz-next" class="spin-cta alt" type="button">➡️ 다음 문제</button>
+      <button id="omok-tap-toggle" class="ghost-btn" type="button" aria-pressed="true">👆 미리보기 후 착수: 켬</button>
     </div>
 
     <div class="card">
       <div class="card-head">
-        <h2 class="card-title">이번 판 기록 <span class="count-label" id="quiz-score">맞힘 0 · 넘김 0</span></h2>
-        <button id="quiz-score-reset" class="reset-btn" type="button">기록 초기화</button>
+        <h2 class="card-title">전적</h2>
+        <button id="omok-stats-reset" class="reset-btn" type="button">전적 초기화</button>
       </div>
-      <p class="hint">맞히면 「맞혔어요」를 눌러 점수를 올리고 다음 문제로 넘어가요. 초성은 2~4글자 낱말이에요.</p>
+      <div class="omok-records" id="omok-records"></div>
+      <p class="hint">가로·세로·대각선으로 5개 이상 연속으로 놓은 쪽이 이겨요. (금수 규칙 없음 · 6목 이상도 승리)</p>
     </div>
   </section>
 
@@ -3838,7 +3889,7 @@
     if (el) el.textContent = text;
   }
 
-  const APP_LIST = ['roulette', 'ladder', 'bomb', 'dice', 'chotdaeng', 'liar', 'quiz', 'arcade', 'blackjack', 'wordle'];
+  const APP_LIST = ['roulette', 'ladder', 'bomb', 'dice', 'chotdaeng', 'liar', 'omok', 'arcade', 'blackjack', 'wordle'];
   let currentApp = sessionStorage.getItem('mr_app');
   if (APP_LIST.indexOf(currentApp) < 0) currentApp = 'roulette';
 
@@ -3880,6 +3931,7 @@
     if (currentApp === 'arcade' && typeof window.__mrArcadeResume === 'function') window.__mrArcadeResume();
     if (currentApp === 'blackjack' && typeof window.__mrBlackjackEnter === 'function') window.__mrBlackjackEnter();
     if (currentApp === 'wordle' && typeof window.__mrWordleEnter === 'function') window.__mrWordleEnter();
+    if (currentApp === 'omok' && typeof window.__mrOmokEnter === 'function') window.__mrOmokEnter();
   }
 
   document.querySelectorAll('[data-app]').forEach(tab => {
@@ -5634,19 +5686,6 @@
     return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
   }
   function normText(s) { return String(s).trim().toLowerCase().replace(/\s+/g, ''); }
-  var CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
-  function chosungOf(str) {
-    var out = '';
-    var chars = Array.from(String(str));
-    for (var i = 0; i < chars.length; i++) {
-      var ch = chars[i];
-      var code = ch.charCodeAt(0);
-      if (code >= 0xAC00 && code <= 0xD7A3) out += CHO[Math.floor((code - 0xAC00) / 588)];
-      else if (/\s/.test(ch)) continue;
-      else out += ch;
-    }
-    return out;
-  }
   function showMsg(el, text, kind) {
     el.hidden = false;
     el.textContent = text;
@@ -5736,238 +5775,6 @@
       '아디다스', '스타벅스', '맥도날드', '버거킹', '서브웨이', '이마트', '올리브영', '다이소', '유니클로', '자라',
       '크록스', '코카콜라', '펩시', '티빙', '웨이브', '왓챠'
     ] }
-  ];
-
-  // ============================================================
-  // 데이터 — 🔤 초성퀴즈 (7카테고리, 총 210문항)
-  // ============================================================
-  var QUIZ_CATS = [
-    { id: 'food', name: '음식', emoji: '🍜' },
-    { id: 'animal', name: '동물', emoji: '🐾' },
-    { id: 'place', name: '나라·도시', emoji: '🌍' },
-    { id: 'media', name: '영화·드라마', emoji: '🎬' },
-    { id: 'game', name: '게임·애니', emoji: '🎮' },
-    { id: 'idiom', name: '사자성어', emoji: '📜' },
-    { id: 'life', name: '일상·기타', emoji: '🧸' }
-  ];
-  var QUIZ_QUESTIONS = [
-    // 음식
-    { id: 'q1', cat: 'food', answer: '김치찌개', hint: '돼지고기와 잘 익은 김치를 넣고 끓인 찌개' },
-    { id: 'q2', cat: 'food', answer: '떡볶이', hint: '빨간 양념에 쫄깃한 떡을 볶아 만든 분식' },
-    { id: 'q3', cat: 'food', answer: '비빔밥', hint: '여러 나물과 고추장을 넣고 비벼 먹는 밥' },
-    { id: 'q4', cat: 'food', answer: '짜장면', hint: '검은 춘장 소스에 비벼 먹는 중국식 면 요리' },
-    { id: 'q5', cat: 'food', answer: '피자', hint: '둥근 도우 위에 치즈와 토핑을 올려 구운 음식' },
-    { id: 'q6', cat: 'food', answer: '치킨', hint: '튀겨서 바삭한 닭 요리, 배달의 대명사' },
-    { id: 'q7', cat: 'food', answer: '라면', hint: '끓는 물에 스프와 면을 넣어 끓이는 국물 요리' },
-    { id: 'q8', cat: 'food', answer: '삼겹살', hint: '불판에 구워 상추에 싸 먹는 돼지고기' },
-    { id: 'q9', cat: 'food', answer: '초밥', hint: '초를 친 밥 위에 생선회를 올린 일본 음식' },
-    { id: 'q10', cat: 'food', answer: '붕어빵', hint: '겨울에 팥 앙금을 넣어 구워 먹는 물고기 모양 빵' },
-    { id: 'q11', cat: 'food', answer: '냉면', hint: '여름에 시원한 육수와 함께 먹는 면' },
-    { id: 'q12', cat: 'food', answer: '호떡', hint: '달콤한 흑당 소가 들어간 겨울 길거리 간식' },
-    { id: 'q74', cat: 'food', answer: '돈까스', hint: '빵가루를 입혀 튀긴 커틀릿에 소스를 뿌린 분식' },
-    { id: 'q75', cat: 'food', answer: '짬뽕', hint: '얼큰한 해물 국물에 면을 넣은 중국식 요리' },
-    { id: 'q76', cat: 'food', answer: '불고기', hint: '간장 양념에 재운 소고기를 구운 요리' },
-    { id: 'q77', cat: 'food', answer: '칼국수', hint: '밀가루 반죽을 칼로 썰어 넣은 국수 요리' },
-    { id: 'q78', cat: 'food', answer: '삼계탕', hint: '복날 먹는 닭 한 마리를 넣고 끓인 보양식' },
-    { id: 'q79', cat: 'food', answer: '부대찌개', hint: '햄과 소시지, 라면 사리를 넣고 끓인 찌개' },
-    { id: 'q80', cat: 'food', answer: '갈비탕', hint: '소갈비를 오랫동안 끓인 맑은 국물 요리' },
-    { id: 'q81', cat: 'food', answer: '설렁탕', hint: '사골을 오래 끓인 뽀얀 국물에 소고기를 넣은 국밥' },
-    { id: 'q82', cat: 'food', answer: '잡채', hint: '당면과 채소, 고기를 볶아 만든 잔치 음식' },
-    { id: 'q83', cat: 'food', answer: '계란말이', hint: '계란을 풀어 도톰하게 말아 썬 반찬' },
-    { id: 'q84', cat: 'food', answer: '김밥', hint: '김 위에 밥과 재료를 올려 돌돌 만 음식' },
-    { id: 'q85', cat: 'food', answer: '만두', hint: '밀가루 피에 고기와 채소 소를 넣어 빚은 음식' },
-    { id: 'q86', cat: 'food', answer: '떡국', hint: '설날에 먹는 흰 떡을 넣고 끓인 국' },
-    { id: 'q87', cat: 'food', answer: '미역국', hint: '생일 아침에 먹는 미역을 넣고 끓인 국' },
-    { id: 'q88', cat: 'food', answer: '닭갈비', hint: '양념한 닭고기와 채소를 철판에 볶는 요리' },
-    { id: 'q89', cat: 'food', answer: '보쌈', hint: '삶은 돼지고기를 김치와 함께 싸 먹는 음식' },
-    { id: 'q90', cat: 'food', answer: '햄버거', hint: '번 사이에 패티와 채소를 끼워 먹는 음식' },
-    { id: 'q91', cat: 'food', answer: '샌드위치', hint: '빵 사이에 햄과 채소를 채워 넣은 간단한 식사' },
-    // 동물
-    { id: 'q13', cat: 'animal', answer: '호랑이', hint: '한국 전래동화에 자주 나오는 ‘산속의 왕’' },
-    { id: 'q14', cat: 'animal', answer: '기린', hint: '목이 아주 길어 높은 곳의 나뭇잎을 먹는 동물' },
-    { id: 'q15', cat: 'animal', answer: '펭귄', hint: '날지 못하지만 헤엄을 잘 치는 남극의 새' },
-    { id: 'q16', cat: 'animal', answer: '타조', hint: '두 발로 뛰는 세상에서 가장 큰 새' },
-    { id: 'q17', cat: 'animal', answer: '악어', hint: '강가에 사는 단단한 비늘의 파충류' },
-    { id: 'q18', cat: 'animal', answer: '너구리', hint: '눈 주위가 까맣고 야행성인 포유류' },
-    { id: 'q19', cat: 'animal', answer: '다람쥐', hint: '도토리를 모으는 작고 빠른 동물' },
-    { id: 'q20', cat: 'animal', answer: '카멜레온', hint: '몸 색깔을 바꾸는 파충류' },
-    { id: 'q21', cat: 'animal', answer: '고슴도치', hint: '등에 날카로운 가시가 가득한 작은 동물' },
-    { id: 'q22', cat: 'animal', answer: '돌고래', hint: '지능이 높고 물 위로 점프하는 바다 포유류' },
-    { id: 'q23', cat: 'animal', answer: '수달', hint: '물속에서 물고기를 잡아먹는 귀여운 포유류' },
-    { id: 'q92', cat: 'animal', answer: '사자', hint: '갈기 있는 초원의 맹수' },
-    { id: 'q93', cat: 'animal', answer: '코끼리', hint: '긴 코로 물을 마시는 육지 최대 동물' },
-    { id: 'q94', cat: 'animal', answer: '하마', hint: '물속에 주로 사는 덩치 큰 초식 동물' },
-    { id: 'q95', cat: 'animal', answer: '판다', hint: '대나무를 좋아하는 흑백 곰' },
-    { id: 'q96', cat: 'animal', answer: '캥거루', hint: '배 주머니에 새끼를 넣고 사는 호주 동물' },
-    { id: 'q97', cat: 'animal', answer: '코알라', hint: '유칼립투스 잎을 먹는 회색 동물' },
-    { id: 'q98', cat: 'animal', answer: '얼룩말', hint: '검은 줄무늬가 있는 말과 동물' },
-    { id: 'q99', cat: 'animal', answer: '사슴', hint: '뿔이 가지처럼 뻗은 초식 동물' },
-    { id: 'q100', cat: 'animal', answer: '늑대', hint: '무리 지어 사냥하는 개과 동물' },
-    { id: 'q101', cat: 'animal', answer: '여우', hint: '꾀가 많다고 여겨지는 붉은 털의 동물' },
-    { id: 'q102', cat: 'animal', answer: '북극곰', hint: '얼음 위에 사는 흰 털의 곰' },
-    { id: 'q103', cat: 'animal', answer: '독수리', hint: '높이 날아다니며 먹이를 노리는 큰 맹금류' },
-    { id: 'q104', cat: 'animal', answer: '상어', hint: '뾰족한 이빨을 가진 바다의 포식자' },
-    { id: 'q105', cat: 'animal', answer: '문어', hint: '여덟 개의 다리를 가진 바다 동물' },
-    { id: 'q106', cat: 'animal', answer: '오징어', hint: '다리가 열 개이고 먹물을 뿜는 바다 동물' },
-    { id: 'q107', cat: 'animal', answer: '앵무새', hint: '사람 말을 따라 하는 화려한 새' },
-    { id: 'q108', cat: 'animal', answer: '공작', hint: '부채처럼 깃털을 펴는 새' },
-    { id: 'q109', cat: 'animal', answer: '두루미', hint: '하얀 몸과 긴 목, 검은 꽁지의 큰 새' },
-    { id: 'q110', cat: 'animal', answer: '개구리', hint: '연못에서 개굴개굴 울고 껑충 뛰는 동물' },
-    // 나라·도시
-    { id: 'q24', cat: 'place', answer: '대한민국', hint: '한반도의 남쪽 나라, 우리나라' },
-    { id: 'q25', cat: 'place', answer: '프랑스', hint: '에펠탑과 루브르 박물관이 있는 나라' },
-    { id: 'q26', cat: 'place', answer: '이탈리아', hint: '피자와 파스타의 본고장, 신발 모양의 반도 국가' },
-    { id: 'q27', cat: 'place', answer: '호주', hint: '캥거루와 코알라가 사는 오세아니아의 나라' },
-    { id: 'q28', cat: 'place', answer: '브라질', hint: '아마존 열대우림과 삼바, 축구의 나라' },
-    { id: 'q29', cat: 'place', answer: '이집트', hint: '피라미드와 스핑크스가 있는 나라' },
-    { id: 'q30', cat: 'place', answer: '스위스', hint: '알프스와 고급 시계, 중립국으로 유명한 나라' },
-    { id: 'q31', cat: 'place', answer: '베트남', hint: '하롱베이와 쌀국수로 유명한 동남아 나라' },
-    { id: 'q32', cat: 'place', answer: '태국', hint: '방콕과 사원, 열대 과일이 유명한 나라' },
-    { id: 'q33', cat: 'place', answer: '일본', hint: '가까운 섬나라, 애니메이션과 초밥의 나라' },
-    { id: 'q34', cat: 'place', answer: '영국', hint: '빅벤과 해리포터의 나라' },
-    { id: 'q35', cat: 'place', answer: '캐나다', hint: '국기에 단풍잎이 있는 북아메리카 나라' },
-    { id: 'q111', cat: 'place', answer: '미국', hint: '자유의 여신상과 뉴욕이 있는 나라' },
-    { id: 'q112', cat: 'place', answer: '중국', hint: '만리장성과 14억 인구의 나라' },
-    { id: 'q113', cat: 'place', answer: '독일', hint: '맥주와 아우토반, 검은 숲의 나라' },
-    { id: 'q114', cat: 'place', answer: '스페인', hint: '플라멩코와 투우가 유명한 나라' },
-    { id: 'q115', cat: 'place', answer: '포르투갈', hint: '에그타르트와 리스본의 나라' },
-    { id: 'q116', cat: 'place', answer: '네덜란드', hint: '풍차와 튤립, 자전거의 나라' },
-    { id: 'q117', cat: 'place', answer: '벨기에', hint: '와플과 초콜릿으로 유명한 유럽 나라' },
-    { id: 'q118', cat: 'place', answer: '스웨덴', hint: '이케아와 노벨상의 나라' },
-    { id: 'q119', cat: 'place', answer: '노르웨이', hint: '피오르드와 오로라의 북유럽 나라' },
-    { id: 'q120', cat: 'place', answer: '핀란드', hint: '산타 마을과 오로라가 유명한 북유럽 나라' },
-    { id: 'q121', cat: 'place', answer: '덴마크', hint: '안데르센 동화의 고향인 나라' },
-    { id: 'q122', cat: 'place', answer: '폴란드', hint: '쇼팽과 바르샤바가 있는 나라' },
-    { id: 'q123', cat: 'place', answer: '러시아', hint: '세계에서 가장 넓은 영토의 나라' },
-    { id: 'q124', cat: 'place', answer: '멕시코', hint: '타코와 아즈텍 문명의 나라' },
-    { id: 'q125', cat: 'place', answer: '인도', hint: '타지마할과 커리의 나라' },
-    { id: 'q126', cat: 'place', answer: '필리핀', hint: '세부와 보라카이의 휴양지 섬나라' },
-    { id: 'q127', cat: 'place', answer: '싱가포르', hint: '사자상과 마리나베이의 도시국가' },
-    { id: 'q128', cat: 'place', answer: '뉴질랜드', hint: '키위 새와 반지의 제왕 촬영지인 섬나라' },
-    // 영화·드라마
-    { id: 'q36', cat: 'media', answer: '해리포터', hint: '마법학교 호그와트에 다니는 소년 마법사의 이야기' },
-    { id: 'q37', cat: 'media', answer: '타이타닉', hint: '빙산에 부딪혀 침몰한 여객선을 그린 영화' },
-    { id: 'q38', cat: 'media', answer: '겨울왕국', hint: '엘사와 안나 자매가 나오는 디즈니 애니메이션' },
-    { id: 'q39', cat: 'media', answer: '주토피아', hint: '토끼 경찰 주디와 여우 닉이 나오는 디즈니 영화' },
-    { id: 'q40', cat: 'media', answer: '어벤져스', hint: '아이언맨과 캡틴 아메리카가 모인 마블 히어로 팀' },
-    { id: 'q41', cat: 'media', answer: '기생충', hint: '봉준호 감독의 영화, 반지하 가족 이야기' },
-    { id: 'q42', cat: 'media', answer: '아바타', hint: '판도라 행성과 나비족이 나오는 영화' },
-    { id: 'q43', cat: 'media', answer: '미니언즈', hint: '노란 알약 모양 캐릭터가 주인공인 애니메이션' },
-    { id: 'q44', cat: 'media', answer: '라푼젤', hint: '긴 금발을 가진 디즈니 공주' },
-    { id: 'q45', cat: 'media', answer: '나루토', hint: '닌자가 되고 싶은 소년이 나오는 일본 애니' },
-    { id: 'q46', cat: 'media', answer: '원피스', hint: '밀짚모자 해적단의 모험을 그린 만화' },
-    { id: 'q47', cat: 'media', answer: '슈렉', hint: '초록색 괴물과 수다스러운 당나귀의 동화 영화' },
-    { id: 'q129', cat: 'media', answer: '인셉션', hint: '꿈속의 꿈으로 들어가는 크리스토퍼 놀란 영화' },
-    { id: 'q130', cat: 'media', answer: '매트릭스', hint: '빨간 약과 파란 약 선택이 나오는 가상현실 영화' },
-    { id: 'q131', cat: 'media', answer: '알라딘', hint: '요술램프 지니와 마법 양탄자의 디즈니 영화' },
-    { id: 'q132', cat: 'media', answer: '모아나', hint: '바다를 건너는 폴리네시아 소녀의 디즈니 영화' },
-    { id: 'q133', cat: 'media', answer: '코코', hint: '죽은 자들의 날에 가족을 만나는 픽사 애니메이션' },
-    { id: 'q134', cat: 'media', answer: '신데렐라', hint: '유리 구두를 잃어버린 공주 이야기' },
-    { id: 'q135', cat: 'media', answer: '인어공주', hint: '목소리를 잃고 다리를 얻은 디즈니 공주' },
-    { id: 'q136', cat: 'media', answer: '백설공주', hint: '독이 든 사과로 잠든 일곱 난쟁이의 공주' },
-    { id: 'q137', cat: 'media', answer: '피터팬', hint: '네버랜드로 날아가는 소년의 이야기' },
-    { id: 'q138', cat: 'media', answer: '피노키오', hint: '거짓말하면 코가 길어지는 나무 인형' },
-    { id: 'q139', cat: 'media', answer: '도라에몽', hint: '미래에서 온 로봇 고양이와 진구의 비밀도구' },
-    { id: 'q140', cat: 'media', answer: '짱구', hint: '떡잎마을의 5살 장난꾸러기' },
-    { id: 'q141', cat: 'media', answer: '코난', hint: '몸은 작아졌지만 머리는 명탐정인 소년' },
-    { id: 'q142', cat: 'media', answer: '드래곤볼', hint: '손오공과 일곱 개의 구슬을 모으는 만화' },
-    { id: 'q143', cat: 'media', answer: '주술회전', hint: '저주를 다루는 주술사들의 배틀 만화' },
-    { id: 'q144', cat: 'media', answer: '스위트홈', hint: '괴물이 된 이웃과 싸우는 넷플릭스 드라마' },
-    { id: 'q145', cat: 'media', answer: '쿵푸팬더', hint: '판다 포가 무술을 배우는 애니메이션' },
-    { id: 'q146', cat: 'media', answer: '원더우먼', hint: '아마존 전사의 DC 여성 히어로' },
-    // 사자성어
-    { id: 'q48', cat: 'idiom', answer: '일석이조', hint: '돌 하나로 새 두 마리를 잡는다는 뜻' },
-    { id: 'q49', cat: 'idiom', answer: '오매불망', hint: '자나 깨나 잊지 못하고 그리워함' },
-    { id: 'q50', cat: 'idiom', answer: '새옹지마', hint: '인생의 좋고 나쁜 일은 예측하기 어렵다는 뜻' },
-    { id: 'q51', cat: 'idiom', answer: '사면초가', hint: '사방이 모두 적에게 둘러싸여 고립된 상황' },
-    { id: 'q52', cat: 'idiom', answer: '우유부단', hint: '이것도 저것도 못 정하고 머뭇거림' },
-    { id: 'q53', cat: 'idiom', answer: '대기만성', hint: '크게 될 사람은 늦게 이루어진다는 뜻' },
-    { id: 'q54', cat: 'idiom', answer: '고진감래', hint: '고생 끝에 낙이 온다' },
-    { id: 'q55', cat: 'idiom', answer: '금상첨화', hint: '좋은 일 위에 또 좋은 일이 더해짐' },
-    { id: 'q56', cat: 'idiom', answer: '동상이몽', hint: '겉으로는 같이 행동하지만 속마음은 다름' },
-    { id: 'q57', cat: 'idiom', answer: '이심전심', hint: '말하지 않아도 마음이 서로 통함' },
-    { id: 'q58', cat: 'idiom', answer: '어부지리', hint: '두 사람이 다투는 사이에 제삼자가 이득을 봄' },
-    { id: 'q59', cat: 'idiom', answer: '일취월장', hint: '나날이 실력이 크게 발전함' },
-    { id: 'q60', cat: 'idiom', answer: '십시일반', hint: '조금씩 모아 큰 도움이 됨' },
-    { id: 'q147', cat: 'idiom', answer: '와신상담', hint: '원수를 갚기 위해 섶에 눕고 쓸개를 씹었다는 뜻' },
-    { id: 'q148', cat: 'idiom', answer: '설상가상', hint: '엎친 데 덮친 격으로 나쁜 일이 겹침' },
-    { id: 'q149', cat: 'idiom', answer: '전화위복', hint: '위기가 오히려 좋은 일의 계기가 됨' },
-    { id: 'q150', cat: 'idiom', answer: '견물생심', hint: '물건을 보면 가지고 싶은 마음이 생김' },
-    { id: 'q151', cat: 'idiom', answer: '호가호위', hint: '남의 권세를 빌려 위세를 부림' },
-    { id: 'q152', cat: 'idiom', answer: '오리무중', hint: '짙은 안개 속처럼 갈피를 못 잡음' },
-    { id: 'q153', cat: 'idiom', answer: '이구동성', hint: '여러 사람이 한목소리로 말함' },
-    { id: 'q154', cat: 'idiom', answer: '칠전팔기', hint: '일곱 번 넘어져도 여덟 번 일어남' },
-    { id: 'q155', cat: 'idiom', answer: '백발백중', hint: '쏘는 족족 다 맞힘' },
-    { id: 'q156', cat: 'idiom', answer: '작심삼일', hint: '결심이 사흘을 못 감' },
-    { id: 'q157', cat: 'idiom', answer: '괄목상대', hint: '다른 사람의 학식이 크게 늘어 놀라 봄' },
-    { id: 'q158', cat: 'idiom', answer: '마이동풍', hint: '남의 말을 귀담아듣지 않음' },
-    { id: 'q159', cat: 'idiom', answer: '우이독경', hint: '소 귀에 경 읽기' },
-    { id: 'q160', cat: 'idiom', answer: '부전자전', hint: '아버지의 재주를 자식이 닮음' },
-    { id: 'q161', cat: 'idiom', answer: '청출어람', hint: '제자가 스승보다 낫다는 뜻' },
-    { id: 'q162', cat: 'idiom', answer: '이열치열', hint: '더위를 더위로 이김' },
-    { id: 'q163', cat: 'idiom', answer: '유비무환', hint: '미리 준비하면 걱정이 없음' },
-    // 일상·기타
-    { id: 'q61', cat: 'life', answer: '우산', hint: '비 올 때 머리 위로 펼쳐 드는 물건' },
-    { id: 'q62', cat: 'life', answer: '세탁기', hint: '빨래를 물과 세제로 돌려 빨아 주는 가전' },
-    { id: 'q63', cat: 'life', answer: '냉장고', hint: '음식을 시원하게 보관하는 가전' },
-    { id: 'q64', cat: 'life', answer: '리모컨', hint: 'TV를 멀리서 조종하는 물건' },
-    { id: 'q65', cat: 'life', answer: '칫솔', hint: '치약과 함께 이를 닦는 도구' },
-    { id: 'q66', cat: 'life', answer: '손목시계', hint: '손목에 차고 보는 시간 표시 기구' },
-    { id: 'q67', cat: 'life', answer: '텀블러', hint: '뚜껑이 달린 휴대용 보온 컵' },
-    { id: 'q68', cat: 'life', answer: '이어폰', hint: '귀에 꽂아 음악을 듣는 기기' },
-    { id: 'q69', cat: 'life', answer: '드라이기', hint: '젖은 머리를 말리는 가전' },
-    { id: 'q70', cat: 'life', answer: '청소기', hint: '바닥의 먼지를 빨아들이는 가전' },
-    { id: 'q71', cat: 'life', answer: '지하철', hint: '도시 지하를 달리는 대중교통' },
-    { id: 'q72', cat: 'life', answer: '소방차', hint: '불이 났을 때 사이렌을 울리며 달려가는 차' },
-    { id: 'q73', cat: 'life', answer: '무지개', hint: '비 그친 뒤 하늘에 뜨는 일곱 빛깔 곡선' },
-    { id: 'q164', cat: 'life', answer: '침대', hint: '잠을 자는 가구' },
-    { id: 'q165', cat: 'life', answer: '소파', hint: '거실에서 앉아 쉬는 가구' },
-    { id: 'q166', cat: 'life', answer: '책상', hint: '공부하거나 글을 쓸 때 앞에 두는 가구' },
-    { id: 'q167', cat: 'life', answer: '장갑', hint: '손을 따뜻하게 해 주는 겨울 물건' },
-    { id: 'q168', cat: 'life', answer: '목도리', hint: '추울 때 목에 두르는 물건' },
-    { id: 'q169', cat: 'life', answer: '양말', hint: '발에 신는 옷' },
-    { id: 'q170', cat: 'life', answer: '운동화', hint: '달릴 때 신는 신발' },
-    { id: 'q171', cat: 'life', answer: '슬리퍼', hint: '집에서 편하게 신는 신발' },
-    { id: 'q172', cat: 'life', answer: '선풍기', hint: '더울 때 바람을 일으키는 가전' },
-    { id: 'q173', cat: 'life', answer: '에어컨', hint: '여름철 실내를 시원하게 하는 가전' },
-    { id: 'q174', cat: 'life', answer: '밥솥', hint: '밥을 지어 주는 가전' },
-    { id: 'q175', cat: 'life', answer: '주전자', hint: '물을 끓이는 용기' },
-    { id: 'q176', cat: 'life', answer: '연필', hint: '심이 있는 나무 필기도구' },
-    { id: 'q177', cat: 'life', answer: '볼펜', hint: '잉크로 글씨를 쓰는 필기도구' },
-    { id: 'q178', cat: 'life', answer: '가위', hint: '종이를 자르는 도구' },
-    { id: 'q179', cat: 'life', answer: '비행기', hint: '하늘을 나는 교통수단' },
-    { id: 'q180', cat: 'life', answer: '자전거', hint: '두 바퀴로 페달을 밟아 타는 탈것' },
-    // 게임·애니
-    { id: 'q181', cat: 'game', answer: '마리오', hint: '빨간 모자에 콧수염을 기른 닌텐도 주인공' },
-    { id: 'q182', cat: 'game', answer: '젤다', hint: '초록 옷 용사가 구하는 하이랄의 공주' },
-    { id: 'q183', cat: 'game', answer: '테트리스', hint: '떨어지는 블록을 맞춰 줄을 없애는 게임' },
-    { id: 'q184', cat: 'game', answer: '로블록스', hint: '사용자가 만든 월드를 즐기는 게임 플랫폼' },
-    { id: 'q185', cat: 'game', answer: '어몽어스', hint: '우주선에서 임포스터를 찾아내는 게임' },
-    { id: 'q186', cat: 'game', answer: '서든어택', hint: '앉기와 급하게 쏘기가 유명한 국민 FPS' },
-    { id: 'q187', cat: 'game', answer: '발로란트', hint: '캐릭터 스킬이 있는 5대5 택티컬 FPS' },
-    { id: 'q188', cat: 'game', answer: '오버워치', hint: '궁극기와 힐러가 핵심인 팀 슈팅 게임' },
-    { id: 'q189', cat: 'game', answer: '쿠키런', hint: '달콤한 쿠키가 달리는 횡스크롤 러닝 게임' },
-    { id: 'q190', cat: 'game', answer: '원신', hint: '티바트 대륙을 여행하는 오픈월드 RPG' },
-    { id: 'q191', cat: 'game', answer: '하스스톤', hint: '블리자드가 만든 카드 배틀 게임' },
-    { id: 'q192', cat: 'game', answer: '포켓몬', hint: '몬스터볼로 잡아 배틀하는 게임과 애니' },
-    { id: 'q193', cat: 'game', answer: '피카츄', hint: '백만 볼트를 쓰는 노란 전기 쥐' },
-    { id: 'q194', cat: 'game', answer: '언더테일', hint: '샌즈와 괴물 친구들이 나오는 인디 RPG' },
-    { id: 'q195', cat: 'game', answer: '메이플', hint: '버섯과 슬라임이 나오는 국민 RPG' },
-    { id: 'q196', cat: 'game', answer: '디아블로', hint: '블리자드의 악마 사냥 RPG' },
-    { id: 'q197', cat: 'game', answer: '리니지', hint: '혈맹과 사냥으로 유명한 초창기 MMORPG' },
-    { id: 'q198', cat: 'game', answer: '던파', hint: '격투 액션을 벌이는 국민 던전 RPG' },
-    { id: 'q199', cat: 'game', answer: '스플래툰', hint: '잉크를 칠하며 영역을 다투는 슈팅 게임' },
-    { id: 'q200', cat: 'game', answer: '소닉', hint: '빠른 속도로 달리는 파란 고슴도치 캐릭터' },
-    { id: 'q201', cat: 'game', answer: '위쳐', hint: '괴물 사냥꾼 게롤트의 이야기' },
-    { id: 'q202', cat: 'game', answer: '갓오브워', hint: '북유럽 신화를 배경으로 도끼를 든 크레토스' },
-    { id: 'q203', cat: 'game', answer: '슬램덩크', hint: '강백호가 나오는 농구 만화' },
-    { id: 'q204', cat: 'game', answer: '하이큐', hint: '배구부를 그린 인기 스포츠 애니' },
-    { id: 'q205', cat: 'game', answer: '블리치', hint: '사신이 되어 영혼을 정화하는 소년의 만화' },
-    { id: 'q206', cat: 'game', answer: '데스노트', hint: '이름을 적으면 죽는 노트를 주운 천재 소년' },
-    { id: 'q207', cat: 'game', answer: '원펀맨', hint: '히어로를 꿈꾸는 대머리 사이타마' },
-    { id: 'q208', cat: 'game', answer: '리제로', hint: '죽으면 시간이 되돌아가는 소년 스바루' },
-    { id: 'q209', cat: 'game', answer: '토토로', hint: '숲속 정령과 시골 소녀가 나오는 지브리 애니' },
-    { id: 'q210', cat: 'game', answer: '포뇨', hint: '물고기 소녀와 바다가 나오는 지브리 애니' },
   ];
 
   // ============================================================
@@ -6559,202 +6366,7 @@
   });
 
   // ============================================================
-  // 🔤 초성퀴즈 — 상태
-  // ============================================================
-  var quizSeen = store.get('pg_quiz_seen', []);
-  if (!Array.isArray(quizSeen)) quizSeen = [];
-  var quizCat = store.getS('pg_quiz_cat', 'all');
-  var quizCurrentId = store.getS('pg_quiz_cur', null);
-  var quizScore = store.getS('pg_quiz_score', { hit: 0, pass: 0 });
-  if (!quizScore || typeof quizScore !== 'object') quizScore = { hit: 0, pass: 0 };
-  var quizPreset = store.getS('pg_quiz_preset', 60);
-  if ([30, 60, 90].indexOf(quizPreset) === -1) quizPreset = 60;
-  var quizTimer = store.getS('pg_quiz_timer', null);
-  if (!quizTimer || typeof quizTimer.total !== 'number' || typeof quizTimer.left !== 'number') {
-    quizTimer = { total: quizPreset, left: quizPreset, endAt: null, running: false };
-  }
-  if (quizTimer.running && quizTimer.endAt) {
-    quizTimer.left = Math.max(0, Math.ceil((quizTimer.endAt - Date.now()) / 1000));
-    if (quizTimer.left <= 0) { quizTimer.running = false; quizTimer.endAt = null; }
-  }
-  var quizHintShown = false;
-  var quizAnswerShown = false;
-
-  function quizCatInfo() {
-    return [{ id: 'all', name: '전체', emoji: '✨' }].concat(QUIZ_CATS);
-  }
-  function quizCatLabel(id) {
-    var list = quizCatInfo();
-    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
-    return '전체';
-  }
-  function quizPool(catId) {
-    if (catId === 'all') return QUIZ_QUESTIONS;
-    return QUIZ_QUESTIONS.filter(function (q) { return q.cat === catId; });
-  }
-  function quizFind(id) {
-    for (var i = 0; i < QUIZ_QUESTIONS.length; i++) if (QUIZ_QUESTIONS[i].id === id) return QUIZ_QUESTIONS[i];
-    return null;
-  }
-  if (!quizCatInfo().some(function (c) { return c.id === quizCat; })) quizCat = 'all';
-
-  function renderQuizCats() {
-    var html = '';
-    var cats = quizCatInfo();
-    for (var i = 0; i < cats.length; i++) {
-      var c = cats[i];
-      var count = c.id === 'all' ? QUIZ_QUESTIONS.length : QUIZ_QUESTIONS.filter(function (q) { return q.cat === c.id; }).length;
-      var on = c.id === quizCat;
-      html += '<button class="filter-chip' + (on ? ' active' : '') + '" type="button" data-quiz-cat="' + c.id + '" role="tab" aria-selected="' + on + '">' +
-        '<span aria-hidden="true">' + c.emoji + '</span><span>' + esc(c.name) + '</span><span class="filter-count">' + count + '</span>' +
-        '</button>';
-    }
-    $('quiz-cats').innerHTML = html;
-  }
-
-  function pickQuizQuestion(catId) {
-    var pool = quizPool(catId);
-    if (!pool.length) return null;
-    var avoid = quizCurrentId;
-    var cands = pool.filter(function (q) { return q.id !== avoid && quizSeen.indexOf(q.id) === -1; });
-    if (!cands.length) {
-      var ids = {};
-      for (var i = 0; i < pool.length; i++) ids[pool[i].id] = true;
-      quizSeen = quizSeen.filter(function (id) { return !ids[id]; });
-      store.set('pg_quiz_seen', quizSeen);
-      cands = pool.filter(function (q) { return q.id !== avoid; });
-      if (!cands.length) cands = pool;
-    }
-    return cands[randInt(cands.length)];
-  }
-
-  function showQuizQuestion(q) {
-    quizCurrentId = q ? q.id : null;
-    store.setS('pg_quiz_cur', quizCurrentId);
-    if (q && quizSeen.indexOf(q.id) === -1) {
-      quizSeen.push(q.id);
-      store.set('pg_quiz_seen', quizSeen);
-    }
-    quizHintShown = false;
-    quizAnswerShown = false;
-    quizTimer = { total: quizPreset, left: quizPreset, endAt: null, running: false };
-    store.setS('pg_quiz_timer', quizTimer);
-    renderQuiz();
-  }
-
-  function renderQuizTimer() {
-    if (!quizTimer) return;
-    var fig = $('quiz-timer');
-    fig.className = 'hero-figure';
-    if (quizTimer.left <= 0) fig.classList.add('timeup');
-    else if (quizTimer.running && quizTimer.left <= 10) fig.classList.add('urgent');
-    fig.textContent = fmtTime(quizTimer.left);
-    var sub = $('quiz-hero-sub');
-    if (quizTimer.running) sub.textContent = '초성을 보고 정답을 맞혀 보세요!';
-    else if (quizTimer.left <= 0) sub.textContent = '⏰ 시간 종료! 정답을 확인해 보세요.';
-    else sub.textContent = '타이머를 시작하고 초성을 풀어 보세요!';
-    var tgl = $('quiz-timer-toggle');
-    if (quizTimer.running) tgl.textContent = '⏸ 일시정지';
-    else if (quizTimer.left <= 0) tgl.textContent = '▶ 다시 시작';
-    else if (quizTimer.left < quizTimer.total) tgl.textContent = '▶ 계속하기';
-    else tgl.textContent = '▶ 타이머 시작';
-  }
-
-  function renderQuiz() {
-    renderQuizCats();
-    var q = quizFind(quizCurrentId);
-    if (!q) return;
-    $('quiz-hero-label').textContent = '🔤 초성퀴즈 · ' + quizCatLabel(quizCat);
-    $('quiz-chosung').textContent = chosungOf(q.answer).split('').join(' ');
-    var hintEl = $('quiz-hint');
-    hintEl.hidden = !quizHintShown;
-    if (quizHintShown) hintEl.textContent = '💡 ' + q.hint;
-    $('quiz-hint-btn').textContent = quizHintShown ? '💡 힌트 숨기기' : '💡 힌트 보기';
-    $('quiz-answer').hidden = !quizAnswerShown;
-    $('quiz-answer-word').textContent = q.answer;
-    $('quiz-answer-btn').textContent = quizAnswerShown ? '🙈 정답 숨기기' : '👁️ 정답 공개';
-    var tabs = document.querySelectorAll('#quiz-time-tabs .seg-tab');
-    for (var i = 0; i < tabs.length; i++) {
-      var on = Number(tabs[i].dataset.quizSec) === quizTimer.total;
-      tabs[i].classList.toggle('active', on);
-      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
-    }
-    $('quiz-score').textContent = '맞힘 ' + (quizScore.hit || 0) + ' · 넘김 ' + (quizScore.pass || 0);
-    renderQuizTimer();
-  }
-
-  $('quiz-hint-btn').addEventListener('click', function () {
-    quizHintShown = !quizHintShown;
-    renderQuiz();
-  });
-  $('quiz-answer-btn').addEventListener('click', function () {
-    quizAnswerShown = !quizAnswerShown;
-    renderQuiz();
-  });
-  $('quiz-timer-toggle').addEventListener('click', function () {
-    if (quizTimer.running) {
-      quizTimer.left = Math.max(0, Math.ceil((quizTimer.endAt - Date.now()) / 1000));
-      quizTimer.running = false;
-      quizTimer.endAt = null;
-    } else {
-      if (quizTimer.left <= 0) quizTimer.left = quizTimer.total;
-      quizTimer.running = true;
-      quizTimer.endAt = Date.now() + quizTimer.left * 1000;
-    }
-    store.setS('pg_quiz_timer', quizTimer);
-    renderQuizTimer();
-  });
-  $('quiz-timer-reset').addEventListener('click', function () {
-    quizTimer = { total: quizTimer.total, left: quizTimer.total, endAt: null, running: false };
-    store.setS('pg_quiz_timer', quizTimer);
-    renderQuizTimer();
-  });
-  (function bindQuizTimeTabs() {
-    var tabs = document.querySelectorAll('#quiz-time-tabs .seg-tab');
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].addEventListener('click', function () {
-        var sec = Number(this.dataset.quizSec);
-        if ([30, 60, 90].indexOf(sec) === -1) sec = 60;
-        quizPreset = sec;
-        store.setS('pg_quiz_preset', quizPreset);
-        quizTimer = { total: sec, left: sec, endAt: null, running: false };
-        store.setS('pg_quiz_timer', quizTimer);
-        renderQuiz();
-      });
-    }
-  })();
-  $('quiz-cats').addEventListener('click', function (e) {
-    var btn = e.target.closest ? e.target.closest('button[data-quiz-cat]') : null;
-    if (!btn) return;
-    var cat = btn.dataset.quizCat;
-    if (cat === quizCat) return;
-    quizCat = cat;
-    store.setS('pg_quiz_cat', quizCat);
-    var q = pickQuizQuestion(quizCat);
-    if (q) showQuizQuestion(q);
-  });
-  function nextQuiz() {
-    var q = pickQuizQuestion(quizCat);
-    if (q) showQuizQuestion(q);
-  }
-  $('quiz-hit').addEventListener('click', function () {
-    quizScore.hit = (quizScore.hit || 0) + 1;
-    store.setS('pg_quiz_score', quizScore);
-    nextQuiz();
-  });
-  $('quiz-next').addEventListener('click', function () {
-    quizScore.pass = (quizScore.pass || 0) + 1;
-    store.setS('pg_quiz_score', quizScore);
-    nextQuiz();
-  });
-  $('quiz-score-reset').addEventListener('click', function () {
-    quizScore = { hit: 0, pass: 0 };
-    store.setS('pg_quiz_score', quizScore);
-    $('quiz-score').textContent = '맞힘 0 · 넘김 0';
-  });
-
-  // ============================================================
-  // 타이머 공통 틱 (라이어 토론 + 초성퀴즈)
+  // 타이머 공통 틱 (라이어 토론)
   // ============================================================
   function tickTimers() {
     if (round && round.phase === 'discuss' && round.timer && round.timer.running && round.timer.endAt) {
@@ -6766,39 +6378,12 @@
         updateLiarTimerUI();
       }
     }
-    if (quizTimer && quizTimer.running && quizTimer.endAt) {
-      var qLeft = Math.max(0, Math.ceil((quizTimer.endAt - Date.now()) / 1000));
-      if (qLeft !== quizTimer.left) {
-        quizTimer.left = qLeft;
-        if (qLeft <= 0) { quizTimer.running = false; quizTimer.endAt = null; store.setS('pg_quiz_timer', quizTimer); }
-        renderQuizTimer();
-      }
-    }
   }
   setInterval(tickTimers, 250);
 
   // ============================================================
   // 초기화 (모드 탭 전환은 첫 번째 스크립트의 APP_LIST · applyApp이 담당)
   // ============================================================
-
-  // 초성퀴즈 초기화
-  (function initQuiz() {
-    var q = quizFind(quizCurrentId);
-    var pool = quizPool(quizCat);
-    var inPool = false;
-    if (q) {
-      for (var i = 0; i < pool.length; i++) if (pool[i].id === q.id) { inPool = true; break; }
-    }
-    if (!q || !inPool) {
-      var nq = pickQuizQuestion(quizCat);
-      if (nq) showQuizQuestion(nq);
-      else renderQuiz();
-    } else {
-      quizHintShown = false;
-      quizAnswerShown = false;
-      renderQuiz();
-    }
-  })();
 
   renderLiar();
 })();
@@ -10177,10 +9762,689 @@
   })();
 
   // ---------------------------------------------------------------------
+  //  ⚫ 오목 — 15×15, AI 대전(쉬움·보통·어려움) / 2인 대전, 무르기, 전적
+  // ---------------------------------------------------------------------
+  const OMOK_SIZE = 15;
+  const OMOK_CELLS = OMOK_SIZE * OMOK_SIZE;
+  const OMOK_KEYS = {
+    mode: 'mr_omok_mode', diff: 'mr_omok_diff', color: 'mr_omok_color',
+    tap: 'mr_omok_confirm', stats: 'mr_omok_stats'
+  };
+  const OMOK_DIFF_LABEL = { easy: '쉬움', normal: '보통', hard: '어려움' };
+  const OMOK_DIRS = [[1, 0], [0, 1], [1, 1], [1, -1]];
+  const OMOK_SCORE = { FIVE: 10000000, OPEN4: 1000000, FOUR: 50000, OPEN3: 10000, THREE: 300, TWO: 30 };
+  const OMOK_OPEN3 = ['001110', '011100', '010110', '011010'];
+  const OMOK_STAR_IDX = (function () {
+    const s = {};
+    [[3, 3], [11, 3], [7, 7], [3, 11], [11, 11]].forEach(function (p) { s[p[1] * OMOK_SIZE + p[0]] = true; });
+    return s;
+  })();
+  const omokLineBuf = new Array(11);
+  let omok = null;
+  let omokAITimer = null;
+  let omokStats = null;
+
+  function omokPref(key, fallback) {
+    try { const v = localStorage.getItem(key); return v === null ? fallback : v; } catch (e) { return fallback; }
+  }
+  function omokSavePref(key, value) {
+    try { localStorage.setItem(key, String(value)); } catch (e) {}
+  }
+  function omokRandInt(n) { return Math.floor(Math.random() * n); }
+
+  function omokWinLine(board, idx, color) {
+    const x0 = idx % OMOK_SIZE;
+    const y0 = (idx / OMOK_SIZE) | 0;
+    for (let d = 0; d < 4; d++) {
+      const dx = OMOK_DIRS[d][0], dy = OMOK_DIRS[d][1];
+      const fwd = [], back = [];
+      for (let k = 1; k < OMOK_SIZE; k++) {
+        const nx = x0 + dx * k, ny = y0 + dy * k;
+        if (nx < 0 || nx >= OMOK_SIZE || ny < 0 || ny >= OMOK_SIZE) break;
+        if (board[ny * OMOK_SIZE + nx] !== color) break;
+        fwd.push(ny * OMOK_SIZE + nx);
+      }
+      for (let k = 1; k < OMOK_SIZE; k++) {
+        const nx = x0 - dx * k, ny = y0 - dy * k;
+        if (nx < 0 || nx >= OMOK_SIZE || ny < 0 || ny >= OMOK_SIZE) break;
+        if (board[ny * OMOK_SIZE + nx] !== color) break;
+        back.push(ny * OMOK_SIZE + nx);
+      }
+      if (back.length + fwd.length + 1 >= 5) return back.reverse().concat([idx], fwd);
+    }
+    return null;
+  }
+
+  // idx에 color 돌을 놓았을 때의 위협 점수 (4방향 패턴 합산)
+  function omokEvalPoint(board, idx, color) {
+    const x0 = idx % OMOK_SIZE;
+    const y0 = (idx / OMOK_SIZE) | 0;
+    let total = 0;
+    for (let d = 0; d < 4; d++) {
+      const dx = OMOK_DIRS[d][0], dy = OMOK_DIRS[d][1];
+      for (let k = -5; k <= 5; k++) {
+        if (k === 0) { omokLineBuf[k + 5] = 1; continue; }
+        const nx = x0 + dx * k, ny = y0 + dy * k;
+        if (nx < 0 || nx >= OMOK_SIZE || ny < 0 || ny >= OMOK_SIZE) { omokLineBuf[k + 5] = 2; continue; }
+        const v = board[ny * OMOK_SIZE + nx];
+        omokLineBuf[k + 5] = v === 0 ? 0 : (v === color ? 1 : 2);
+      }
+      let win4 = 0, win3 = 0, win2 = 0;
+      let five = false;
+      for (let s = 1; s <= 5; s++) {
+        let c1 = 0, c2 = 0;
+        for (let j = 0; j < 5; j++) {
+          const v = omokLineBuf[s + j];
+          if (v === 1) c1++; else if (v === 2) c2++;
+        }
+        if (c2 > 0) continue;
+        if (c1 === 5) { five = true; break; }
+        if (c1 === 4) win4++;
+        else if (c1 === 3) win3++;
+        else if (c1 === 2) win2++;
+      }
+      if (five) return OMOK_SCORE.FIVE;
+      if (win4 >= 2) { total += OMOK_SCORE.OPEN4; continue; }
+      if (win4 === 1) { total += OMOK_SCORE.FOUR; continue; }
+      let open3 = false;
+      for (let s = 0; s <= 5 && !open3; s++) {
+        for (let p = 0; p < OMOK_OPEN3.length; p++) {
+          const pat = OMOK_OPEN3[p];
+          let ok = true;
+          for (let j = 0; j < 6; j++) {
+            if (omokLineBuf[s + j] !== pat.charCodeAt(j) - 48) { ok = false; break; }
+          }
+          if (ok) { open3 = true; break; }
+        }
+      }
+      total += (open3 ? OMOK_SCORE.OPEN3 : 0) + win3 * OMOK_SCORE.THREE + win2 * OMOK_SCORE.TWO;
+    }
+    return total;
+  }
+
+  function omokNeighbors(board, radius) {
+    const r = radius || 2;
+    let stones = 0;
+    for (let i = 0; i < OMOK_CELLS; i++) if (board[i]) stones++;
+    if (!stones) return [112]; // 가운데 (7,7)
+    const mark = new Uint8Array(OMOK_CELLS);
+    for (let i = 0; i < OMOK_CELLS; i++) {
+      if (!board[i]) continue;
+      const x = i % OMOK_SIZE, y = (i / OMOK_SIZE) | 0;
+      const y1 = Math.max(0, y - r), y2 = Math.min(OMOK_SIZE - 1, y + r);
+      const x1 = Math.max(0, x - r), x2 = Math.min(OMOK_SIZE - 1, x + r);
+      for (let ny = y1; ny <= y2; ny++) {
+        for (let nx = x1; nx <= x2; nx++) {
+          const ni = ny * OMOK_SIZE + nx;
+          if (!board[ni]) mark[ni] = 1;
+        }
+      }
+    }
+    const out = [];
+    for (let i = 0; i < OMOK_CELLS; i++) if (mark[i]) out.push(i);
+    return out;
+  }
+
+  function omokFallbackMove(board) {
+    for (let i = 0; i < OMOK_CELLS; i++) if (!board[i]) return i;
+    return -1;
+  }
+
+  function omokScoredMoves(board, me, opp) {
+    const cands = omokNeighbors(board, 2);
+    const list = [];
+    for (let i = 0; i < cands.length; i++) {
+      const idx = cands[i];
+      const atk = omokEvalPoint(board, idx, me);
+      const def = omokEvalPoint(board, idx, opp);
+      list.push({ idx: idx, atk: atk, def: def, s: atk + def * 0.9 });
+    }
+    list.sort(function (a, b) { return b.s - a.s || b.atk - a.atk; });
+    return list;
+  }
+
+  // 쉬움: 3·4 막기/만들기 중심 + 가끔 다른 후보를 고르는 가벼운 실수
+  function omokPickEasy(board, me, opp) {
+    const list = omokScoredMoves(board, me, opp);
+    if (!list.length) return omokFallbackMove(board);
+    for (let i = 0; i < list.length; i++) if (list[i].atk >= OMOK_SCORE.FIVE) return list[i].idx;
+    let block = null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].def >= OMOK_SCORE.FIVE && (!block || list[i].atk > block.atk)) block = list[i];
+    }
+    if (block) return block.idx;
+    const scored = [];
+    for (let i = 0; i < list.length; i++) scored.push({ idx: list[i].idx, s: list[i].atk + list[i].def * 0.7 });
+    scored.sort(function (a, b) { return b.s - a.s; });
+    const roll = Math.random();
+    if (roll < 0.55) return scored[0].idx;
+    if (roll < 0.8) return scored[omokRandInt(Math.min(3, scored.length))].idx;
+    return scored[omokRandInt(Math.min(7, scored.length))].idx;
+  }
+
+  // 보통: 공격·수비 패턴 가중치 평가
+  function omokPickNormal(board, me, opp) {
+    const list = omokScoredMoves(board, me, opp);
+    if (!list.length) return omokFallbackMove(board);
+    for (let i = 0; i < list.length; i++) if (list[i].atk >= OMOK_SCORE.FIVE) return list[i].idx;
+    let top = -1;
+    for (let i = 0; i < list.length; i++) {
+      const v = list[i].atk + list[i].def * 0.92;
+      if (v > top) top = v;
+    }
+    const pool = [];
+    for (let i = 0; i < list.length; i++) {
+      const v = list[i].atk + list[i].def * 0.92;
+      if (v >= top * 0.96) pool.push(list[i].idx);
+    }
+    return pool[omokRandInt(pool.length)];
+  }
+
+  // 어려움: 즉시 승리·차단 + 확정급 공격 + 상위 후보 2수 앞 탐색(내 수 → 상대 최선 응수 → 내 후속 가치)
+  function omokPickHard(board, me, opp) {
+    const list = omokScoredMoves(board, me, opp);
+    if (!list.length) return omokFallbackMove(board);
+    for (let i = 0; i < list.length; i++) if (list[i].atk >= OMOK_SCORE.FIVE) return list[i].idx;
+    let block = null;
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].def >= OMOK_SCORE.FIVE && (!block || list[i].atk > block.atk)) block = list[i];
+    }
+    if (block) return block.idx;
+    let force = null;
+    for (let i = 0; i < list.length; i++) {
+      const m = list[i];
+      if (m.atk >= OMOK_SCORE.OPEN4) {
+        if (!force || m.atk > force.atk || (m.atk === force.atk && m.def > force.def)) force = m;
+      }
+    }
+    if (force) return force.idx;
+
+    const top = list.slice(0, Math.min(10, list.length));
+    let bestIdx = top[0].idx;
+    let bestVal = -Infinity;
+    for (let ti = 0; ti < top.length; ti++) {
+      const c = top[ti];
+      const b2 = board.slice();
+      b2[c.idx] = me;
+      const oc = omokNeighbors(b2, 2);
+      let oppBestIdx = -1, oppBestScore = -1, oppBestAtk = 0;
+      let oppWinNow = false;
+      for (let oi = 0; oi < oc.length; oi++) {
+        const o = oc[oi];
+        const oAtk = omokEvalPoint(b2, o, opp);
+        if (oAtk >= OMOK_SCORE.FIVE) { oppWinNow = true; break; }
+        const oDef = omokEvalPoint(b2, o, me);
+        const os = oAtk + oDef * 0.9;
+        if (os > oppBestScore) { oppBestScore = os; oppBestIdx = o; oppBestAtk = oAtk; }
+      }
+      if (oppWinNow) continue;
+      const b3 = b2.slice();
+      if (oppBestIdx >= 0) b3[oppBestIdx] = opp;
+      let myFollow = 0;
+      const mc = omokNeighbors(b3, 2);
+      for (let mi = 0; mi < mc.length; mi++) {
+        const mAtk = omokEvalPoint(b3, mc[mi], me);
+        if (mAtk > myFollow) myFollow = mAtk;
+      }
+      let followVal = myFollow;
+      if (myFollow >= OMOK_SCORE.FIVE) followVal = 5000000;
+      else if (myFollow >= OMOK_SCORE.OPEN4) followVal = 400000;
+      const val = c.atk * 0.35 + c.def * 0.9 + followVal * 0.9 - oppBestAtk * 0.35;
+      if (val > bestVal) { bestVal = val; bestIdx = c.idx; }
+    }
+    return bestIdx;
+  }
+
+  function omokPickAIMove(board, me, opp, level) {
+    if (level === 'easy') return omokPickEasy(board, me, opp);
+    if (level === 'hard') return omokPickHard(board, me, opp);
+    return omokPickNormal(board, me, opp);
+  }
+
+  // ---------- 전적 ----------
+  function omokDefaultStats() {
+    return {
+      ai: { easy: { win: 0, lose: 0, draw: 0 }, normal: { win: 0, lose: 0, draw: 0 }, hard: { win: 0, lose: 0, draw: 0 } },
+      pvp: { black: 0, white: 0, draw: 0 }
+    };
+  }
+  function omokLoadStats() {
+    const out = omokDefaultStats();
+    try {
+      const raw = localStorage.getItem(OMOK_KEYS.stats);
+      if (!raw) return out;
+      const o = JSON.parse(raw);
+      if (o && typeof o === 'object') {
+        if (o.ai && typeof o.ai === 'object') {
+          ['easy', 'normal', 'hard'].forEach(function (k) {
+            const s = o.ai[k];
+            if (s && typeof s === 'object') {
+              out.ai[k].win = Math.max(0, parseInt(s.win, 10) || 0);
+              out.ai[k].lose = Math.max(0, parseInt(s.lose, 10) || 0);
+              out.ai[k].draw = Math.max(0, parseInt(s.draw, 10) || 0);
+            }
+          });
+        }
+        if (o.pvp && typeof o.pvp === 'object') {
+          out.pvp.black = Math.max(0, parseInt(o.pvp.black, 10) || 0);
+          out.pvp.white = Math.max(0, parseInt(o.pvp.white, 10) || 0);
+          out.pvp.draw = Math.max(0, parseInt(o.pvp.draw, 10) || 0);
+        }
+      }
+    } catch (e) {}
+    return out;
+  }
+  function omokSaveStats() {
+    try { localStorage.setItem(OMOK_KEYS.stats, JSON.stringify(omokStats)); } catch (e) {}
+  }
+
+  // ---------- 상태 ----------
+  function omokCreateState() {
+    const modeSaved = omokPref(OMOK_KEYS.mode, 'ai');
+    const diffSaved = omokPref(OMOK_KEYS.diff, 'normal');
+    const colorSaved = omokPref(OMOK_KEYS.color, '1');
+    const tapSaved = omokPref(OMOK_KEYS.tap, '1');
+    return {
+      board: new Array(OMOK_CELLS).fill(0),
+      moves: [], lastIdx: -1, turn: 1,
+      over: false, winner: null, winLine: null,
+      preview: -1, busy: false,
+      mode: modeSaved === 'pvp' ? 'pvp' : 'ai',
+      difficulty: OMOK_DIFF_LABEL[diffSaved] ? diffSaved : 'normal',
+      humanColor: colorSaved === '2' ? 2 : 1,
+      confirmTap: tapSaved !== '0',
+      record: null
+    };
+  }
+
+  function omokRecordResult() {
+    const st = omok;
+    if (st.record) return;
+    if (st.mode === 'ai') {
+      const out = st.winner === 0 ? 'draw' : (st.winner === st.humanColor ? 'win' : 'lose');
+      omokStats.ai[st.difficulty][out]++;
+      st.record = { mode: 'ai', diff: st.difficulty, out: out };
+    } else {
+      const out = st.winner === 1 ? 'black' : (st.winner === 2 ? 'white' : 'draw');
+      omokStats.pvp[out]++;
+      st.record = { mode: 'pvp', out: out };
+    }
+    omokSaveStats();
+  }
+  function omokRevertRecord() {
+    const st = omok;
+    const r = st.record;
+    if (!r) return;
+    if (r.mode === 'ai') {
+      const s = omokStats.ai[r.diff];
+      if (s && s[r.out] > 0) s[r.out]--;
+    } else if (r.mode === 'pvp') {
+      if (omokStats.pvp[r.out] > 0) omokStats.pvp[r.out]--;
+    }
+    st.record = null;
+    omokSaveStats();
+  }
+
+  function omokClearAITimer() {
+    if (omokAITimer) { clearTimeout(omokAITimer); omokAITimer = null; }
+  }
+
+  function omokScheduleAI(delay) {
+    const st = omok;
+    if (!st || st.mode !== 'ai' || st.over) return;
+    if (st.turn === st.humanColor) { st.busy = false; return; }
+    if (st.busy && omokAITimer) return;
+    st.busy = true;
+    omokClearAITimer();
+    omokAITimer = setTimeout(function () {
+      omokAITimer = null;
+      const cur = omok;
+      if (!cur || cur.mode !== 'ai' || cur.over || cur.turn === cur.humanColor) {
+        if (cur) cur.busy = false;
+        omokRender();
+        return;
+      }
+      const aiColor = 3 - cur.humanColor;
+      const idx = omokPickAIMove(cur.board, aiColor, cur.humanColor, cur.difficulty);
+      cur.busy = false;
+      if (idx >= 0 && cur.board[idx] === 0) omokPlaceAt(idx);
+      else omokRender();
+    }, delay);
+  }
+
+  function omokNewGame() {
+    const st = omok;
+    omokClearAITimer();
+    st.board = new Array(OMOK_CELLS).fill(0);
+    st.moves = [];
+    st.lastIdx = -1;
+    st.turn = 1;
+    st.over = false;
+    st.winner = null;
+    st.winLine = null;
+    st.preview = -1;
+    st.busy = false;
+    st.record = null;
+    omokScheduleAI(260);
+    omokRender();
+  }
+
+  function omokPlaceAt(idx) {
+    const st = omok;
+    if (!st || st.over || st.busy) return false;
+    if (idx < 0 || idx >= OMOK_CELLS || st.board[idx] !== 0) return false;
+    const color = st.turn;
+    st.board[idx] = color;
+    st.moves.push(idx);
+    st.lastIdx = idx;
+    st.preview = -1;
+    const line = omokWinLine(st.board, idx, color);
+    st.turn = (st.moves.length % 2 === 0) ? 1 : 2;
+    if (line) {
+      st.winLine = line;
+      st.winner = color;
+      st.over = true;
+      omokRecordResult();
+    } else if (st.moves.length === OMOK_CELLS) {
+      st.winLine = null;
+      st.winner = 0;
+      st.over = true;
+      omokRecordResult();
+    } else if (st.mode === 'ai' && st.turn !== st.humanColor) {
+      omokScheduleAI(240);
+    }
+    omokRender();
+    return true;
+  }
+
+  function omokCellTap(idx) {
+    const st = omok;
+    if (!st || st.over || st.busy) return;
+    if (st.mode === 'ai' && st.turn !== st.humanColor) return;
+    if (idx < 0 || idx >= OMOK_CELLS) return;
+    if (st.board[idx] !== 0) {
+      if (st.preview !== -1) { st.preview = -1; omokRender(); }
+      return;
+    }
+    if (st.confirmTap && st.preview !== idx) {
+      st.preview = idx;
+      omokRender();
+      return;
+    }
+    omokPlaceAt(idx);
+  }
+
+  function omokUndo() {
+    const st = omok;
+    if (!st || !st.moves.length) return false;
+    if (st.busy) {
+      if (st.mode === 'ai' && omokAITimer) { omokClearAITimer(); st.busy = false; }
+      else return false;
+    }
+    if (st.over) {
+      omokRevertRecord();
+      st.over = false;
+      st.winner = null;
+      st.winLine = null;
+    }
+    st.preview = -1;
+    if (st.mode === 'ai') {
+      const humanColor = st.humanColor;
+      while (st.moves.length && (((st.moves.length - 1) % 2 === 0) ? 1 : 2) !== humanColor) {
+        const p = st.moves.pop();
+        st.board[p] = 0;
+      }
+      if (st.moves.length) {
+        const p = st.moves.pop();
+        st.board[p] = 0;
+      }
+    } else {
+      const p = st.moves.pop();
+      st.board[p] = 0;
+    }
+    st.lastIdx = st.moves.length ? st.moves[st.moves.length - 1] : -1;
+    st.turn = (st.moves.length % 2 === 0) ? 1 : 2;
+    if (st.mode === 'ai' && st.turn !== st.humanColor) omokScheduleAI(240);
+    omokRender();
+    return true;
+  }
+
+  // ---------- 렌더 ----------
+  function omokRenderBoard() {
+    const el = $('omok-board');
+    if (!el) return;
+    const st = omok;
+    let html = '';
+    for (let i = 0; i < OMOK_CELLS; i++) {
+      const v = st.board[i];
+      let cls = 'omok-cell';
+      if (OMOK_STAR_IDX[i]) cls += ' star';
+      if (v === 1) cls += ' black';
+      else if (v === 2) cls += ' white';
+      if (i === st.lastIdx) cls += ' last';
+      if (st.winLine && st.winLine.indexOf(i) >= 0) cls += ' win';
+      if (i === st.preview) cls += st.turn === 1 ? ' preview-black' : ' preview-white';
+      const col = (i % OMOK_SIZE) + 1, row = ((i / OMOK_SIZE) | 0) + 1;
+      const cellName = v === 1 ? '흑돌' : v === 2 ? '백돌' : (i === st.preview ? '착수 미리보기' : '빈칸');
+      html += '<button class="' + cls + '" type="button" role="gridcell" data-omok-idx="' + i + '" aria-label="' + row + '행 ' + col + '열 ' + cellName + '"></button>';
+    }
+    el.innerHTML = html;
+  }
+
+  function omokRenderControls() {
+    const st = omok;
+    const modeEl = $('omok-mode-tabs');
+    if (modeEl) {
+      modeEl.innerHTML =
+        '<button class="seg-tab' + (st.mode === 'ai' ? ' active' : '') + '" type="button" role="tab" data-omok-mode="ai" aria-selected="' + (st.mode === 'ai') + '">🤖 AI 대전</button>' +
+        '<button class="seg-tab' + (st.mode === 'pvp' ? ' active' : '') + '" type="button" role="tab" data-omok-mode="pvp" aria-selected="' + (st.mode === 'pvp') + '">👥 2인 대전</button>';
+    }
+    const diffEl = $('omok-diff-tabs');
+    if (diffEl) {
+      diffEl.hidden = st.mode !== 'ai';
+      let h = '';
+      ['easy', 'normal', 'hard'].forEach(function (k) {
+        const on = st.difficulty === k;
+        h += '<button class="seg-tab' + (on ? ' active' : '') + '" type="button" role="tab" data-omok-diff="' + k + '" aria-selected="' + on + '">' + OMOK_DIFF_LABEL[k] + '</button>';
+      });
+      diffEl.innerHTML = h;
+    }
+    const colorEl = $('omok-color-tabs');
+    if (colorEl) {
+      colorEl.hidden = st.mode !== 'ai';
+      colorEl.innerHTML =
+        '<button class="seg-tab' + (st.humanColor === 1 ? ' active' : '') + '" type="button" role="tab" data-omok-color="1" aria-selected="' + (st.humanColor === 1) + '">⚫ 흑 (선공)</button>' +
+        '<button class="seg-tab' + (st.humanColor === 2 ? ' active' : '') + '" type="button" role="tab" data-omok-color="2" aria-selected="' + (st.humanColor === 2) + '">⚪ 백 (후공)</button>';
+    }
+    const tapBtn = $('omok-tap-toggle');
+    if (tapBtn) {
+      tapBtn.textContent = '👆 미리보기 후 착수: ' + (st.confirmTap ? '켬' : '끔');
+      tapBtn.setAttribute('aria-pressed', st.confirmTap ? 'true' : 'false');
+    }
+    const undoBtn = $('omok-undo');
+    if (undoBtn) undoBtn.disabled = st.moves.length === 0;
+  }
+
+  function omokRenderStats() {
+    const st = omok;
+    const rec = $('omok-records');
+    if (rec) {
+      let h = '';
+      ['easy', 'normal', 'hard'].forEach(function (k) {
+        const s = omokStats.ai[k];
+        const on = st.mode === 'ai' && st.difficulty === k;
+        const txt = s.win + '승 ' + s.lose + '패' + (s.draw ? ' ' + s.draw + '무' : '');
+        h += '<div class="omok-rec' + (on ? ' on' : '') + '"><span class="omok-rec-name">🤖 ' + OMOK_DIFF_LABEL[k] + '</span><span class="omok-rec-val">' + txt + '</span></div>';
+      });
+      const p = omokStats.pvp;
+      h += '<div class="omok-rec' + (st.mode === 'pvp' ? ' on' : '') + '"><span class="omok-rec-name">👥 2인 대전</span><span class="omok-rec-val">흑 ' + p.black + '승 · 백 ' + p.white + '승' + (p.draw ? ' · 무 ' + p.draw : '') + '</span></div>';
+      rec.innerHTML = h;
+    }
+    const n1 = $('omok-stat-1'), n2 = $('omok-stat-2'), n3 = $('omok-stat-3');
+    const c1 = $('omok-stat-cap-1'), c2 = $('omok-stat-cap-2'), c3 = $('omok-stat-cap-3');
+    if (!n1) return;
+    if (st.mode === 'ai') {
+      const s = omokStats.ai[st.difficulty];
+      const played = s.win + s.lose;
+      n1.textContent = String(s.win);
+      n2.textContent = String(s.lose);
+      n3.textContent = played ? Math.round((s.win / played) * 100) + '%' : '—';
+      if (c1) c1.textContent = '승';
+      if (c2) c2.textContent = '패';
+      if (c3) c3.textContent = '승률';
+    } else {
+      n1.textContent = String(omokStats.pvp.black);
+      n2.textContent = String(omokStats.pvp.white);
+      n3.textContent = String(omokStats.pvp.draw);
+      if (c1) c1.textContent = '흑 승';
+      if (c2) c2.textContent = '백 승';
+      if (c3) c3.textContent = '무승부';
+    }
+  }
+
+  function omokRenderHero() {
+    const st = omok;
+    const label = $('omok-hero-label');
+    const fig = $('omok-hero-figure');
+    const sub = $('omok-hero-sub');
+    if (label) {
+      label.textContent = st.mode === 'ai'
+        ? '⚫ 오목 · 🤖 AI 대전 · ' + OMOK_DIFF_LABEL[st.difficulty]
+        : '⚫ 오목 · 👥 2인 대전';
+    }
+    if (!fig) return;
+    let figText, subText;
+    if (st.over) {
+      if (st.mode === 'ai') {
+        if (st.winner === 0) { figText = '🤝 무승부'; subText = '판이 가득 찼어요. 새 게임으로 한 판 더!'; }
+        else if (st.winner === st.humanColor) { figText = '🎉 승리!'; subText = '전적에 승리가 기록됐어요. 새 게임으로 한 판 더!'; }
+        else { figText = '😵 패배'; subText = '아쉬워요! 무르기로 되돌리거나 새 게임으로 다시 도전해 보세요.'; }
+      } else if (st.winner === 1) {
+        figText = '⚫ 흑 승리!'; subText = '흑 승리가 전적에 기록됐어요.';
+      } else if (st.winner === 2) {
+        figText = '⚪ 백 승리!'; subText = '백 승리가 전적에 기록됐어요.';
+      } else {
+        figText = '🤝 무승부'; subText = '판이 가득 찼어요.';
+      }
+    } else if (st.busy || (st.mode === 'ai' && st.turn !== st.humanColor)) {
+      figText = '🤖 생각 중…';
+      subText = 'AI가 다음 수를 고르고 있어요.';
+    } else if (st.mode === 'ai') {
+      figText = '내 차례 · ' + (st.turn === 1 ? '⚫ 흑' : '⚪ 백');
+      subText = st.confirmTap ? '교차점을 누르면 미리보기가 뜨고, 같은 곳을 한 번 더 누르면 착수해요.' : '교차점을 누르면 바로 착수해요.';
+    } else {
+      figText = (st.turn === 1 ? '⚫ 흑' : '⚪ 백') + ' 차례';
+      subText = st.confirmTap ? '교차점을 누르면 미리보기가 뜨고, 같은 곳을 한 번 더 누르면 착수해요.' : '교차점을 누르면 바로 착수해요.';
+    }
+    fig.textContent = figText;
+    if (sub) sub.textContent = subText;
+  }
+
+  function omokRender() {
+    if (!omok) return;
+    omokRenderBoard();
+    omokRenderControls();
+    omokRenderStats();
+    omokRenderHero();
+  }
+
+  // ---------- 초기화 & 이벤트 ----------
+  function omokInit() {
+    omok = omokCreateState();
+    omokStats = omokLoadStats();
+
+    const boardEl = $('omok-board');
+    if (boardEl) {
+      boardEl.addEventListener('click', function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-omok-idx]') : null;
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.omokIdx, 10);
+        if (isFinite(idx)) omokCellTap(idx);
+      });
+    }
+    const modeEl = $('omok-mode-tabs');
+    if (modeEl) {
+      modeEl.addEventListener('click', function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-omok-mode]') : null;
+        if (!btn) return;
+        const mode = btn.dataset.omokMode === 'pvp' ? 'pvp' : 'ai';
+        if (mode === omok.mode) return;
+        omok.mode = mode;
+        omokSavePref(OMOK_KEYS.mode, mode);
+        omokNewGame();
+      });
+    }
+    const diffEl = $('omok-diff-tabs');
+    if (diffEl) {
+      diffEl.addEventListener('click', function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-omok-diff]') : null;
+        if (!btn) return;
+        const diff = btn.dataset.omokDiff;
+        if (!OMOK_DIFF_LABEL[diff] || diff === omok.difficulty) return;
+        omok.difficulty = diff;
+        omokSavePref(OMOK_KEYS.diff, diff);
+        omokRender();
+      });
+    }
+    const colorEl = $('omok-color-tabs');
+    if (colorEl) {
+      colorEl.addEventListener('click', function (e) {
+        const btn = e.target && e.target.closest ? e.target.closest('button[data-omok-color]') : null;
+        if (!btn) return;
+        const color = btn.dataset.omokColor === '2' ? 2 : 1;
+        if (color === omok.humanColor) return;
+        omok.humanColor = color;
+        omokSavePref(OMOK_KEYS.color, String(color));
+        omokNewGame();
+      });
+    }
+    const undoBtn = $('omok-undo');
+    if (undoBtn) undoBtn.addEventListener('click', function () { omokUndo(); });
+    const newBtn = $('omok-new');
+    if (newBtn) newBtn.addEventListener('click', function () { omokNewGame(); });
+    const tapBtn = $('omok-tap-toggle');
+    if (tapBtn) tapBtn.addEventListener('click', function () {
+      omok.confirmTap = !omok.confirmTap;
+      omokSavePref(OMOK_KEYS.tap, omok.confirmTap ? '1' : '0');
+      omok.preview = -1;
+      omokRender();
+    });
+    const resetBtn = $('omok-stats-reset');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      omokStats = omokDefaultStats();
+      omokSaveStats();
+      omokRenderStats();
+    });
+
+    omokRender();
+  }
+  omokInit();
+
+  // ---------------------------------------------------------------------
   //  탭 전환 훅 & 스모크 테스트용 노출
   // ---------------------------------------------------------------------
   window.__mrBlackjackEnter = function () { if (bj) bjRender(); };
   window.__mrWordleEnter = function () { if (wd) wdRenderActive(); };
+  window.__mrOmokEnter = function () {
+    if (!omok) return;
+    omokRender();
+    if (omok.mode === 'ai' && !omok.over && omok.turn !== omok.humanColor && !omok.busy) omokScheduleAI(240);
+  };
+  window.__mrOmokTest = {
+    size: OMOK_SIZE,
+    state: function () { return omok; },
+    evalPoint: omokEvalPoint,
+    winLine: omokWinLine,
+    pick: omokPickAIMove,
+    newGame: omokNewGame,
+    place: omokPlaceAt,
+    tap: omokCellTap,
+    undo: omokUndo,
+    stats: function () { return omokStats; },
+    keys: OMOK_KEYS,
+    labels: OMOK_DIFF_LABEL,
+    score: OMOK_SCORE
+  };
   window.__mrBlackjackTest = {
     handValue: bjHandValue, settle: bjSettle, isBlackjack: bjIsBlackjack,
     state: function () { return bj; },
