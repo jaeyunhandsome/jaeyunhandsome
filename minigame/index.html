@@ -2019,6 +2019,11 @@
   /* ===== 🔤 자모 워들 ===== */
   .wd-stage { gap: 12px; }
   .wd-mode-tabs { width: 100%; }
+  .wd-lang-tabs { width: 100%; }
+  .wd-grid.en { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 300px; }
+  .wd-kb.en .wd-key { white-space: nowrap; }
+  .wd-kb.en .wd-key.wide { flex: 1.5 1 0; }
+  .wd-kb.en .wd-key.enter { flex: 1.5 1 0; font-size: clamp(10px, 2.9vw, 12px); letter-spacing: .02em; }
   .wd-stats { font-size: 12.5px; font-weight: 600; color: var(--quiet); text-align: center; }
   .wd-grid {
     display: grid;
@@ -2195,7 +2200,7 @@
     <button class="mode-tab" type="button" data-app="quiz" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>초성퀴즈</span></button>
     <button class="mode-tab" type="button" data-app="arcade" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🕹️</span><span>아케이드</span></button>
     <button class="mode-tab" type="button" data-app="blackjack" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🃏</span><span>블랙잭</span></button>
-    <button class="mode-tab" type="button" data-app="wordle" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>자모 워들</span></button>
+    <button class="mode-tab" type="button" data-app="wordle" role="tab" aria-selected="false"><span class="mode-emoji" aria-hidden="true">🔤</span><span>워들</span></button>
   </div>
 
   <section class="panel" id="panel-roulette" role="tabpanel" aria-label="메뉴 돌림판">
@@ -2726,9 +2731,14 @@
     </div>
   </section>
 
-  <section class="panel" id="panel-wordle" role="tabpanel" aria-label="자모 워들" hidden>
+  <section class="panel" id="panel-wordle" role="tabpanel" aria-label="워들" hidden>
     <div class="stage wd-stage">
-      <div class="seg-tabs sub wd-mode-tabs" role="tablist" aria-label="자모 워들 모드">
+      <div class="seg-tabs sub wd-lang-tabs" role="tablist" aria-label="워들 언어">
+        <button class="seg-tab active" type="button" data-wd-lang="ko" role="tab" aria-selected="true">🇰🇷 자모 (6칸)</button>
+        <button class="seg-tab" type="button" data-wd-lang="en" role="tab" aria-selected="false">🇺🇸 영어 (5글자)</button>
+      </div>
+
+      <div class="seg-tabs sub wd-mode-tabs" role="tablist" aria-label="워들 모드">
         <button class="seg-tab active" type="button" data-wd-mode="daily" role="tab" aria-selected="true">📅 오늘의 단어</button>
         <button class="seg-tab" type="button" data-wd-mode="random" role="tab" aria-selected="false">🎲 무작위</button>
       </div>
@@ -2748,7 +2758,7 @@
       <div class="wd-kb" id="wd-keyboard" role="group" aria-label="두벌식 자모 키보드"></div>
     </div>
 
-    <p class="hint">두벌식 키보드 순서 그대로 자모 6개를 입력해요. 초록은 자리와 자모가 모두 맞음, 노랑은 자리는 다르지만 그 자모가 단어에 있음, 회색은 없음이에요. PC에서는 한글 자모나 영문 두벌식 키, Shift로 쌍자음(ㄲㄸㅃㅆㅉ)을 입력할 수 있어요. ⇧ 쌍 버튼을 누르면 화면 키보드도 쌍자음으로 바뀌어요.</p>
+    <p class="hint" id="wd-hint">두벌식 키보드 순서 그대로 자모 6개를 입력해요. 초록은 자리와 자모가 모두 맞음, 노랑은 자리는 다르지만 그 자모가 단어에 있음, 회색은 없음이에요. PC에서는 한글 자모나 영문 두벌식 키, Shift로 쌍자음(ㄲㄸㅃㅆㅉ)을 입력할 수 있어요. ⇧ 쌍 버튼을 누르면 화면 키보드도 쌍자음으로 바뀌어요.</p>
   </section>
 
 </div>
@@ -9188,8 +9198,152 @@
     {word:"폭식",jamo:['ㅍ','ㅗ','ㄱ','ㅅ','ㅣ','ㄱ']}
   ];
 
+  const WD_EN_WORDS = [
+    'ABOVE', 'ACTOR', 'ADAPT', 'ADMIT', 'ADOPT', 'ADULT', 'AFTER', 'AGAIN', 'AGENT', 'AGREE',
+    'AHEAD', 'ALARM', 'ALBUM', 'ALERT', 'ALIKE', 'ALIVE', 'ALLOW', 'ALONE', 'ALONG', 'ALTER',
+    'AMBER', 'AMONG', 'AMPLE', 'ANGEL', 'ANGER', 'ANGLE', 'ANGRY', 'ANKLE', 'APART', 'APPLE',
+    'APPLY', 'ARENA', 'ARGUE', 'ARISE', 'ARMOR', 'AROMA', 'ARROW', 'ASIDE', 'ASSET', 'ATTIC',
+    'AUDIO', 'AUDIT', 'AVOID', 'AWAKE', 'AWARD', 'AWARE', 'AWFUL', 'AZURE', 'BACON', 'BADGE',
+    'BADLY', 'BAGEL', 'BAKER', 'BASIC', 'BASIN', 'BASIS', 'BATCH', 'BEACH', 'BEARD', 'BEAST',
+    'BEGAN', 'BEGIN', 'BEING', 'BELLY', 'BELOW', 'BENCH', 'BERRY', 'BIRTH', 'BLACK', 'BLADE',
+    'BLAME', 'BLANK', 'BLAST', 'BLAZE', 'BLEED', 'BLEND', 'BLESS', 'BLIND', 'BLINK', 'BLISS',
+    'BLOCK', 'BLOOD', 'BLOOM', 'BLOWN', 'BLUNT', 'BOARD', 'BOAST', 'BONUS', 'BOOST', 'BOOTH',
+    'BOUND', 'BRAIN', 'BRAKE', 'BRAND', 'BRASS', 'BRAVE', 'BREAD', 'BREAK', 'BREED', 'BRICK',
+    'BRIDE', 'BRIEF', 'BRING', 'BRISK', 'BROAD', 'BROKE', 'BROOK', 'BROOM', 'BROTH', 'BROWN',
+    'BRUSH', 'BUDDY', 'BUILD', 'BUILT', 'BUNCH', 'BURNT', 'BURST', 'BUYER', 'CABIN', 'CABLE',
+    'CAMEL', 'CANAL', 'CANDY', 'CANOE', 'CARGO', 'CAROL', 'CARRY', 'CARVE', 'CATCH', 'CAUSE',
+    'CEDAR', 'CHAIN', 'CHAIR', 'CHALK', 'CHAMP', 'CHANT', 'CHAOS', 'CHARM', 'CHART', 'CHASE',
+    'CHEAP', 'CHEAT', 'CHECK', 'CHEEK', 'CHEER', 'CHESS', 'CHEST', 'CHIEF', 'CHILD', 'CHILI',
+    'CHILL', 'CHIMP', 'CHIVE', 'CHOIR', 'CHOSE', 'CHUNK', 'CIDER', 'CIGAR', 'CIVIC', 'CIVIL',
+    'CLAIM', 'CLAMP', 'CLASH', 'CLASP', 'CLASS', 'CLEAN', 'CLEAR', 'CLERK', 'CLICK', 'CLIFF',
+    'CLIMB', 'CLING', 'CLOAK', 'CLOCK', 'CLONE', 'CLOSE', 'CLOTH', 'CLOUD', 'CLOWN', 'CLUMP',
+    'COACH', 'COAST', 'COBRA', 'COCOA', 'COLOR', 'COMET', 'COMFY', 'COMIC', 'COMMA', 'CORAL',
+    'COUCH', 'COUGH', 'COULD', 'COUNT', 'COURT', 'COVER', 'CRAFT', 'CRANE', 'CRASH', 'CRATE',
+    'CRAVE', 'CRAWL', 'CRAZY', 'CREAM', 'CREEK', 'CREEP', 'CREST', 'CRIME', 'CRISP', 'CROSS',
+    'CROWD', 'CROWN', 'CRUDE', 'CRUEL', 'CRUMB', 'CRUSH', 'CRUST', 'CURVE', 'CYCLE', 'DAILY',
+    'DAIRY', 'DAISY', 'DANCE', 'DEALT', 'DEATH', 'DEBUT', 'DECAY', 'DECOR', 'DECOY', 'DELAY',
+    'DELTA', 'DENSE', 'DEPTH', 'DERBY', 'DIARY', 'DIGIT', 'DINER', 'DIRTY', 'DITCH', 'DIVER',
+    'DIZZY', 'DODGE', 'DOING', 'DONOR', 'DONUT', 'DOUBT', 'DOUGH', 'DOZEN', 'DRAFT', 'DRAIN',
+    'DRAMA', 'DRANK', 'DRAWN', 'DREAM', 'DRESS', 'DRIED', 'DRIFT', 'DRILL', 'DRINK', 'DRIVE',
+    'DROVE', 'DROWN', 'DRUNK', 'DRYER', 'DUSTY', 'DWELL', 'DWARF', 'EAGER', 'EAGLE', 'EARLY',
+    'EARTH', 'EASEL', 'EBONY', 'EIGHT', 'ELBOW', 'ELDER', 'ELECT', 'ELITE', 'EMPTY', 'ENEMY',
+    'ENJOY', 'ENTER', 'ENTRY', 'EPOCH', 'EQUAL', 'EQUIP', 'ERASE', 'ERECT', 'ERROR', 'ERUPT',
+    'ESSAY', 'ETHIC', 'EVENT', 'EVERY', 'EXACT', 'EXCEL', 'EXILE', 'EXIST', 'EXTRA', 'FABLE',
+    'FACET', 'FAINT', 'FAIRY', 'FAITH', 'FALSE', 'FANCY', 'FATAL', 'FAULT', 'FAVOR', 'FEAST',
+    'FENCE', 'FERRY', 'FETCH', 'FEVER', 'FIBER', 'FIELD', 'FIERY', 'FIFTH', 'FIFTY', 'FIGHT',
+    'FINAL', 'FINCH', 'FIRST', 'FLAME', 'FLARE', 'FLASH', 'FLASK', 'FLEET', 'FLESH', 'FLING',
+    'FLINT', 'FLOAT', 'FLOCK', 'FLOOD', 'FLOOR', 'FLORA', 'FLOUR', 'FLOWN', 'FLUID', 'FLUSH',
+    'FLUTE', 'FOCUS', 'FOGGY', 'FORCE', 'FORGE', 'FORTH', 'FORTY', 'FORUM', 'FOUND', 'FRAME',
+    'FRANK', 'FRAUD', 'FRESH', 'FRIED', 'FRONT', 'FROST', 'FROWN', 'FROZE', 'FRUIT', 'FUDGE',
+    'FULLY', 'FUNNY', 'FURRY', 'GAUGE', 'GAVEL', 'GECKO', 'GHOST', 'GIANT', 'GIDDY', 'GIVEN',
+    'GIVER', 'GLARE', 'GLASS', 'GLAZE', 'GLEAM', 'GLIDE', 'GLOBE', 'GLOOM', 'GLORY', 'GLOSS',
+    'GLOVE', 'GNOME', 'GOING', 'GOOSE', 'GRACE', 'GRADE', 'GRAFT', 'GRAIN', 'GRAND', 'GRANT',
+    'GRAPE', 'GRAPH', 'GRASP', 'GRASS', 'GRAVE', 'GRAVY', 'GRAZE', 'GREAT', 'GREED', 'GREEN',
+    'GREET', 'GRIEF', 'GRILL', 'GRIME', 'GRIND', 'GRIPE', 'GROAN', 'GROOM', 'GROSS', 'GROUP',
+    'GROVE', 'GROWL', 'GROWN', 'GRUNT', 'GUARD', 'GUAVA', 'GUESS', 'GUEST', 'GUIDE', 'GUILD',
+    'GUILT', 'GULLY', 'GUMMY', 'GUSTO', 'GUSTY', 'HABIT', 'HAIRY', 'HALVE', 'HANDY', 'HAPPY',
+    'HARSH', 'HASTE', 'HASTY', 'HATCH', 'HAUNT', 'HAVEN', 'HAVOC', 'HAZEL', 'HEARD', 'HEART',
+    'HEATH', 'HEAVY', 'HEDGE', 'HEIST', 'HELIX', 'HELLO', 'HENCE', 'HILLY', 'HINGE', 'HIPPO',
+    'HOARD', 'HOBBY', 'HOIST', 'HOLLY', 'HONEY', 'HONOR', 'HORDE', 'HORSE', 'HOTEL', 'HOUND',
+    'HOUSE', 'HOVEL', 'HOVER', 'HUMAN', 'HUMID', 'HUMOR', 'HUNCH', 'HURRY', 'HUSKY', 'ICING',
+    'IDEAL', 'IDIOM', 'IGLOO', 'IMAGE', 'IMPLY', 'INDEX', 'INERT', 'INNER', 'INPUT', 'IRONY',
+    'ISSUE', 'ITCHY', 'IVORY', 'JAZZY', 'JELLY', 'JEWEL', 'JOINT', 'JOKER', 'JOLLY', 'JOUST',
+    'JUDGE', 'JUICE', 'JUICY', 'JUMBO', 'JUMPY', 'JUROR', 'KARMA', 'KAYAK', 'KEBAB', 'KHAKI',
+    'KIOSK', 'KITTY', 'KNEAD', 'KNEEL', 'KNELT', 'KNIFE', 'KNOCK', 'KNOWN', 'KOALA', 'LABEL',
+    'LABOR', 'LADLE', 'LANCE', 'LARGE', 'LARVA', 'LASER', 'LATCH', 'LATER', 'LATTE', 'LAUGH',
+    'LAYER', 'LEARN', 'LEASE', 'LEASH', 'LEAST', 'LEAVE', 'LEDGE', 'LEECH', 'LEFTY', 'LEGAL',
+    'LEMON', 'LEMUR', 'LEVEL', 'LEVER', 'LIGHT', 'LILAC', 'LIMIT', 'LINEN', 'LINER', 'LIVID',
+    'LLAMA', 'LOCAL', 'LODGE', 'LOFTY', 'LOGIC', 'LOOSE', 'LOSER', 'LOTUS', 'LOUSE', 'LOUSY',
+    'LOVER', 'LOWER', 'LOYAL', 'LUCID', 'LUCKY', 'LUMPY', 'LUNAR', 'LUNCH', 'LYRIC', 'MACRO',
+    'MADAM', 'MAGIC', 'MAGMA', 'MAIZE', 'MAJOR', 'MAKER', 'MAMBO', 'MANGO', 'MANIA', 'MANLY',
+    'MANOR', 'MAPLE', 'MARCH', 'MARRY', 'MARSH', 'MASON', 'MATCH', 'MAUVE', 'MAXIM', 'MAYBE',
+    'MAYOR', 'MEANT', 'MEDAL', 'MEDIA', 'MELON', 'MERCY', 'MERGE', 'MERIT', 'MERRY', 'METAL',
+    'METER', 'MICRO', 'MIDST', 'MIGHT', 'MIMIC', 'MINCE', 'MINER', 'MINOR', 'MINTY', 'MISER',
+    'MIXER', 'MODEL', 'MODEM', 'MOIST', 'MOLAR', 'MOLDY', 'MONEY', 'MONTH', 'MOODY', 'MOOSE',
+    'MORAL', 'MOTIF', 'MOTOR', 'MOTTO', 'MOULD', 'MOUNT', 'MOURN', 'MOUSE', 'MOUTH', 'MOVER',
+    'MOVIE', 'MOWER', 'MUDDY', 'MUMMY', 'MUNCH', 'MURAL', 'MURKY', 'MUSIC', 'MUSKY', 'MUSTY',
+    'NAIVE', 'NANNY', 'NASAL', 'NASTY', 'NAVAL', 'NEEDY', 'NERVE', 'NEVER', 'NEWER', 'NEWLY',
+    'NICHE', 'NIECE', 'NIGHT', 'NINJA', 'NINTH', 'NOBLE', 'NOISE', 'NOISY', 'NOMAD', 'NOOSE',
+    'NORTH', 'NOTCH', 'NOVEL', 'NURSE', 'NUTTY', 'NYLON', 'NYMPH', 'OASIS', 'OCCUR', 'OCEAN',
+    'ODDLY', 'OFFER', 'OFTEN', 'OLIVE', 'ONION', 'ONSET', 'OPERA', 'OPTIC', 'ORBIT', 'ORDER',
+    'ORGAN', 'OTHER', 'OTTER', 'OUGHT', 'OUNCE', 'OUTER', 'OWNER', 'OZONE', 'PAINT', 'PANEL',
+    'PANIC', 'PAPER', 'PARKA', 'PARTY', 'PASTA', 'PASTE', 'PATCH', 'PATIO', 'PAUSE', 'PEACE',
+    'PEACH', 'PEARL', 'PEDAL', 'PENNY', 'PERCH', 'PERIL', 'PETAL', 'PETTY', 'PHASE', 'PHONE',
+    'PHOTO', 'PIANO', 'PICKY', 'PIECE', 'PILOT', 'PINCH', 'PINKY', 'PIZZA', 'PLACE', 'PLAID',
+    'PLAIN', 'PLANE', 'PLANK', 'PLANT', 'PLATE', 'PLAZA', 'PLEAD', 'PLUCK', 'PLUMB', 'PLUME',
+    'PLUMP', 'PLUSH', 'POINT', 'POISE', 'POKER', 'POLAR', 'PORCH', 'POUCH', 'POUND', 'POWER',
+    'PRANK', 'PRAWN', 'PRESS', 'PRICE', 'PRICK', 'PRIDE', 'PRIME', 'PRINT', 'PRIOR', 'PRISM',
+    'PRIZE', 'PROBE', 'PRONE', 'PROOF', 'PROSE', 'PROUD', 'PROVE', 'PROWL', 'PROXY', 'PRUNE',
+    'PSALM', 'PUDGY', 'PULSE', 'PUNCH', 'PUPIL', 'PUPPY', 'PURGE', 'PURSE', 'PUSHY', 'PUTTY',
+    'QUACK', 'QUAIL', 'QUAKE', 'QUALM', 'QUART', 'QUASI', 'QUEEN', 'QUERY', 'QUEST', 'QUEUE',
+    'QUICK', 'QUIET', 'QUILL', 'QUILT', 'QUIRK', 'QUITE', 'QUOTA', 'QUOTE', 'RABBI', 'RABID',
+    'RACER', 'RADAR', 'RADIO', 'RAINY', 'RAISE', 'RALLY', 'RANCH', 'RANGE', 'RAPID', 'RATIO',
+    'RAVEN', 'RAZOR', 'REACH', 'REACT', 'READY', 'REALM', 'REBEL', 'RECAP', 'RECUR', 'REFER',
+    'REGAL', 'REIGN', 'RELAX', 'RELAY', 'RENEW', 'REPAY', 'REPEL', 'REPLY', 'RERUN', 'RESET',
+    'RESIN', 'RETRO', 'RETRY', 'REUSE', 'REVEL', 'RHINO', 'RHYME', 'RIDER', 'RIDGE', 'RIFLE',
+    'RIGHT', 'RIGID', 'RIGOR', 'RINSE', 'RIPEN', 'RISEN', 'RISKY', 'RIVAL', 'RIVER', 'ROAST',
+    'ROBIN', 'ROBOT', 'ROCKY', 'RODEO', 'ROGUE', 'ROOST', 'ROTOR', 'ROUGE', 'ROUGH', 'ROUND',
+    'ROUSE', 'ROUTE', 'ROVER', 'ROWDY', 'ROYAL', 'RUGBY', 'RULER', 'RUMOR', 'RURAL', 'RUSTY',
+    'SADLY', 'SAINT', 'SALAD', 'SALON', 'SALSA', 'SALTY', 'SALVE', 'SANDY', 'SATIN', 'SAUCE',
+    'SAUCY', 'SAUNA', 'SAVOR', 'SCALD', 'SCALE', 'SCALP', 'SCANT', 'SCARE', 'SCARF', 'SCARY',
+    'SCENE', 'SCENT', 'SCOLD', 'SCONE', 'SCOOP', 'SCOPE', 'SCORE', 'SCORN', 'SCOUR', 'SCOUT',
+    'SCOWL', 'SCRAP', 'SCREW', 'SCRUB', 'SEIZE', 'SENSE', 'SERVE', 'SETUP', 'SEVEN', 'SEVER',
+    'SEWER', 'SHADE', 'SHADY', 'SHAFT', 'SHAKE', 'SHAKY', 'SHALL', 'SHAME', 'SHAPE', 'SHARE',
+    'SHARK', 'SHARP', 'SHAVE', 'SHAWL', 'SHEAR', 'SHEEN', 'SHEEP', 'SHEER', 'SHEET', 'SHELF',
+    'SHELL', 'SHIFT', 'SHINE', 'SHINY', 'SHIRT', 'SHOCK', 'SHONE', 'SHOOK', 'SHOOT', 'SHORE',
+    'SHORT', 'SHOUT', 'SHOVE', 'SHOWN', 'SHOWY', 'SHRED', 'SHRUB', 'SHRUG', 'SIEGE', 'SIGHT',
+    'SIGMA', 'SILKY', 'SILLY', 'SINCE', 'SIREN', 'SIXTH', 'SIXTY', 'SKATE', 'SKIER', 'SKILL',
+    'SKIRT', 'SKULL', 'SKUNK', 'SLACK', 'SLAIN', 'SLANG', 'SLANT', 'SLASH', 'SLATE', 'SLAVE',
+    'SLEEK', 'SLEEP', 'SLEET', 'SLEPT', 'SLICE', 'SLICK', 'SLIDE', 'SLIME', 'SLIMY', 'SLING',
+    'SLOPE', 'SLOTH', 'SLUMP', 'SLURP', 'SLUSH', 'SMALL', 'SMART', 'SMASH', 'SMELL', 'SMILE',
+    'SMIRK', 'SMITH', 'SMOKE', 'SMOKY', 'SNACK', 'SNAIL', 'SNAKE', 'SNARE', 'SNARL', 'SNEAK',
+    'SNEER', 'SNIFF', 'SNORE', 'SNORT', 'SNOUT', 'SNOWY', 'SOAPY', 'SOBER', 'SOGGY', 'SOLAR',
+    'SOLID', 'SOLVE', 'SONAR', 'SONIC', 'SORRY', 'SOUND', 'SOUTH', 'SPACE', 'SPADE', 'SPARE',
+    'SPARK', 'SPASM', 'SPAWN', 'SPEAK', 'SPEAR', 'SPECK', 'SPEED', 'SPELL', 'SPEND', 'SPENT',
+    'SPICE', 'SPICY', 'SPIKE', 'SPILL', 'SPINE', 'SPINY', 'SPIRE', 'SPITE', 'SPLIT', 'SPOIL',
+    'SPOKE', 'SPOOF', 'SPOOK', 'SPOOL', 'SPOON', 'SPORT', 'SPOUT', 'SPRAY', 'SPREE', 'SQUAD',
+    'SQUAT', 'STACK', 'STAFF', 'STAGE', 'STAIN', 'STAIR', 'STAKE', 'STALE', 'STALK', 'STALL',
+    'STAMP', 'STAND', 'STARE', 'STARK', 'START', 'STASH', 'STATE', 'STEAK', 'STEAL', 'STEAM',
+    'STEED', 'STEEL', 'STEEP', 'STEER', 'STEIN', 'STERN', 'STICK', 'STIFF', 'STILL', 'STILT',
+    'STING', 'STINK', 'STOCK', 'STOIC', 'STOKE', 'STOLE', 'STOMP', 'STONE', 'STONY', 'STOOD',
+    'STOOL', 'STOOP', 'STORE', 'STORK', 'STORM', 'STORY', 'STOUT', 'STOVE', 'STRAP', 'STRAW',
+    'STRAY', 'STRIP', 'STRUT', 'STUCK', 'STUDY', 'STUFF', 'STUMP', 'STUNG', 'STUNT', 'STYLE',
+    'SUAVE', 'SUGAR', 'SUITE', 'SULKY', 'SUNNY', 'SUPER', 'SURGE', 'SUSHI', 'SWAMP', 'SWARM',
+    'SWEAR', 'SWEAT', 'SWEEP', 'SWEET', 'SWELL', 'SWEPT', 'SWIFT', 'SWINE', 'SWING', 'SWIRL',
+    'SWISH', 'SWOON', 'SWOOP', 'SWORD', 'SWORE', 'SWORN', 'SWUNG', 'TABBY', 'TABLE', 'TABOO',
+    'TACIT', 'TACKY', 'TAFFY', 'TAINT', 'TAKEN', 'TALLY', 'TALON', 'TAMER', 'TANGY', 'TAPER',
+    'TAPIR', 'TARDY', 'TAROT', 'TASTE', 'TASTY', 'TAUNT', 'TAWNY', 'TEACH', 'TEARY', 'TEASE',
+    'TEDDY', 'TEETH', 'TEMPO', 'TENET', 'TENOR', 'TENSE', 'TENTH', 'TEPID', 'THANK', 'THEFT',
+    'THEIR', 'THEME', 'THERE', 'THESE', 'THETA', 'THICK', 'THIEF', 'THIGH', 'THING', 'THINK',
+    'THIRD', 'THORN', 'THOSE', 'THREE', 'THREW', 'THROB', 'THROW', 'THUMB', 'THUMP', 'THYME',
+    'TIARA', 'TIBIA', 'TIDAL', 'TIGER', 'TIGHT', 'TIMER', 'TIMID', 'TIPSY', 'TIRED', 'TITAN',
+    'TITHE', 'TITLE', 'TOAST', 'TODAY', 'TOKEN', 'TONIC', 'TOOTH', 'TOPAZ', 'TOPIC', 'TORCH',
+    'TORSO', 'TOTEM', 'TOUCH', 'TOUGH', 'TOWEL', 'TOWER', 'TOXIC', 'TRACE', 'TRACK', 'TRACT',
+    'TRADE', 'TRAIL', 'TRAIN', 'TRAIT', 'TRAMP', 'TRASH', 'TREAD', 'TREAT', 'TREND', 'TRIAD',
+    'TRIAL', 'TRIBE', 'TRICK', 'TROOP', 'TROPE', 'TROUT', 'TROVE', 'TRUCE', 'TRUCK', 'TRULY',
+    'TRUMP', 'TRUNK', 'TRUST', 'TRUTH', 'TULIP', 'TUMOR', 'TUNER', 'TUNIC', 'TURBO', 'TUTOR',
+    'TWEAK', 'TWEED', 'TWEET', 'TWICE', 'TWINE', 'TWIRL', 'TWIST', 'UDDER', 'ULCER', 'ULTRA',
+    'UNCLE', 'UNDER', 'UNDUE', 'UNFIT', 'UNIFY', 'UNION', 'UNITE', 'UNITY', 'UNTIE', 'UNTIL',
+    'UNZIP', 'UPPER', 'UPSET', 'URBAN', 'USAGE', 'USHER', 'USING', 'USUAL', 'USURP', 'UTTER',
+    'VAGUE', 'VALET', 'VALID', 'VALOR', 'VALUE', 'VALVE', 'VAPOR', 'VAULT', 'VEGAN', 'VENOM',
+    'VENUE', 'VERGE', 'VERSE', 'VERVE', 'VIGOR', 'VILLA', 'VINYL', 'VIOLA', 'VIPER', 'VIRAL',
+    'VIRUS', 'VISIT', 'VISOR', 'VISTA', 'VITAL', 'VIVID', 'VIXEN', 'VOCAL', 'VODKA', 'VOGUE',
+    'VOICE', 'VOMIT', 'VOTER', 'VOUCH', 'VOWEL', 'WACKY', 'WAFER', 'WAGER', 'WAGON', 'WAIST',
+    'WAIVE', 'WALTZ', 'WASTE', 'WATCH', 'WATER', 'WAVER', 'WEARY', 'WEAVE', 'WEDGE', 'WEIGH',
+    'WEIRD', 'WHACK', 'WHALE', 'WHARF', 'WHEAT', 'WHEEL', 'WHERE', 'WHICH', 'WHIFF', 'WHILE',
+    'WHINE', 'WHINY', 'WHIRL', 'WHISK', 'WHITE', 'WHOLE', 'WHOOP', 'WHOSE', 'WIDEN', 'WIDER',
+    'WIDOW', 'WIDTH', 'WIELD', 'WINCE', 'WINDY', 'WIPER', 'WIRED', 'WITCH', 'WITTY', 'WOKEN',
+    'WOMAN', 'WOMEN', 'WOODY', 'WOOZY', 'WORLD', 'WORRY', 'WORSE', 'WORST', 'WORTH', 'WOULD',
+    'WOUND', 'WOVEN', 'WRATH', 'WREAK', 'WRECK', 'WREST', 'WRING', 'WRIST', 'WRITE', 'WRONG',
+    'WROTE', 'XENON', 'YACHT', 'YEARN', 'YEAST', 'YIELD', 'YOUNG', 'YOUTH', 'YUMMY', 'ZEBRA',
+    'ZESTY'
+  ];
   const WD_KEYS = { daily: 'mr_wordle_daily', stats: 'mr_wordle_stats', random: 'mr_wordle_random' };
   const WD_LEN = 6, WD_TRIES = 6;
+  const WD_EN_KEYS = { daily: 'mr_wordle_en_daily', stats: 'mr_wordle_en_stats', random: 'mr_wordle_en_random', lang: 'mr_wordle_lang', mode: 'mr_wordle_en_mode' };
+  const WD_EN_LEN = 5, WD_EN_TRIES = 6;
+  const WD_KO_HINT = '두벌식 키보드 순서 그대로 자모 6개를 입력해요. 초록은 자리와 자모가 모두 맞음, 노랑은 자리는 다르지만 그 자모가 단어에 있음, 회색은 없음이에요. PC에서는 한글 자모나 영문 두벌식 키, Shift로 쌍자음(ㄲㄸㅃㅆㅉ)을 입력할 수 있어요. ⇧ 쌍 버튼을 누르면 화면 키보드도 쌍자음으로 바뀌어요.';
+  const WD_EN_HINT = 'QWERTY 키보드로 알파벳 5글자를 입력해 6번 안에 숨은 영어 단어를 맞혀 보세요. 초록은 자리와 글자가 모두 맞음, 노랑은 자리는 다르지만 그 글자가 단어에 있음, 회색은 없음이에요. PC에서는 A–Z 키, Backspace, Enter를 입력할 수 있어요.';
   const WD_INIT = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   const WD_MED = 'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ';
   const WD_FIN = ['', 'ㄱ', 'ㄲ', 'ㄳ', 'ㄴ', 'ㄵ', 'ㄶ', 'ㄷ', 'ㄹ', 'ㄺ', 'ㄻ', 'ㄼ', 'ㄽ', 'ㄾ', 'ㄿ', 'ㅀ', 'ㅁ', 'ㅂ', 'ㅄ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
@@ -9210,7 +9364,7 @@
     z: 'ㅋ', x: 'ㅌ', c: 'ㅊ', v: 'ㅍ', b: 'ㅠ', n: 'ㅜ', m: 'ㅡ'
   };
   const WD_QWERTY_SHIFT = { q: 'ㅃ', w: 'ㅉ', e: 'ㄸ', r: 'ㄲ', t: 'ㅆ' };
-  let wd = null;
+  let wd = null, wdEn = null, wdLang = 'ko';
 
   function wdDecomposeChar(ch) {
     const code = ch.charCodeAt(0) - 0xAC00;
@@ -9240,13 +9394,14 @@
   }
   // Wordle two-pass judgement: exact positions first, then remaining letter counts.
   function wdEvaluate(guess, answer) {
-    const res = new Array(WD_LEN).fill('absent');
+    const len = guess.length;
+    const res = new Array(len).fill('absent');
     const counts = {};
-    for (let i = 0; i < WD_LEN; i++) {
+    for (let i = 0; i < len; i++) {
       if (guess[i] === answer[i]) res[i] = 'correct';
       else counts[answer[i]] = (counts[answer[i]] || 0) + 1;
     }
-    for (let i = 0; i < WD_LEN; i++) {
+    for (let i = 0; i < len; i++) {
       if (res[i] === 'correct') continue;
       const ch = guess[i];
       if (counts[ch] > 0) { res[i] = 'present'; counts[ch]--; }
@@ -9415,7 +9570,7 @@
   function wdSyncModeTabs() {
     const tabs = document.querySelectorAll('[data-wd-mode]');
     for (let i = 0; i < tabs.length; i++) {
-      const on = tabs[i].dataset.wdMode === wd.mode;
+      const on = tabs[i].dataset.wdMode === (wdLang === 'en' ? wdEn.mode : wd.mode);
       if (tabs[i].classList) tabs[i].classList.toggle('active', on);
       tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
     }
@@ -9434,6 +9589,8 @@
     }
     const grid = $('wd-grid');
     if (grid) {
+      if (grid.classList) grid.classList.remove('en');
+      grid.setAttribute('aria-label', '자모 워들 판');
       let html = '';
       for (let r = 0; r < WD_TRIES; r++) {
         const g = st.guesses[r];
@@ -9449,7 +9606,13 @@
       grid.innerHTML = html;
     }
     const kbEl = $('wd-keyboard');
-    if (kbEl) kbEl.innerHTML = wdBuildKeyboardHTML(kb);
+    if (kbEl) {
+      if (kbEl.classList) kbEl.classList.remove('en');
+      kbEl.setAttribute('aria-label', '두벌식 자모 키보드');
+      kbEl.innerHTML = wdBuildKeyboardHTML(kb);
+    }
+    const hintEl = $('wd-hint');
+    if (hintEl) hintEl.textContent = WD_KO_HINT;
     const statsEl = $('wd-stats');
     if (statsEl) statsEl.textContent = '승 ' + wd.stats.wins + ' · 패 ' + wd.stats.losses + ' · 연승 ' + wd.stats.streak + ' · 최고 연승 ' + wd.stats.best;
     const kickEl = $('wd-kicker');
@@ -9503,6 +9666,13 @@
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.isComposing || e.key === 'Process') return;
     const k = e.key;
+    if (wdLang === 'en') {
+      if (k === 'Backspace') { if (e.preventDefault) e.preventDefault(); wdEnBackspace(); return; }
+      if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); wdEnSubmit(); return; }
+      if (!k || k.length !== 1) return;
+      if (/^[a-zA-Z]$/.test(k)) { if (e.preventDefault) e.preventDefault(); wdEnAddLetter(k.toUpperCase()); }
+      return;
+    }
     if (k === 'Backspace') { if (e.preventDefault) e.preventDefault(); wdBackspace(); return; }
     if (k === 'Enter') { if (e.preventDefault) e.preventDefault(); wdSubmit(); return; }
     if (!k || k.length !== 1) return;
@@ -9517,6 +9687,7 @@
   }
   function wdOnCompositionEnd(e) {
     if (!wdPanel || wdPanel.hidden) return;
+    if (wdLang === 'en') return;
     const data = e.data || '';
     for (let i = 0; i < data.length; i++) {
       const ch = data.charAt(i);
@@ -9529,9 +9700,256 @@
     }
   }
 
+  // ---------------------------------------------------------------------
+  //  🇺🇸 영어 워들 — 5글자 × 6번, QWERTY 가상 키보드 + PC 키보드
+  // ---------------------------------------------------------------------
+  function wdEnCleanState(st) {
+    if (!st || typeof st !== 'object') return null;
+    if (typeof st.word !== 'string' || !/^[A-Z]{5}$/.test(st.word)) return null;
+    st.guesses = Array.isArray(st.guesses) ? st.guesses.filter(function (g) {
+      return Array.isArray(g) && g.length === WD_EN_LEN;
+    }).map(function (g) {
+      return g.map(function (ch) { return String(ch).toUpperCase(); });
+    }) : [];
+    st.done = !!st.done;
+    st.won = !!st.won;
+    return st;
+  }
+  function wdEnDailyWordFor(dateStr) {
+    return WD_EN_WORDS[wdSeedIdx('en-wordle-' + dateStr, WD_EN_WORDS.length)];
+  }
+  function wdEnLoadStats() {
+    const fb = { played: 0, wins: 0, losses: 0, streak: 0, best: 0 };
+    try {
+      const raw = localStorage.getItem(WD_EN_KEYS.stats);
+      if (!raw) return fb;
+      const o = JSON.parse(raw) || {};
+      return { played: o.played | 0, wins: o.wins | 0, losses: o.losses | 0, streak: o.streak | 0, best: o.best | 0 };
+    } catch (e) { return fb; }
+  }
+  function wdEnLoadDaily() {
+    const today = wdTodayStr();
+    let st = null;
+    try {
+      const raw = localStorage.getItem(WD_EN_KEYS.daily);
+      if (raw) st = wdEnCleanState(JSON.parse(raw));
+    } catch (e) { st = null; }
+    if (!st || st.date !== today) {
+      st = { date: today, word: wdEnDailyWordFor(today), guesses: [], done: false, won: false };
+    }
+    return st;
+  }
+  function wdEnLoadRandom() {
+    try {
+      const raw = sessionStorage.getItem(WD_EN_KEYS.random);
+      if (raw) return wdEnCleanState(JSON.parse(raw));
+    } catch (e) {}
+    return null;
+  }
+  function wdEnCur() {
+    if (!wdEn) return null;
+    return wdEn.mode === 'random' ? wdEn.random : wdEn.daily;
+  }
+  function wdEnSaveState() {
+    try { localStorage.setItem(WD_EN_KEYS.daily, JSON.stringify(wdEn.daily)); } catch (e) {}
+    if (wdEn.random) { try { sessionStorage.setItem(WD_EN_KEYS.random, JSON.stringify(wdEn.random)); } catch (e) {} }
+  }
+  function wdEnUpdateStats(won) {
+    wdEn.stats.played++;
+    if (won) {
+      wdEn.stats.wins++;
+      wdEn.stats.streak++;
+      if (wdEn.stats.streak > wdEn.stats.best) wdEn.stats.best = wdEn.stats.streak;
+    } else {
+      wdEn.stats.losses++;
+      wdEn.stats.streak = 0;
+    }
+    try { localStorage.setItem(WD_EN_KEYS.stats, JSON.stringify(wdEn.stats)); } catch (e) {}
+  }
+  function wdEnAddLetter(ch) {
+    if (!wdEn) return;
+    const st = wdEnCur();
+    if (!st || st.done) return;
+    ch = String(ch).toUpperCase();
+    if (!/^[A-Z]$/.test(ch)) return;
+    if (wdEn.input.length >= WD_EN_LEN) return;
+    wdEn.input.push(ch);
+    wdEn.kicker = '';
+    wdEnRender();
+  }
+  function wdEnBackspace() {
+    const st = wdEnCur();
+    if (!st || st.done) return;
+    if (!wdEn.input.length) return;
+    wdEn.input.pop();
+    wdEn.kicker = '';
+    wdEnRender();
+  }
+  function wdEnSubmit() {
+    const st = wdEnCur();
+    if (!st || st.done) return;
+    if (wdEn.input.length < WD_EN_LEN) {
+      wdEn.kicker = '알파벳 ' + WD_EN_LEN + '글자를 모두 입력하세요 (' + wdEn.input.length + '/' + WD_EN_LEN + ')';
+      wdFlash();
+      wdEnRender();
+      return;
+    }
+    const guess = wdEn.input.slice();
+    st.guesses.push(guess);
+    wdEn.input = [];
+    const won = guess.join('') === st.word;
+    if (won) {
+      st.done = true; st.won = true;
+      wdEnUpdateStats(true);
+      wdEn.kicker = '🎉 정답! ' + st.guesses.length + '번 만에 맞혔어요';
+    } else if (st.guesses.length >= WD_EN_TRIES) {
+      st.done = true; st.won = false;
+      wdEnUpdateStats(false);
+      wdEn.kicker = '😢 아쉬워요! 정답은 아래와 같아요';
+    } else {
+      wdEn.kicker = '초록 = 자리·글자 일치 · 노랑 = 다른 자리 · 회색 = 없음';
+    }
+    wdEnSaveState();
+    wdEnRender();
+  }
+  function wdEnBuildKeyboardHTML(kb) {
+    const rows = [
+      'QWERTYUIOP'.split(''),
+      'ASDFGHJKL'.split(''),
+      ['back'].concat('ZXCVBNM'.split(''), ['enter'])
+    ];
+    let h = '';
+    for (let r = 0; r < rows.length; r++) {
+      h += '<div class="wd-kb-row">';
+      for (let c = 0; c < rows[r].length; c++) {
+        const k = rows[r][c];
+        if (k === 'back') {
+          h += '<button class="wd-key wide" type="button" data-wd-en-key="back" aria-label="지우기">⌫</button>';
+        } else if (k === 'enter') {
+          h += '<button class="wd-key wide enter" type="button" data-wd-en-key="enter" aria-label="입력">ENTER</button>';
+        } else {
+          const stt = kb[k];
+          h += '<button class="wd-key' + (stt ? ' ' + stt : '') + '" type="button" data-wd-en-key="' + k + '">' + k + '</button>';
+        }
+      }
+      h += '</div>';
+    }
+    return h;
+  }
+  function wdEnRender() {
+    const st = wdEnCur();
+    if (!st) return;
+    const kb = {};
+    const rank = { absent: 1, present: 2, correct: 3 };
+    for (let g = 0; g < st.guesses.length; g++) {
+      const ev = wdEvaluate(st.guesses[g], st.word);
+      for (let i = 0; i < WD_EN_LEN; i++) {
+        const ch = st.guesses[g][i];
+        if (!kb[ch] || rank[ev[i]] > rank[kb[ch]]) kb[ch] = ev[i];
+      }
+    }
+    const grid = $('wd-grid');
+    if (grid) {
+      if (grid.classList) grid.classList.add('en');
+      grid.setAttribute('aria-label', '영어 워들 판');
+      let html = '';
+      for (let r = 0; r < WD_EN_TRIES; r++) {
+        const g = st.guesses[r];
+        let ev = null;
+        if (g) ev = wdEvaluate(g, st.word);
+        for (let c = 0; c < WD_EN_LEN; c++) {
+          let cls = 'wd-cell', txt = '';
+          if (g) { cls += ' ' + ev[c]; txt = g[c]; }
+          else if (r === st.guesses.length && !st.done && c < wdEn.input.length) { cls += ' typed'; txt = wdEn.input[c]; }
+          html += '<div class="' + cls + '" data-wd-cell="' + r + '-' + c + '" aria-label="' + (txt || '빈칸') + '">' + txt + '</div>';
+        }
+      }
+      grid.innerHTML = html;
+    }
+    const kbEl = $('wd-keyboard');
+    if (kbEl) {
+      if (kbEl.classList) kbEl.classList.add('en');
+      kbEl.setAttribute('aria-label', '영어 QWERTY 키보드');
+      kbEl.innerHTML = wdEnBuildKeyboardHTML(kb);
+    }
+    const hintEl = $('wd-hint');
+    if (hintEl) hintEl.textContent = WD_EN_HINT;
+    const statsEl = $('wd-stats');
+    if (statsEl) statsEl.textContent = '승 ' + wdEn.stats.wins + ' · 패 ' + wdEn.stats.losses + ' · 연승 ' + wdEn.stats.streak + ' · 최고 연승 ' + wdEn.stats.best;
+    const kickEl = $('wd-kicker');
+    const resEl = $('wd-result');
+    if (st.done) {
+      if (kickEl) kickEl.textContent = wdEn.kicker || (st.won ? '🎉 정답!' : '😢 아쉬워요! 정답은 아래와 같아요');
+      if (resEl) resEl.textContent = st.word;
+    } else {
+      if (kickEl) kickEl.textContent = wdEn.kicker || '알파벳 5글자로 숨은 영어 단어를 맞혀 보세요';
+      if (resEl) resEl.textContent = '남은 기회 ' + (WD_EN_TRIES - st.guesses.length) + '번';
+    }
+    wdSyncModeTabs();
+  }
+  function wdEnNewRandom() {
+    const prev = wdEnCur();
+    let w = '', guard = 0;
+    do {
+      w = WD_EN_WORDS[Math.floor(Math.random() * WD_EN_WORDS.length)];
+      guard++;
+    } while (prev && w === prev.word && WD_EN_WORDS.length > 1 && guard < 20);
+    wdEn.random = { word: w, guesses: [], done: false, won: false };
+    wdEn.mode = 'random';
+    wdEn.input = [];
+    wdEn.kicker = '새 무작위 문제가 나왔어요';
+    try { sessionStorage.setItem(WD_EN_KEYS.mode, 'random'); } catch (e) {}
+    wdEnSaveState();
+    wdEnRender();
+  }
+  function wdEnSetMode(mode) {
+    if (mode !== 'daily' && mode !== 'random') return;
+    if (mode === 'random' && (!wdEn.random || wdEn.random.done)) { wdEnNewRandom(); return; }
+    wdEn.mode = mode;
+    wdEn.input = [];
+    wdEn.kicker = '';
+    try { sessionStorage.setItem(WD_EN_KEYS.mode, mode); } catch (e) {}
+    wdEnRender();
+  }
+  function wdEnOnKeyEl(el) {
+    const k = el.getAttribute('data-wd-en-key');
+    if (!k) return;
+    if (k === 'back') { wdEnBackspace(); return; }
+    if (k === 'enter') { wdEnSubmit(); return; }
+    wdEnAddLetter(k);
+  }
+  function wdSyncLangTabs() {
+    const tabs = document.querySelectorAll('[data-wd-lang]');
+    for (let i = 0; i < tabs.length; i++) {
+      const on = tabs[i].dataset.wdLang === wdLang;
+      if (tabs[i].classList) tabs[i].classList.toggle('active', on);
+      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+  function wdSetLang(lang) {
+    if (lang !== 'ko' && lang !== 'en') return;
+    if (wdLang === lang) { wdRenderActive(); return; }
+    wdLang = lang;
+    try { localStorage.setItem(WD_EN_KEYS.lang, lang); } catch (e) {}
+    wdSyncLangTabs();
+    wdRenderActive();
+  }
+  function wdSetModeActive(mode) {
+    if (wdLang === 'en') wdEnSetMode(mode); else wdSetMode(mode);
+  }
+  function wdNewRandomActive() {
+    if (wdLang === 'en') wdEnNewRandom(); else wdNewRandom();
+  }
+  function wdRenderActive() {
+    if (wdLang === 'en') wdEnRender(); else wdRender();
+  }
+
   function wdInit() {
     let mode = 'daily';
     try { if (sessionStorage.getItem('mr_wordle_mode') === 'random') mode = 'random'; } catch (e) {}
+    let enMode = 'daily';
+    try { if (sessionStorage.getItem(WD_EN_KEYS.mode) === 'random') enMode = 'random'; } catch (e) {}
+    try { if (localStorage.getItem(WD_EN_KEYS.lang) === 'en') wdLang = 'en'; } catch (e) {}
     wd = {
       mode: mode,
       daily: wdLoadDaily(),
@@ -9543,26 +9961,47 @@
       const w = WD_WORDS[Math.floor(Math.random() * WD_WORDS.length)];
       wd.random = { word: w.word, jamo: w.jamo.slice(), guesses: [], done: false, won: false };
     }
+    wdEn = {
+      mode: enMode,
+      daily: wdEnLoadDaily(),
+      random: wdEnLoadRandom(),
+      stats: wdEnLoadStats(),
+      input: [], kicker: ''
+    };
+    if (wdEn.mode === 'random' && !wdEn.random) {
+      const w = WD_EN_WORDS[Math.floor(Math.random() * WD_EN_WORDS.length)];
+      wdEn.random = { word: w, guesses: [], done: false, won: false };
+    }
     if (wdPanel) {
       const kb = $('wd-keyboard');
       if (kb) kb.addEventListener('click', function (e) {
         let el = e.target;
-        while (el && el !== kb && !(el.getAttribute && el.getAttribute('data-wd-key'))) el = el.parentNode;
-        if (el && el !== kb && el.getAttribute) wdOnKeyEl(el);
+        while (el && el !== kb && !(el.getAttribute && (el.getAttribute('data-wd-key') || el.getAttribute('data-wd-en-key')))) el = el.parentNode;
+        if (el && el !== kb && el.getAttribute) {
+          if (wdLang === 'en' && el.getAttribute('data-wd-en-key')) wdEnOnKeyEl(el);
+          else if (wdLang !== 'en' && el.getAttribute('data-wd-key')) wdOnKeyEl(el);
+        }
       });
       const newBtn = $('wd-new');
-      if (newBtn) newBtn.addEventListener('click', wdNewRandom);
+      if (newBtn) newBtn.addEventListener('click', wdNewRandomActive);
       const modeTabs = document.querySelectorAll('[data-wd-mode]');
       for (let i = 0; i < modeTabs.length; i++) {
         (function (btn) {
-          btn.addEventListener('click', function () { wdSetMode(btn.dataset.wdMode); });
+          btn.addEventListener('click', function () { wdSetModeActive(btn.dataset.wdMode); });
         })(modeTabs[i]);
+      }
+      const langTabs = document.querySelectorAll('[data-wd-lang]');
+      for (let i = 0; i < langTabs.length; i++) {
+        (function (btn) {
+          btn.addEventListener('click', function () { wdSetLang(btn.dataset.wdLang); });
+        })(langTabs[i]);
       }
       if (typeof window !== 'undefined' && window.addEventListener) {
         window.addEventListener('keydown', wdOnKeydown);
         window.addEventListener('compositionend', wdOnCompositionEnd);
       }
-      wdRender();
+      wdSyncLangTabs();
+      wdRenderActive();
     }
   }
   wdInit();
@@ -9741,7 +10180,7 @@
   //  탭 전환 훅 & 스모크 테스트용 노출
   // ---------------------------------------------------------------------
   window.__mrBlackjackEnter = function () { if (bj) bjRender(); };
-  window.__mrWordleEnter = function () { if (wd) wdRender(); };
+  window.__mrWordleEnter = function () { if (wd) wdRenderActive(); };
   window.__mrBlackjackTest = {
     handValue: bjHandValue, settle: bjSettle, isBlackjack: bjIsBlackjack,
     state: function () { return bj; },
@@ -9750,7 +10189,10 @@
   window.__mrWordleTest = {
     evaluate: wdEvaluate, canFormSyllables: wdCanFormSyllables, decomposeChar: wdDecomposeChar,
     words: WD_WORDS, state: function () { return wd; }, current: wdCur,
-    dailyWordFor: wdDailyWordFor
+    dailyWordFor: wdDailyWordFor,
+    enWords: WD_EN_WORDS, enState: function () { return wdEn; }, enCurrent: wdEnCur,
+    enDailyWordFor: wdEnDailyWordFor, lang: function () { return wdLang; },
+    setLang: wdSetLang, enEvaluate: wdEvaluate
   };
   window.__mrCardGuideTest = {
     games: CG_GAMES, filters: CG_FILTERS,
