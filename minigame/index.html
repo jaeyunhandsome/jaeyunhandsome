@@ -1801,7 +1801,7 @@
 
 
   /* ===== 🕹️ 레트로 아케이드 ===== */
-  .arcade-games { width: 100%; }
+  .arcade-games { width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .arcade-screen {
     width: 100%;
     display: flex;
@@ -1874,6 +1874,115 @@
     transition: transform 100ms ease-out, background 120ms ease-out;
   }
   .arcade-key:active { transform: scale(.95); background: var(--track); }
+
+  /* 💣 지뢰찾기 */
+  .mines {
+    width: 100%;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .mines-diffs {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mines-diffs .seg-tab { font-size: 12.5px; padding: 0 2px; }
+  .mines-board {
+    width: 100%;
+    max-width: calc(var(--cols, 9) * 44px + (var(--cols, 9) - 1) * 2px + 12px);
+    margin: 0 auto;
+    padding: 6px;
+    border-radius: 16px;
+    background: #0F172A;
+    box-shadow: 0 8px 22px rgb(15 23 42 / .26);
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 9), minmax(0, 1fr));
+    gap: 2px;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .mines-cell {
+    appearance: none;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    aspect-ratio: 1 / 1;
+    min-width: 0;
+    border-radius: 5px;
+    background: #23324A;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / .16), inset 0 -1px 0 rgb(0 0 0 / .35);
+    color: #E2E8F0;
+    font-family: "JetBrains Mono", Pretendard, sans-serif;
+    font-size: clamp(10px, 4.2vw, 17px);
+    font-weight: 800;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: transform 80ms ease-out, background 100ms ease-out;
+  }
+  .mines-cell:active { transform: scale(.93); background: #2D405D; }
+  .mines-cell.open {
+    background: #16233A;
+    box-shadow: none;
+    cursor: default;
+    transform: none;
+  }
+  .mines-cell.open.n1 { color: #60A5FA; }
+  .mines-cell.open.n2 { color: #4ADE80; }
+  .mines-cell.open.n3 { color: #F87171; }
+  .mines-cell.open.n4 { color: #C084FC; }
+  .mines-cell.open.n5 { color: #FBBF24; }
+  .mines-cell.open.n6 { color: #22D3EE; }
+  .mines-cell.open.n7 { color: #F472B6; }
+  .mines-cell.open.n8 { color: #CBD5E1; }
+  .mines-cell.flag { background: #2A3A55; }
+  .mines-cell.show-mine { background: #3B1D24; color: #FECACA; }
+  .mines-cell.boom { background: #DC2626; color: #FFFFFF; }
+  .mines-cell.wrong-flag { background: #3B1D24; color: #FCA5A5; }
+  .mines-cell:focus-visible, .mines-new:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .mines-bar {
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mines-modes {
+    flex: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .mines-new {
+    appearance: none;
+    border: 0;
+    border-radius: 14px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    min-height: 48px;
+    padding: 0 14px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 100ms ease-out, background 120ms ease-out;
+  }
+  .mines-new:active { transform: scale(.95); background: var(--track); }
+  .mines-status {
+    margin: 0;
+    text-align: center;
+    min-height: 1.2em;
+  }
 
   /* ===== 📊 티어리스트 ===== */
   .tier-stage { align-items: stretch; }
@@ -2516,8 +2625,8 @@
       <p class="hero-figure" id="arcade-hero-figure">점수 0</p>
       <p class="hero-sub" id="arcade-hero-sub">「▶ 시작」을 누르고 방향키 · D-pad · 스와이프로 움직여 보세요.</p>
       <div class="hero-stats">
-        <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-score">0</div><div class="hero-stat-cap">점수</div></div>
-        <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-best">0</div><div class="hero-stat-cap">최고</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-score">0</div><div class="hero-stat-cap" id="arcade-stat-cap-1">점수</div></div>
+        <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-best">0</div><div class="hero-stat-cap" id="arcade-stat-cap-2">최고</div></div>
         <div class="hero-stat"><div class="hero-stat-num" id="arcade-stat-extra">3</div><div class="hero-stat-cap" id="arcade-stat-extra-cap">길이</div></div>
       </div>
     </section>
@@ -2526,14 +2635,31 @@
       <button class="seg-tab active" type="button" data-arcade-game="snake" role="tab" aria-selected="true">🐍 뱀 게임</button>
       <button class="seg-tab" type="button" data-arcade-game="tetris" role="tab" aria-selected="false">🧱 테트리스</button>
       <button class="seg-tab" type="button" data-arcade-game="breakout" role="tab" aria-selected="false">🏓 벽돌깨기</button>
+      <button class="seg-tab" type="button" data-arcade-game="minesweeper" role="tab" aria-selected="false">💣 지뢰찾기</button>
     </div>
 
     <div class="stage arcade-stage">
       <div class="arcade-screen" id="arcade-screen" data-game="snake">
         <canvas id="arcade-canvas" width="320" height="320" aria-label="아케이드 게임 화면"></canvas>
+        <div class="mines" id="mines-wrap" hidden>
+          <div class="seg-tabs mines-diffs" id="mines-diffs" role="tablist" aria-label="지뢰찾기 난이도">
+            <button class="seg-tab active" type="button" data-mines-diff="beginner" role="tab" aria-selected="true">초급 9×9</button>
+            <button class="seg-tab" type="button" data-mines-diff="intermediate" role="tab" aria-selected="false">중급 12×12</button>
+            <button class="seg-tab" type="button" data-mines-diff="expert" role="tab" aria-selected="false">고급 12×20</button>
+          </div>
+          <div class="mines-board" id="mines-board" role="grid" aria-label="지뢰찾기 판"></div>
+          <div class="mines-bar">
+            <div class="seg-tabs sub mines-modes" role="group" aria-label="칸 탭 동작">
+              <button class="seg-tab active" type="button" data-mines-mode="open" aria-pressed="true">열기</button>
+              <button class="seg-tab" type="button" data-mines-mode="flag" aria-pressed="false">🚩 깃발</button>
+            </div>
+            <button class="mines-new" id="mines-new" type="button">🔄 새 게임</button>
+          </div>
+          <p class="hint mines-status" id="mines-status" aria-live="polite">초급 · 9×9 · 지뢰 10개</p>
+        </div>
       </div>
 
-      <div class="row-2">
+      <div class="row-2" id="arcade-generic-actions">
         <button id="arcade-toggle" class="spin-cta" type="button">▶ 시작</button>
         <button id="arcade-restart" class="ghost-btn" type="button">↺ 재시작</button>
       </div>
@@ -3746,6 +3872,7 @@
     if (currentApp === 'roulette') drawWheel();
     if (currentApp === 'dice') syncOrderView();
     if (currentApp === 'chotdaeng') syncChotNames();
+    if (currentApp === 'arcade' && typeof window.__mrArcadeResume === 'function') window.__mrArcadeResume();
   }
 
   document.querySelectorAll('[data-app]').forEach(tab => {
@@ -7826,6 +7953,445 @@
   };
 
   // ---------------------------------------------------------------
+  //  💣 지뢰찾기 — DOM 그리드 · 첫 클릭 안전 · 연쇄 열기 · 깃발/코딩
+  //  난이도별 최고 기록은 localStorage(mr_arcade_best_mines_*)에 초 단위로 저장.
+  // ---------------------------------------------------------------
+  // <mines-core>
+  function createMinesCore(cfg, rng) {
+    const rows = cfg.rows;
+    const cols = cfg.cols;
+    const mineCount = cfg.mines;
+    const size = rows * cols;
+    const rand = rng || Math.random;
+    const mine = new Uint8Array(size);
+    const adj = new Uint8Array(size);
+    const open = new Uint8Array(size);
+    const flag = new Uint8Array(size);
+    let started = false;
+    let over = false;
+    let won = false;
+    let boomIndex = -1;
+    let openedCount = 0;
+    let flagsCount = 0;
+
+    function idx(r, c) { return r * cols + c; }
+    function inBounds(r, c) { return r >= 0 && r < rows && c >= 0 && c < cols; }
+    function forNeighbors(r, c, fn) {
+      for (let dr = -1; dr <= 1; dr++) {
+        for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const nr = r + dr, nc = c + dc;
+          if (inBounds(nr, nc)) fn(nr, nc, idx(nr, nc));
+        }
+      }
+    }
+    function placeMines(safeR, safeC) {
+      const forbidden = new Uint8Array(size);
+      forbidden[idx(safeR, safeC)] = 1;
+      forNeighbors(safeR, safeC, function (nr, nc, j) { forbidden[j] = 1; });
+      const pool = [];
+      for (let i = 0; i < size; i++) if (!forbidden[i]) pool.push(i);
+      const picks = Math.min(mineCount, pool.length);
+      for (let i = 0; i < picks; i++) {
+        const j = i + Math.floor(rand() * (pool.length - i));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+        mine[pool[i]] = 1;
+      }
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const i = idx(r, c);
+          if (mine[i]) continue;
+          let n = 0;
+          forNeighbors(r, c, function (nr, nc, j) { if (mine[j]) n++; });
+          adj[i] = n;
+        }
+      }
+    }
+    function floodOpen(r0, c0) {
+      const stack = [idx(r0, c0)];
+      while (stack.length) {
+        const i = stack.pop();
+        if (open[i] || flag[i] || mine[i]) continue;
+        open[i] = 1;
+        openedCount++;
+        if (adj[i] === 0) {
+          const r = Math.floor(i / cols), c = i % cols;
+          forNeighbors(r, c, function (nr, nc, j) {
+            if (!open[j] && !flag[j] && !mine[j]) stack.push(j);
+          });
+        }
+      }
+    }
+    function finishWin() {
+      over = true;
+      won = true;
+      for (let i = 0; i < size; i++) {
+        if (mine[i] && !flag[i]) { flag[i] = 1; flagsCount++; }
+      }
+      return 'win';
+    }
+    function reveal(r, c) {
+      if (over || !inBounds(r, c)) return false;
+      const i = idx(r, c);
+      if (open[i] || flag[i]) return false;
+      if (!started) { started = true; placeMines(r, c); }
+      if (mine[i]) {
+        open[i] = 1;
+        boomIndex = i;
+        over = true;
+        won = false;
+        return 'lose';
+      }
+      floodOpen(r, c);
+      if (openedCount === size - mineCount) return finishWin();
+      return true;
+    }
+    function toggleFlag(r, c) {
+      if (over || !inBounds(r, c)) return false;
+      const i = idx(r, c);
+      if (open[i]) return false;
+      flag[i] = flag[i] ? 0 : 1;
+      flagsCount += flag[i] ? 1 : -1;
+      return true;
+    }
+    function chord(r, c) {
+      if (over || !inBounds(r, c)) return false;
+      const i = idx(r, c);
+      if (!open[i] || mine[i] || adj[i] <= 0) return false;
+      let flagsAround = 0;
+      forNeighbors(r, c, function (nr, nc, j) { if (flag[j]) flagsAround++; });
+      if (flagsAround !== adj[i]) return false;
+      let openedAny = false;
+      let lost = false;
+      forNeighbors(r, c, function (nr, nc, j) {
+        if (lost || over) return;
+        if (!open[j] && !flag[j]) {
+          const res = reveal(nr, nc);
+          if (res === 'lose') { lost = true; return; }
+          if (res) openedAny = true;
+        }
+      });
+      if (over) return won ? 'win' : 'lose';
+      return openedAny;
+    }
+    return {
+      rows: rows, cols: cols, mineCount: mineCount, size: size, idx: idx, inBounds: inBounds,
+      isStarted: function () { return started; },
+      isOver: function () { return over; },
+      isWon: function () { return won; },
+      isMine: function (i) { return !!mine[i]; },
+      isOpen: function (i) { return !!open[i]; },
+      isFlag: function (i) { return !!flag[i]; },
+      adjacent: function (i) { return adj[i]; },
+      openedCount: function () { return openedCount; },
+      remaining: function () { return mineCount - flagsCount; },
+      boomIndex: function () { return boomIndex; },
+      reveal: reveal, toggleFlag: toggleFlag, chord: chord
+    };
+  }
+  // </mines-core>
+
+  const MINES_DIFFS = {
+    beginner: { id: 'beginner', label: '초급', rows: 9, cols: 9, mines: 10, bestKey: 'mr_arcade_best_mines_beginner' },
+    intermediate: { id: 'intermediate', label: '중급', rows: 12, cols: 12, mines: 22, bestKey: 'mr_arcade_best_mines_intermediate' },
+    expert: { id: 'expert', label: '고급', rows: 20, cols: 12, mines: 48, bestKey: 'mr_arcade_best_mines_expert' }
+  };
+  const MINES_HINT = '칸을 탭해 열고, 길게 누르거나 우클릭하면 🚩 깃발이에요. 열린 숫자 칸을 탭하면 주변 칸을 한 번에 열어요.';
+  const minesWrap = byId('mines-wrap');
+  const minesBoardEl = byId('mines-board');
+  const minesStatusEl = byId('mines-status');
+  const minesNewBtn = byId('mines-new');
+  const minesDiffBtns = document.querySelectorAll('[data-mines-diff]');
+  const minesModeBtns = document.querySelectorAll('[data-mines-mode]');
+
+  let minesDiffId = 'beginner';
+  try {
+    const savedDiff = sessionStorage.getItem('mr_mines_diff');
+    if (savedDiff && MINES_DIFFS[savedDiff]) minesDiffId = savedDiff;
+  } catch (_) {}
+  let minesMode = 'open';
+  let minesCore = null;
+  let minesCellEls = [];
+  let minesClockArmed = false;
+  let minesClockRunning = false;
+  let minesClockBase = 0;
+  let minesClockStart = 0;
+  let minesClockId = 0;
+  let minesShownSec = -1;
+
+  function minesLoadBest(diffId) {
+    try {
+      const n = Number(localStorage.getItem(MINES_DIFFS[diffId].bestKey));
+      return isFinite(n) && n > 0 ? Math.floor(n) : 0;
+    } catch (_) { return 0; }
+  }
+  function minesSaveBest(diffId, sec) {
+    const prev = minesLoadBest(diffId);
+    if (!prev || sec < prev) {
+      try { localStorage.setItem(MINES_DIFFS[diffId].bestKey, String(sec)); } catch (_) {}
+      return true;
+    }
+    return false;
+  }
+  function minesElapsed() {
+    return minesClockBase + (minesClockRunning ? Math.floor((Date.now() - minesClockStart) / 1000) : 0);
+  }
+  function minesClockTick() {
+    const sec = minesElapsed();
+    if (sec !== minesShownSec) {
+      minesShownSec = sec;
+      minesSyncHud();
+    }
+  }
+  function minesStartClock() {
+    minesClockArmed = true;
+    minesClockBase = 0;
+    minesClockStart = Date.now();
+    minesClockRunning = true;
+    minesShownSec = 0;
+    if (minesClockId) clearInterval(minesClockId);
+    minesClockId = setInterval(minesClockTick, 200);
+  }
+  function minesPauseClock() {
+    if (!minesClockRunning) return;
+    minesClockBase = minesElapsed();
+    minesClockRunning = false;
+    if (minesClockId) { clearInterval(minesClockId); minesClockId = 0; }
+  }
+  function minesResumeClock() {
+    if (minesClockRunning || !minesClockArmed) return;
+    minesClockStart = Date.now();
+    minesClockRunning = true;
+    if (minesClockId) clearInterval(minesClockId);
+    minesClockId = setInterval(minesClockTick, 200);
+  }
+  function minesStopClock() {
+    if (minesClockRunning) minesClockBase = minesElapsed();
+    minesClockRunning = false;
+    minesClockArmed = false;
+    if (minesClockId) { clearInterval(minesClockId); minesClockId = 0; }
+    minesShownSec = minesClockBase;
+  }
+  function minesResetClock() {
+    minesStopClock();
+    minesClockBase = 0;
+    minesClockArmed = false;
+    minesShownSec = 0;
+  }
+
+  function minesPaintCell(i) {
+    const el = minesCellEls[i];
+    if (!el) return;
+    const core = minesCore;
+    const r = Math.floor(i / core.cols), c = i % core.cols;
+    const open = core.isOpen(i);
+    const flag = core.isFlag(i);
+    const mine = core.isMine(i);
+    const over = core.isOver();
+    const won = core.isWon();
+    let cls = 'mines-cell';
+    let txt = '';
+    let label = '닫힘';
+    if (over && !won) {
+      if (mine) {
+        if (flag) { cls += ' flag'; txt = '🚩'; label = '깃발(지뢰)'; }
+        else { cls += ' show-mine'; txt = '💣'; label = '지뢰'; if (i === core.boomIndex()) cls += ' boom'; }
+      } else if (flag) {
+        cls += ' wrong-flag'; txt = '❌'; label = '잘못 꼽은 깃발';
+      } else if (open) {
+        cls += ' open';
+        const n = core.adjacent(i);
+        if (n > 0) { cls += ' n' + n; txt = String(n); label = '주변 지뢰 ' + n; }
+        else label = '빈 칸';
+      }
+    } else if (open) {
+      cls += ' open';
+      const n = core.adjacent(i);
+      if (n > 0) { cls += ' n' + n; txt = String(n); label = '주변 지뢰 ' + n; }
+      else label = '빈 칸';
+    } else if (flag) {
+      cls += ' flag'; txt = '🚩'; label = '깃발';
+    }
+    el.className = cls;
+    if (el.textContent !== txt) el.textContent = txt;
+    const aria = (r + 1) + '행 ' + (c + 1) + '열 ' + label;
+    if (el.getAttribute('aria-label') !== aria) el.setAttribute('aria-label', aria);
+  }
+  function minesPaintAll() {
+    if (!minesCore) return;
+    for (let i = 0; i < minesCore.size; i++) minesPaintCell(i);
+  }
+  function minesBuildBoard() {
+    const cfg = MINES_DIFFS[minesDiffId];
+    minesCellEls = [];
+    minesBoardEl.innerHTML = '';
+    minesBoardEl.style.setProperty('--cols', String(cfg.cols));
+    minesBoardEl.style.setProperty('--rows', String(cfg.rows));
+    minesBoardEl.setAttribute('aria-label', '지뢰찾기 판 · ' + cfg.label + ' ' + cfg.cols + '×' + cfg.rows + ' · 지뢰 ' + cfg.mines + '개');
+    const frag = document.createDocumentFragment();
+    for (let r = 0; r < cfg.rows; r++) {
+      for (let c = 0; c < cfg.cols; c++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mines-cell';
+        btn.dataset.r = String(r);
+        btn.dataset.c = String(c);
+        btn.setAttribute('aria-label', (r + 1) + '행 ' + (c + 1) + '열 닫힘');
+        frag.appendChild(btn);
+        minesCellEls.push(btn);
+      }
+    }
+    minesBoardEl.appendChild(frag);
+  }
+  function minesSubText() {
+    if (!minesCore) return '';
+    if (minesCore.isWon()) return '🎉 클리어! ' + minesElapsed() + '초 만에 지뢰 ' + minesCore.mineCount + '개를 모두 찾았어요.';
+    if (minesCore.isOver()) return '💥 지뢰를 밟았어요! 「🔄 새 게임」으로 다시 도전해 보세요.';
+    if (!minesCore.isStarted()) return '칸을 탭해 열고, 길게 누르거나 🚩 깃발 모드로 깃발을 꽂아요. 첫 칸은 항상 안전해요.';
+    return '숫자는 주변 8칸의 지뢰 수예요. 열린 숫자 칸을 탭하면 주변 칸을 한 번에 열어요.';
+  }
+  function minesSyncHud() {
+    if (!minesCore) return;
+    const cfg = MINES_DIFFS[minesDiffId];
+    const best = minesLoadBest(minesDiffId);
+    setTxt('arcade-hero-label', '💣 아케이드 · 지뢰찾기');
+    setTxt('arcade-hero-figure', '남은 지뢰 ' + minesCore.remaining());
+    setTxt('arcade-hero-sub', minesSubText());
+    setTxt('arcade-stat-score', String(minesCore.remaining()));
+    setTxt('arcade-stat-cap-1', '남은 지뢰');
+    setTxt('arcade-stat-best', String(minesElapsed()));
+    setTxt('arcade-stat-cap-2', '경과 시간(초)');
+    setTxt('arcade-stat-extra', best > 0 ? best + '초' : '–');
+    setTxt('arcade-stat-extra-cap', '최고 기록');
+    setTxt('arcade-hint', MINES_HINT);
+    if (minesStatusEl) {
+      let status = cfg.label + ' · ' + cfg.cols + '×' + cfg.rows + ' · 지뢰 ' + cfg.mines + '개';
+      let cls = 'hint mines-status';
+      if (minesCore.isWon()) { status = '🎉 클리어! ' + minesElapsed() + '초'; cls += ' msg-ok'; }
+      else if (minesCore.isOver()) { status = '💥 지뢰를 밟았어요!'; cls += ' msg-error'; }
+      if (minesStatusEl.textContent !== status) minesStatusEl.textContent = status;
+      if (minesStatusEl.className !== cls) minesStatusEl.className = cls;
+    }
+  }
+  function minesSetMode(mode) {
+    minesMode = mode === 'flag' ? 'flag' : 'open';
+    minesModeBtns.forEach(function (btn) {
+      const on = btn.dataset.minesMode === minesMode;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+  function minesNewGame(diffId) {
+    if (diffId && MINES_DIFFS[diffId]) minesDiffId = diffId;
+    const cfg = MINES_DIFFS[minesDiffId];
+    minesResetClock();
+    minesCore = createMinesCore(cfg, Math.random);
+    minesBuildBoard();
+    minesPaintAll();
+    minesDiffBtns.forEach(function (btn) {
+      const on = btn.dataset.minesDiff === minesDiffId;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    try { sessionStorage.setItem('mr_mines_diff', minesDiffId); } catch (_) {}
+    minesSyncHud();
+  }
+  function minesHandleResult(res) {
+    if (res === 'win') {
+      minesStopClock();
+      const sec = Math.max(1, minesElapsed());
+      minesClockBase = sec;
+      minesSaveBest(minesDiffId, sec);
+    } else if (res === 'lose') {
+      minesStopClock();
+    }
+  }
+  function minesCellAction(r, c) {
+    if (!minesCore || minesCore.isOver()) return;
+    const i = minesCore.idx(r, c);
+    let res = false;
+    if (minesCore.isOpen(i)) {
+      res = minesCore.chord(r, c);
+    } else if (minesMode === 'flag') {
+      res = minesCore.toggleFlag(r, c);
+    } else {
+      if (minesCore.isFlag(i)) return;
+      if (!minesCore.isStarted()) minesStartClock();
+      res = minesCore.reveal(r, c);
+    }
+    if (!res) return;
+    minesHandleResult(res);
+    minesPaintAll();
+    minesSyncHud();
+  }
+
+  let minesPress = null;
+  function minesCellFromTarget(target) {
+    const el = target && target.closest ? target.closest('.mines-cell') : null;
+    if (!el || !minesBoardEl.contains(el)) return null;
+    return { el: el, r: Number(el.dataset.r), c: Number(el.dataset.c) };
+  }
+  function minesClearPress() {
+    if (minesPress && minesPress.timer) clearTimeout(minesPress.timer);
+    minesPress = null;
+  }
+  if (minesBoardEl) {
+    minesBoardEl.addEventListener('pointerdown', function (e) {
+      if (!minesCore || minesCore.isOver()) return;
+      const cell = minesCellFromTarget(e.target);
+      if (!cell) return;
+      if (e.pointerType === 'mouse' && e.button === 2) {
+        if (minesCore.toggleFlag(cell.r, cell.c)) { minesPaintAll(); minesSyncHud(); }
+        return;
+      }
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      minesClearPress();
+      const press = { r: cell.r, c: cell.c, x: e.clientX || 0, y: e.clientY || 0, longFired: false, timer: 0 };
+      press.timer = setTimeout(function () {
+        press.timer = 0;
+        if (minesPress !== press || !minesCore || minesCore.isOver()) return;
+        press.longFired = true;
+        if (!minesCore.isOpen(minesCore.idx(press.r, press.c)) && minesCore.toggleFlag(press.r, press.c)) {
+          minesPaintAll();
+          minesSyncHud();
+          if (navigator && navigator.vibrate) { try { navigator.vibrate(12); } catch (_) {} }
+        }
+      }, 420);
+      minesPress = press;
+    });
+    minesBoardEl.addEventListener('pointermove', function (e) {
+      if (!minesPress) return;
+      const dx = (e.clientX || 0) - minesPress.x, dy = (e.clientY || 0) - minesPress.y;
+      if (dx * dx + dy * dy > 144) minesClearPress();
+    });
+    minesBoardEl.addEventListener('pointerup', function (e) {
+      if (!minesPress) return;
+      const press = minesPress;
+      minesClearPress();
+      if (press.longFired) return;
+      const cell = minesCellFromTarget(e.target);
+      if (!cell || cell.r !== press.r || cell.c !== press.c) return;
+      minesCellAction(cell.r, cell.c);
+    });
+    minesBoardEl.addEventListener('pointercancel', minesClearPress);
+    minesBoardEl.addEventListener('contextmenu', function (e) { if (e.preventDefault) e.preventDefault(); });
+    minesBoardEl.addEventListener('click', function (e) {
+      if (e.detail !== 0 || !minesCore) return;
+      const cell = minesCellFromTarget(e.target);
+      if (cell) minesCellAction(cell.r, cell.c);
+    });
+  }
+  if (minesNewBtn) minesNewBtn.addEventListener('click', function () { minesNewGame(); });
+  minesDiffBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      if (btn.dataset.minesDiff !== minesDiffId) minesNewGame(btn.dataset.minesDiff);
+    });
+  });
+  minesModeBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () { minesSetMode(btn.dataset.minesMode); });
+  });
+
+  // ---------------------------------------------------------------
   //  공통 흐름: 게임 선택 · 루프 · HUD · 자동 일시정지
   // ---------------------------------------------------------------
   const GAME_KEYS = ['snake', 'tetris', 'breakout'];
@@ -7839,7 +8405,7 @@
   let activeGame = 'snake';
   try {
     const savedGame = sessionStorage.getItem('mr_arcade_game');
-    if (savedGame && games[savedGame]) activeGame = savedGame;
+    if (savedGame && (games[savedGame] || savedGame === 'minesweeper')) activeGame = savedGame;
   } catch (_) {}
 
   let rafId = 0;
@@ -7898,12 +8464,15 @@
     return '「▶ 시작」을 누르고 ' + g.tip;
   }
   function syncHud() {
+    if (activeGame === 'minesweeper') { minesSyncHud(); return; }
     const g = games[activeGame];
     setTxt('arcade-hero-label', g.name);
     setTxt('arcade-hero-figure', '점수 ' + g.score);
     setTxt('arcade-hero-sub', subText(g));
     setTxt('arcade-stat-score', String(g.score));
+    setTxt('arcade-stat-cap-1', '점수');
     setTxt('arcade-stat-best', String(g.best));
+    setTxt('arcade-stat-cap-2', '최고');
     setTxt('arcade-stat-extra', String(g.extra));
     setTxt('arcade-stat-extra-cap', g.extraCap);
     setTxt('arcade-toggle', stateLabel(g));
@@ -7953,6 +8522,7 @@
       if (g.state === 'running') { g.state = 'paused'; changed = true; }
     });
     if (breakout.keys) { breakout.keys.left = false; breakout.keys.right = false; }
+    minesPauseClock();
     stopLoop();
     if (changed) {
       games[activeGame].draw();
@@ -7961,9 +8531,13 @@
   }
   // 다른 탭으로 이동할 때 첫 번째 스크립트(switchApp)가 호출한다.
   window.__mrArcadePause = pauseArcade;
+  window.__mrArcadeResume = function () {
+    if (activeGame === 'minesweeper') minesResumeClock();
+  };
 
   function selectGame(name) {
-    if (!games[name] || name === activeGame) return;
+    if (name !== 'minesweeper' && !games[name]) return;
+    if (name === activeGame) return;
     pauseArcade();
     activeGame = name;
     try { sessionStorage.setItem('mr_arcade_game', name); } catch (_) {}
@@ -7972,10 +8546,21 @@
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-selected', on ? 'true' : 'false');
     });
+    const isMines = name === 'minesweeper';
     GAME_KEYS.forEach(function (k) {
-      if (ctrls[k]) ctrls[k].hidden = (k !== name);
+      if (ctrls[k]) ctrls[k].hidden = (isMines || k !== name);
     });
     screenEl.dataset.game = name;
+    const genericActions = byId('arcade-generic-actions');
+    if (genericActions) genericActions.hidden = isMines;
+    canvas.hidden = isMines;
+    if (minesWrap) minesWrap.hidden = !isMines;
+    if (isMines) {
+      minesResumeClock();
+      minesPaintAll();
+      minesSyncHud();
+      return;
+    }
     const g = games[name];
     setupCanvas(g.w, g.h);
     g.draw();
@@ -8062,6 +8647,13 @@
     const tag = (e.target && e.target.tagName ? String(e.target.tagName) : '').toUpperCase();
     if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
     const key = e.key;
+    if (activeGame === 'minesweeper') {
+      let mHandled = false;
+      if (key === 'r' || key === 'R') { minesNewGame(); mHandled = true; }
+      else if (key === 'f' || key === 'F') { minesSetMode(minesMode === 'flag' ? 'open' : 'flag'); mHandled = true; }
+      if (mHandled && e.preventDefault) e.preventDefault();
+      return;
+    }
     const g = games[activeGame];
     let handled = false;
     if (key === 'Enter') {
@@ -8133,27 +8725,40 @@
 
   document.addEventListener('visibilitychange', function () {
     if (document.hidden) pauseArcade();
+    else if (!panelEl.hidden && typeof window.__mrArcadeResume === 'function') window.__mrArcadeResume();
   });
   if (window.matchMedia) {
     const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const redraw = function () { games[activeGame].draw(); };
+    const redraw = function () {
+      if (activeGame === 'minesweeper') { minesSyncHud(); return; }
+      games[activeGame].draw();
+    };
     if (mq.addEventListener) mq.addEventListener('change', redraw);
     else if (mq.addListener) mq.addListener(redraw);
   }
 
   // ---------- 초기화 ----------
   GAME_KEYS.forEach(function (k) { games[k].reset(); });
+  minesSetMode('open');
+  minesNewGame();
   document.querySelectorAll('[data-arcade-game]').forEach(function (btn) {
     const on = btn.dataset.arcadeGame === activeGame;
     btn.classList.toggle('active', on);
     btn.setAttribute('aria-selected', on ? 'true' : 'false');
   });
+  const initMines = activeGame === 'minesweeper';
   GAME_KEYS.forEach(function (k) {
-    if (ctrls[k]) ctrls[k].hidden = (k !== activeGame);
+    if (ctrls[k]) ctrls[k].hidden = (initMines || k !== activeGame);
   });
   screenEl.dataset.game = activeGame;
-  setupCanvas(games[activeGame].w, games[activeGame].h);
-  games[activeGame].draw();
+  const initGenericActions = byId('arcade-generic-actions');
+  if (initGenericActions) initGenericActions.hidden = initMines;
+  canvas.hidden = initMines;
+  if (minesWrap) minesWrap.hidden = !initMines;
+  if (!initMines) {
+    setupCanvas(games[activeGame].w, games[activeGame].h);
+    games[activeGame].draw();
+  }
   syncHud();
 })();
 </script>
