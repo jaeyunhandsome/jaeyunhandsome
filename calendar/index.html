@@ -1201,6 +1201,165 @@
     transition: transform 120ms ease-out;
   }
   .hub-back:active { transform: scale(.97); }
+
+  /* ===== 🧬 바이오의약 4년 로드맵 ===== */
+  .rm-card { padding: 0; gap: 0; overflow: hidden; }
+  .rm-head {
+    appearance: none;
+    border: 0;
+    width: 100%;
+    min-height: 60px;
+    padding: 12px 16px;
+    background: transparent;
+    color: var(--text);
+    font-family: inherit;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .rm-head:active { transform: scale(.99); }
+  .rm-head-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
+    min-width: 0;
+  }
+  .rm-title { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.3; }
+  .rm-badge {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--quiet);
+    background: var(--fill);
+    border-radius: 999px;
+    padding: 3px 9px;
+    max-width: 100%;
+  }
+  .rm-chev { color: var(--quiet); transition: transform 160ms ease-out; }
+  .rm-card.open .rm-chev { transform: rotate(90deg); }
+  .rm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 0 12px 14px;
+    min-width: 0;
+  }
+  .rm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rm-chip {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 44px;
+    padding: 0 14px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .rm-chip:active { transform: scale(.97); }
+  .rm-chip[aria-pressed="true"] { background: var(--key); color: var(--on-key); }
+  .rm-pane { min-width: 0; }
+  .rm-years {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  @media (min-width: 700px) {
+    .rm-years { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  }
+  .rm-sem { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+  .rm-sem-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .rm-sem-title { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--quiet); }
+  .rm-sem-count { font-size: 12.5px; font-weight: 600; color: var(--quiet); }
+  .rm-course-list, .rm-res-list { list-style: none; margin: 0; padding: 0; min-width: 0; }
+  .rm-course-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .rm-course {
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+    background: var(--fill);
+    border-radius: 10px;
+    padding: 7px 10px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .rm-stack { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .rm-block {
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 12px 12px 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    min-width: 0;
+  }
+  .rm-block-title { margin: 0; font-size: 13px; font-weight: 700; color: var(--quiet); }
+  .rm-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .rm-step { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+  .rm-step-when {
+    flex-shrink: 0;
+    min-width: 64px;
+    text-align: center;
+    background: var(--card);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 3px 7px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .rm-step-text { min-width: 0; font-size: 13.5px; font-weight: 500; line-height: 1.5; color: var(--text); }
+  .rm-info-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .rm-info { min-width: 0; font-size: 13.5px; line-height: 1.45; }
+  .rm-info-name { display: block; font-weight: 700; color: var(--text); }
+  .rm-info-note { display: block; font-weight: 500; color: var(--quiet); }
+  .rm-footnote { margin: 0; font-size: 12.5px; font-weight: 500; line-height: 1.45; color: var(--quiet); }
+  .rm-res-list { display: flex; flex-direction: column; gap: 7px; }
+  .rm-res {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-height: 52px;
+    padding: 9px 8px 9px 12px;
+    background: var(--card);
+    border-radius: 12px;
+    color: var(--text);
+    text-decoration: none;
+    transition: transform 120ms ease-out;
+  }
+  .rm-res:active { transform: scale(.985); }
+  .rm-res-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .rm-res-name { font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .rm-res-meta { font-size: 12.5px; font-weight: 500; line-height: 1.4; color: var(--quiet); }
+  .rm-res-meta strong { color: var(--text); font-weight: 600; }
+  .rm-res-chev { color: var(--faint); width: 16px; height: 16px; }
+  .rm-res-plain {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .rm-tip { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--quiet); padding: 0 2px; }
+  .rm-tip strong { color: var(--text); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -1347,6 +1506,232 @@
         <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
         <span>과목 추가</span>
       </button>
+    </section>
+
+    <!-- ===== 🧬 바이오의약 4년 로드맵 ===== -->
+    <section class="cal-card rm-card open" id="rmCard" aria-label="바이오의약 4년 로드맵">
+      <button class="rm-head" id="rmToggle" type="button" aria-expanded="true" aria-controls="rmBody">
+        <span class="rm-head-text">
+          <span class="rm-title">🧬 바이오의약 4년 로드맵</span>
+          <span class="rm-badge">순천향대 의약바이오스쿨 · 바이오의약</span>
+        </span>
+        <svg class="glyph rm-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+      </button>
+      <div class="rm-body" id="rmBody">
+        <div class="rm-chips" id="rmChips" role="group" aria-label="로드맵 선택">
+          <button class="rm-chip" type="button" data-rm="prep" aria-pressed="false">입학 전 예습</button>
+          <button class="rm-chip" type="button" data-rm="1" aria-pressed="true">1학년</button>
+          <button class="rm-chip" type="button" data-rm="2" aria-pressed="false">2학년</button>
+          <button class="rm-chip" type="button" data-rm="3" aria-pressed="false">3학년</button>
+          <button class="rm-chip" type="button" data-rm="4" aria-pressed="false">4학년</button>
+          <button class="rm-chip" type="button" data-rm="career" aria-pressed="false">진로·자격증</button>
+        </div>
+
+        <div class="rm-pane" id="rmPane-prep" data-rm-pane="prep" hidden>
+          <div class="rm-stack">
+            <section class="rm-block">
+              <h3 class="rm-block-title">무료 강의</h3>
+              <ul class="rm-res-list">
+                <li>
+                  <a class="rm-res" href="https://www.ebsi.co.kr/ebs/pot/potg/retrieveSeriesSubjectList.ebs?seriesGrpId=PKG_0331&amp;seriesId=PRO_1766">
+                    <span class="rm-res-body">
+                      <span class="rm-res-name">수능개념 화학I</span>
+                      <span class="rm-res-meta">EBSi · 정유니 · 몰·산염기·산화환원 감각 되살리기</span>
+                    </span>
+                    <svg class="glyph rm-res-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+                  </a>
+                </li>
+                <li>
+                  <a class="rm-res" href="https://www.kocw.net/home/search/kemView.do?ar=relateCourse&amp;kemId=1473016">
+                    <span class="rm-res-body">
+                      <span class="rm-res-name">대학 일반생물학1 맛보기</span>
+                      <span class="rm-res-meta">KOCW · 단국대 손덕주 교수 · 2023년, 11차시 · 세포·세포막·유전 기초 흐름</span>
+                    </span>
+                    <svg class="glyph rm-res-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+                  </a>
+                </li>
+                <li>
+                  <a class="rm-res" href="https://youtu.be/zzc99hmmtTU">
+                    <span class="rm-res-body">
+                      <span class="rm-res-name">화학기초입문 특강</span>
+                      <span class="rm-res-meta">유튜브 · 유준형 화학연구소 · 총 9강, 약 4.6시간 · 원소·결합·전해질·양론 기초</span>
+                    </span>
+                    <svg class="glyph rm-res-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+                  </a>
+                </li>
+              </ul>
+            </section>
+            <section class="rm-block">
+              <h3 class="rm-block-title">추천 책</h3>
+              <ul class="rm-res-list">
+                <li>
+                  <a class="rm-res" href="https://ebook-product.kyobobook.co.kr/dig/epd/ebook/E000011412077">
+                    <span class="rm-res-body">
+                      <span class="rm-res-name">여인형의 화학 공부</span>
+                      <span class="rm-res-meta">사이언스북스 · 원리부터 풀어 쓴 화학 입문서</span>
+                    </span>
+                    <svg class="glyph rm-res-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+                  </a>
+                </li>
+                <li>
+                  <a class="rm-res" href="https://product.kyobobook.co.kr/detail/S000215965401">
+                    <span class="rm-res-body">
+                      <span class="rm-res-name">기초화학</span>
+                      <span class="rm-res-meta">김민경 · 교문사 · 고교 화학 복습~일반화학 전 다리용</span>
+                    </span>
+                    <svg class="glyph rm-res-chev" aria-hidden="true"><use href="#glyph-chevron-right"></use></svg>
+                  </a>
+                </li>
+                <li class="rm-res-plain">
+                  <span class="rm-res-name">가볍게 읽는 교양서</span>
+                  <span class="rm-res-meta"><strong>상품의 화학</strong> 약·화장품·소독제 속 화학 · <strong>하리하라의 바이오 사이언스</strong> 유전·생명공학 · <strong>모두를 위한 생물학 강의</strong></span>
+                </li>
+              </ul>
+            </section>
+            <p class="rm-tip"><strong>팁</strong> 줌달 같은 두꺼운 전공 교재는 2월 말 강의계획서가 뜨고 교수님이 지정한 판본을 확인한 뒤 사는 게 안전해요.</p>
+          </div>
+        </div>
+
+        <div class="rm-pane" id="rmPane-1" data-rm-pane="1">
+          <div class="rm-years">
+            <section class="rm-sem" aria-label="1학년 1학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">1학년 1학기</h3><span class="rm-sem-count">3과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">의학개론</li>
+                <li class="rm-course">일반화학1</li>
+                <li class="rm-course">일반생물학1</li>
+              </ul>
+            </section>
+            <section class="rm-sem" aria-label="1학년 2학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">1학년 2학기</h3><span class="rm-sem-count">4과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">의약세포생물학</li>
+                <li class="rm-course">AI입문</li>
+                <li class="rm-course">일반화학2</li>
+                <li class="rm-course">일반생물학2</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <div class="rm-pane" id="rmPane-2" data-rm-pane="2" hidden>
+          <div class="rm-years">
+            <section class="rm-sem" aria-label="2학년 1학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">2학년 1학기</h3><span class="rm-sem-count">6과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">디지털 면역학1</li>
+                <li class="rm-course">의약화장품공학개론</li>
+                <li class="rm-course">바이오의약용어</li>
+                <li class="rm-course">의약공학개론</li>
+                <li class="rm-course">생화학1</li>
+                <li class="rm-course">유기화학1</li>
+              </ul>
+            </section>
+            <section class="rm-sem" aria-label="2학년 2학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">2학년 2학기</h3><span class="rm-sem-count">8과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">AI제제공학1</li>
+                <li class="rm-course">의약품분석학 및 약전</li>
+                <li class="rm-course">바이오화장품소재학 및 실습</li>
+                <li class="rm-course">디지털 면역학2</li>
+                <li class="rm-course">나노바이오융합기초</li>
+                <li class="rm-course">데이터기반실험통계학</li>
+                <li class="rm-course">생화학2</li>
+                <li class="rm-course">유기화학2 및 실험</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <div class="rm-pane" id="rmPane-3" data-rm-pane="3" hidden>
+          <div class="rm-years">
+            <section class="rm-sem" aria-label="3학년 1학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">3학년 1학기</h3><span class="rm-sem-count">6과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">생물약제학</li>
+                <li class="rm-course">단백질공학</li>
+                <li class="rm-course">비임상시험평가 및 실습</li>
+                <li class="rm-course">스마트생체분자분석 1</li>
+                <li class="rm-course">스마트생체분자분석 2 및 실습</li>
+                <li class="rm-course">의약분자생물학</li>
+              </ul>
+            </section>
+            <section class="rm-sem" aria-label="3학년 2학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">3학년 2학기</h3><span class="rm-sem-count">7과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">나노의약공학 및 실습</li>
+                <li class="rm-course">약물동력학 및 실험</li>
+                <li class="rm-course">의약품제조 및 품질관리기준</li>
+                <li class="rm-course">유전공학 및 실험</li>
+                <li class="rm-course">바이오식의약소재학</li>
+                <li class="rm-course">AI의약화학</li>
+                <li class="rm-course">생약분석 및 실습(캡스톤)</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <div class="rm-pane" id="rmPane-4" data-rm-pane="4" hidden>
+          <div class="rm-years">
+            <section class="rm-sem" aria-label="4학년 1학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">4학년 1학기</h3><span class="rm-sem-count">8과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">분광학적품질관리론</li>
+                <li class="rm-course">의약품시료전처리</li>
+                <li class="rm-course">바이오의약품</li>
+                <li class="rm-course">첨단분자진단학</li>
+                <li class="rm-course">밸리데이션</li>
+                <li class="rm-course">품질보증론</li>
+                <li class="rm-course">스마트약물송달학</li>
+                <li class="rm-course">캡스톤디자인1</li>
+              </ul>
+            </section>
+            <section class="rm-sem" aria-label="4학년 2학기">
+              <div class="rm-sem-head"><h3 class="rm-sem-title">4학년 2학기</h3><span class="rm-sem-count">5과목</span></div>
+              <ul class="rm-course-list">
+                <li class="rm-course">AI제제공학2 및 실습</li>
+                <li class="rm-course">바이오고분자공학</li>
+                <li class="rm-course">의약지식재산권학</li>
+                <li class="rm-course">캡스톤디자인2</li>
+                <li class="rm-course">재생의약학</li>
+              </ul>
+            </section>
+          </div>
+        </div>
+
+        <div class="rm-pane" id="rmPane-career" data-rm-pane="career" hidden>
+          <div class="rm-stack">
+            <section class="rm-block">
+              <h3 class="rm-block-title">입학 전 ~ 졸업 핵심 체크</h3>
+              <ol class="rm-steps">
+                <li class="rm-step"><span class="rm-step-when">입학 전</span><span class="rm-step-text">일반화학(몰·산염기·평형·산화환원)·일반생물학 기초 복습</span></li>
+                <li class="rm-step"><span class="rm-step-when">1~2학년</span><span class="rm-step-text">일반화학·유기화학·생화학 학점 + 피펫팅·용액 제조·실험노트 습관</span></li>
+                <li class="rm-step"><span class="rm-step-when">3학년</span><span class="rm-step-text">HPLC·GC·분광광도계 분석기기 실습 + 학부연구생·방학 인턴</span></li>
+                <li class="rm-step"><span class="rm-step-when">4학년</span><span class="rm-step-text">기사 자격증(졸업예정자 응시 가능) + 외부 GMP 교육 + 어학</span></li>
+              </ol>
+            </section>
+            <section class="rm-block">
+              <h3 class="rm-block-title">주요 진로</h3>
+              <ul class="rm-info-list">
+                <li class="rm-info"><span class="rm-info-name">QC (품질관리)</span><span class="rm-info-note">원료·완제품 시험·분석 · 신입 채용 최다</span></li>
+                <li class="rm-info"><span class="rm-info-name">QA (품질보증)</span><span class="rm-info-note">GMP 준수 감독 · 제조기록서 검토 · 출하 승인</span></li>
+                <li class="rm-info"><span class="rm-info-name">생산·밸리데이션</span><span class="rm-info-note">공정·설비 적격성 검증 · 생산관리</span></li>
+                <li class="rm-info"><span class="rm-info-name">제제연구·RA</span><span class="rm-info-note">제형 개발(석사 선호) · 식약처 인허가·규제 대응</span></li>
+              </ul>
+            </section>
+            <section class="rm-block">
+              <h3 class="rm-block-title">추천 자격증·교육</h3>
+              <ul class="rm-info-list">
+                <li class="rm-info"><span class="rm-info-name">화학분석기사</span><span class="rm-info-note">이화학 QC·분석 직무 1순위</span></li>
+                <li class="rm-info"><span class="rm-info-name">바이오화학제품제조기사</span><span class="rm-info-note">바이오 생산·미생물 QC</span></li>
+                <li class="rm-info"><span class="rm-info-name">품질경영기사</span><span class="rm-info-note">QA·제조·화장품 품질</span></li>
+                <li class="rm-info"><span class="rm-info-name">GMP 교육</span><span class="rm-info-note">한국제약바이오협회·한국바이오협회 등</span></li>
+              </ul>
+              <p class="rm-footnote">기사 자격증은 관련 학과 4학년(졸업예정자)부터 응시할 수 있어요.</p>
+            </section>
+          </div>
+        </div>
+      </div>
     </section>
   </section>
 </div>
@@ -1921,7 +2306,7 @@
     { id: "h35", title: "대체공휴일 (한글날)", start: "2027-10-11T00:00", end: "2027-10-11T23:59", allDay: true, category: "holiday", memo: "" },
     { id: "h36", title: "동지", start: "2027-12-22T00:00", end: "2027-12-22T23:59", allDay: true, category: "anniv", memo: "" },
     { id: "h37", title: "기독탄신일", start: "2027-12-25T00:00", end: "2027-12-25T23:59", allDay: true, category: "holiday", memo: "" },
-    { id: "h38", title: "대체공휴일 (기독탄신일)", start: "2027-12-27T00:00", end: "2027-12-27T23:59", allDay: true, category: "holiday", memo: "" }
+    { id: "h38", title: "대체공휴일 (기독탄신일)", start: "2027-12-27T00:00", end: "2027-12-27T23:59", allDay: true, category: "holiday", memo: "" },
     { id: "a_902", title: "소비자의날", start: "2026-12-03T00:00", end: "2026-12-03T23:59", allDay: true, category: "anniv", memo: "" },
     { id: "a_966", title: "국민주권의 날", start: "2026-12-03T00:00", end: "2026-12-03T23:59", allDay: true, category: "anniv", memo: "" },
     { id: "a_887", title: "무역의날", start: "2026-12-05T00:00", end: "2026-12-05T23:59", allDay: true, category: "anniv", memo: "" },
@@ -2497,6 +2882,31 @@
     { name: "생명과학실험", room: "실험동 1층", prof: "정교수", credits: 1, color: "pink", blocks: [{ day: 4, start: 2, end: 4 }] }
   ];
 
+  // 공개용 기본 예시: 순천향대 의약바이오스쿨 바이오의약 1학년 1학기 가상 시간표 3안
+  // (수강신청 전 가상 배치 · 강의실·교수 미정, 시간 겹침 0건, 세 안 모두 14학점)
+  const TT_DEFAULT_PLAN_IDS = {
+    p1: ["s_1797789876741_0", "s_1797789876741_1", "s_1797789876741_2", "s_1797789876741_3", "s_1797789876741_4"],
+    p2: ["s_1797789892400_0", "s_1797789892400_1", "s_1797789892400_2", "s_1797789892400_3", "s_1797789892400_4"],
+    p3: ["s_1797789895025_0", "s_1797789895025_1", "s_1797789895025_2", "s_1797789895025_3", "s_1797789895025_4"]
+  };
+  const TT_DEFAULT_COURSES = {
+    "s_1797789876741_0": {"id": "s_1797789876741_0", "name": "의학개론", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "blue", "blocks": [{"day": 1, "start": 1, "end": 2}, {"day": 3, "start": 1, "end": 1}]},
+    "s_1797789876741_1": {"id": "s_1797789876741_1", "name": "일반화학1", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "green", "blocks": [{"day": 1, "start": 3, "end": 4}, {"day": 3, "start": 2, "end": 2}]},
+    "s_1797789876741_2": {"id": "s_1797789876741_2", "name": "일반생물학1", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "violet", "blocks": [{"day": 2, "start": 1, "end": 2}, {"day": 4, "start": 1, "end": 1}]},
+    "s_1797789876741_3": {"id": "s_1797789876741_3", "name": "대학영어", "room": "미정", "prof": "교양 예시", "credits": 2, "color": "orange", "blocks": [{"day": 2, "start": 3, "end": 4}]},
+    "s_1797789876741_4": {"id": "s_1797789876741_4", "name": "대학글쓰기", "room": "미정", "prof": "교양 예시", "credits": 3, "color": "pink", "blocks": [{"day": 3, "start": 3, "end": 4}, {"day": 4, "start": 2, "end": 2}]},
+    "s_1797789892400_0": {"id": "s_1797789892400_0", "name": "의학개론", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "blue", "blocks": [{"day": 1, "start": 5, "end": 6}, {"day": 3, "start": 5, "end": 5}]},
+    "s_1797789892400_1": {"id": "s_1797789892400_1", "name": "일반화학1", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "green", "blocks": [{"day": 2, "start": 5, "end": 6}, {"day": 4, "start": 5, "end": 5}]},
+    "s_1797789892400_2": {"id": "s_1797789892400_2", "name": "일반생물학1", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "violet", "blocks": [{"day": 1, "start": 7, "end": 8}, {"day": 3, "start": 7, "end": 7}]},
+    "s_1797789892400_3": {"id": "s_1797789892400_3", "name": "대학영어", "room": "미정", "prof": "교양 예시", "credits": 2, "color": "orange", "blocks": [{"day": 5, "start": 5, "end": 6}]},
+    "s_1797789892400_4": {"id": "s_1797789892400_4", "name": "대학글쓰기", "room": "미정", "prof": "교양 예시", "credits": 3, "color": "pink", "blocks": [{"day": 2, "start": 7, "end": 8}, {"day": 4, "start": 6, "end": 6}]},
+    "s_1797789895025_0": {"id": "s_1797789895025_0", "name": "의학개론", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "blue", "blocks": [{"day": 2, "start": 2, "end": 3}, {"day": 4, "start": 2, "end": 2}]},
+    "s_1797789895025_1": {"id": "s_1797789895025_1", "name": "일반화학1", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "green", "blocks": [{"day": 2, "start": 4, "end": 5}, {"day": 4, "start": 4, "end": 4}]},
+    "s_1797789895025_2": {"id": "s_1797789895025_2", "name": "일반생물학1", "room": "미정", "prof": "수강신청 후 입력", "credits": 3, "color": "violet", "blocks": [{"day": 3, "start": 2, "end": 3}, {"day": 5, "start": 2, "end": 2}]},
+    "s_1797789895025_3": {"id": "s_1797789895025_3", "name": "대학영어", "room": "미정", "prof": "교양 예시", "credits": 2, "color": "orange", "blocks": [{"day": 3, "start": 4, "end": 5}]},
+    "s_1797789895025_4": {"id": "s_1797789895025_4", "name": "대학글쓰기", "room": "미정", "prof": "교양 예시", "credits": 3, "color": "pink", "blocks": [{"day": 4, "start": 5, "end": 5}, {"day": 5, "start": 3, "end": 4}]}
+  };
+
   let ttEditingId = null;
   let ttDraft = null;
   let ttDraftConfirm = false;
@@ -2531,7 +2941,10 @@
 
   function ttReadPlanIds(planId) {
     const raw = lsGet(TT_PLAN_IDS_PREFIX + planId);
-    if (!raw) return [];
+    if (raw === null) {
+      const defIds = TT_DEFAULT_PLAN_IDS[planId];
+      return defIds ? defIds.slice() : [];
+    }
     try {
       const arr = JSON.parse(raw);
       return Array.isArray(arr) ? arr.filter(x => typeof x === "string") : [];
@@ -2566,9 +2979,10 @@
     const out = [];
     ttReadPlanIds(planId).forEach(id => {
       const raw = lsGet(TT_COURSE_PREFIX + id);
-      if (!raw) return;
+      const defCourse = TT_DEFAULT_COURSES[id];
+      if (raw === null && !defCourse) return;
       try {
-        const p = JSON.parse(raw);
+        const p = raw === null ? defCourse : JSON.parse(raw);
         if (p) out.push(ttNormalizeCourse(p, id));
       } catch (e) {}
     });
@@ -3238,6 +3652,54 @@
     const course = ttLoadCourses(ttCurrentPlanId(plans)).find(c => c.id === row.dataset.course);
     if (course) ttOpenSheet(course);
   });
+
+
+  // =====================================================================
+  // 🧬 바이오의약 4년 로드맵 (정적 HTML 패널 전환)
+  // =====================================================================
+  const rmCardEl = document.getElementById("rmCard");
+  const rmToggleEl = document.getElementById("rmToggle");
+  const rmBodyEl = document.getElementById("rmBody");
+  const rmChipsEl = document.getElementById("rmChips");
+  let rmKey = "1";
+  let rmOpen = true;
+  try {
+    const savedRm = sessionStorage.getItem("cal_rm_key");
+    if (savedRm && document.getElementById("rmPane-" + savedRm)) rmKey = savedRm;
+    if (sessionStorage.getItem("cal_rm_open") === "0") rmOpen = false;
+  } catch (e) {}
+  function rmApply() {
+    if (!rmCardEl || !rmToggleEl || !rmBodyEl || !rmChipsEl) return;
+    rmCardEl.classList.toggle("open", rmOpen);
+    rmToggleEl.setAttribute("aria-expanded", rmOpen ? "true" : "false");
+    rmBodyEl.hidden = !rmOpen;
+    const rmChips = rmChipsEl.querySelectorAll(".rm-chip");
+    for (let i = 0; i < rmChips.length; i++) {
+      rmChips[i].setAttribute("aria-pressed", rmChips[i].dataset.rm === rmKey ? "true" : "false");
+    }
+    const rmPanes = rmBodyEl.querySelectorAll(".rm-pane");
+    for (let j = 0; j < rmPanes.length; j++) {
+      rmPanes[j].hidden = rmPanes[j].dataset.rmPane !== rmKey;
+    }
+  }
+  if (rmToggleEl) {
+    rmToggleEl.addEventListener("click", () => {
+      rmOpen = !rmOpen;
+      try { sessionStorage.setItem("cal_rm_open", rmOpen ? "1" : "0"); } catch (e) {}
+      rmApply();
+    });
+  }
+  if (rmChipsEl) {
+    rmChipsEl.addEventListener("click", e => {
+      const chip = e.target && e.target.closest ? e.target.closest(".rm-chip") : null;
+      if (!chip || !chip.dataset || !chip.dataset.rm) return;
+      rmKey = chip.dataset.rm;
+      try { sessionStorage.setItem("cal_rm_key", rmKey); } catch (e) {}
+      rmApply();
+    });
+  }
+  rmApply();
+
 
   setTab(currentTab);
 })();

@@ -1,0 +1,3173 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090c10">
+<title>블루 아카이브 학생풀</title>
+<style>
+/*
+  이 페이지가 될 수 있는 세 가지 장면:
+  1) 샬레 총학생회의 학생 관리 태블릿 — 남청 화면 위 하늘색 헤일로 링, 한 명씩 접히는 학생 카드
+  2) 서류철 속 학생 명부 — 크림색 종이에 잉크로 적은 표
+  3) 사격장 스코어보드 — 검은 판 위 흰 분필 숫자
+
+  고른 것: 한밤의 학생 명부 — 빛을 줄인 짙은 검정(#090c10) 위에 학생 얼굴 사진과 숫자만 또렷하게 남긴 초미니멀 다크
+  - 바탕 #090c10 · 카드 #141922 · 편집 서랍/입력 #1a202b · 머리카락 같은 1px 경계 #1e2633
+  - 강한 파랑 발광·그라디언트·상자 속 상자 없음. 색은 차분한 하늘빛 #6aa6e6 과 속성 점 색뿐
+  - 다크 테마 고정 (color-scheme: dark, 라이트/다크 분기 없음)
+  - 맨 위는 큰 상자 없이 제목 한 줄 + 요약 숫자 한 줄(57명 · ST 33 · SP 24 · Lv.70+ 18), 그 아래 속성별 인원 점
+  - 학생 카드는 왼쪽 48px 둥근 얼굴 사진(아래 3px 속성 색 띠) + 이름·티어 글자·ST/SP·속성 점, 오른쪽 Lv·성급, JP 순위·메모·스킬은 있을 때만 한 줄
+  - 제목 아래 3칸 탭: 내 학생 | 메타 순위(유즈트렌즈 JP·KR 출전 통계) | 티어표(gacha.gg · game2cafe · 유즈트렌즈 교차 8단계 SSS~F) — 각 화면은 출처·수집일을 스스로 밝힌다
+  - 글꼴은 Pretendard 하나, 숫자는 자리 맞춤(tabular-nums)
+*/
+:root {
+  color-scheme: dark;
+  --ground: #090c10;
+  --card: #141922;
+  --panel: #1a202b;
+  --panel-2: #222a38;
+  --line: #1e2633;
+  --line-strong: #2c3747;
+  --text: #e8edf3;
+  --quiet: #9aa8ba;
+  --faint: #7f8c9d;
+  --accent: #6aa6e6;
+  --accent-strong: #a3c8ef;
+  --accent-soft: #16273a;
+  --on-accent: #08111c;
+  --chip-text: #b9c4d2;
+  --striker: #e39a9a;
+  --striker-bg: #2a2226;
+  --special: #7fb8e6;
+  --special-bg: #18242f;
+  --star: #d8b56a;
+  --star-bg: #28231a;
+  --uw: #c3a6ee;
+  --uw-bg: #232436;
+  --danger: #f08a8a;
+  --danger-bg: #8f3f3f;
+  --on-danger: #ffffff;
+  --danger-soft: #2a1e22;
+  --track: #222a38;
+  --toast-bg: #2a3444;
+  --toast-fg: #edf2f7;
+  --own: #8fc7a4;
+  --meta: #8b9bb0;
+}
+
+/* 공격 속성 색 — 얼굴 아래 3px 띠·속성 점·필터 칩에만 쓰는 작은 색 */
+[data-atk="폭발"] { --ac: #f47c7c; --ac-bg: #2b2026; }
+[data-atk="관통"] { --ac: #e6b45c; --ac-bg: #29261d; }
+[data-atk="신비"] { --ac: #62b6ee; --ac-bg: #162634; }
+[data-atk="진동"] { --ac: #b98fe8; --ac-bg: #232238; }
+
+/* 티어 글자 색 — gacha.gg × JP 출전 기준 8단계(SSS~F)를 차분하게. 글자·1px 테두리에만 쓴다 */
+[data-tier="SSS"] { --tc: #f5cd82; }
+[data-tier="SS"] { --tc: #e8ab6b; }
+[data-tier="S"] { --tc: #8fbfe8; }
+[data-tier="A"] { --tc: #93c3a4; }
+[data-tier="B"] { --tc: #bfc98f; }
+[data-tier="C"] { --tc: #b3a6cf; }
+[data-tier="D"] { --tc: #a2adb9; }
+[data-tier="F"] { --tc: #d4a0a0; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, 'Noto Sans KR', sans-serif;
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  font-variant-numeric: tabular-nums;
+  overflow-x: clip;
+}
+button, input, select { font-family: inherit; color: inherit; }
+button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(36px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow-x: clip;
+}
+
+/* ───────── 상단: 제목 + 요약 숫자 한 줄 ───────── */
+.top { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  color: var(--text);
+}
+.summary {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--quiet);
+}
+.summary b { color: var(--text); font-weight: 700; }
+.summary .k { color: var(--faint); font-size: 11.5px; font-weight: 700; letter-spacing: .03em; }
+.sum-sep { color: var(--faint); }
+
+.atk-pills { display: flex; flex-wrap: wrap; gap: 0 2px; margin: 4px -8px 0; min-width: 0; }
+.atk-pill {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ac);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background .15s, border-color .15s, transform .1s;
+}
+.atk-pill b { color: var(--text); font-weight: 700; }
+.atk-pill.on { background: var(--ac-bg); border-color: var(--ac); }
+.atk-pill:active { transform: scale(.97); }
+.atk-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ac);
+  flex: 0 0 auto;
+}
+
+/* ───────── 화면 탭: 내 학생 · 메타 순위 · 티어표 ───────── */
+.viewtabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.vtab {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .15s, color .15s;
+}
+.vtab:active { background: var(--panel); }
+.vtab.active { background: var(--panel-2); color: var(--text); }
+.subtabs {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 11px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.subtab {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--quiet);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  transition: background .15s, color .15s;
+}
+.subtab:active { background: var(--panel); }
+.subtab.active { background: var(--panel-2); color: var(--text); }
+.view { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+
+/* ───────── 검색 · 필터 ───────── */
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.search-box { position: relative; min-width: 0; }
+.search-ico {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  width: 17px;
+  height: 17px;
+  margin-top: -8.5px;
+  color: var(--faint);
+  pointer-events: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.search-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 46px 0 38px;
+  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 15px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.search-input::placeholder { color: var(--faint); }
+.search-input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.search-clear {
+  position: absolute;
+  right: 1px;
+  top: 1px;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  color: var(--quiet);
+}
+.search-clear svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.chiprow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+.chip {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--chip-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+.chip:active { transform: scale(.97); }
+.chip.active { background: var(--text); border-color: var(--text); color: var(--ground); }
+.chip.atk-chip[data-atk] { color: var(--ac); }
+.chip.atk-chip[data-atk].active { background: var(--ac-bg); border-color: var(--ac); color: var(--ac); }
+.chip-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ac); flex: 0 0 auto; }
+.chip.active .chip-dot { background: var(--ac); }
+
+/* ───────── 학생 추가 ───────── */
+.add-box { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.add-toggle {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 46px;
+  border-radius: 12px;
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  color: var(--quiet);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background .15s, transform .1s;
+}
+.add-toggle:active { background: var(--card); transform: scale(.99); }
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.field-pair { display: flex; flex-wrap: wrap; gap: 10px; }
+.field-pair .field { flex: 1 1 120px; }
+.field-label { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.input, .select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 15px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.input::placeholder { color: var(--faint); }
+.select-wrap { position: relative; min-width: 0; }
+.select-wrap::after {
+  content: "▾";
+  position: absolute;
+  right: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--quiet);
+  font-size: 12px;
+  pointer-events: none;
+}
+.select { padding-right: 32px; }
+.select option { background: var(--panel); color: var(--text); }
+.opt-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.opt {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 10px;
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  color: var(--chip-text);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.opt[data-atk] { color: var(--ac); }
+.opt.on { background: var(--text); border-color: var(--text); color: var(--ground); }
+.opt[data-atk].on { background: var(--ac-bg); border-color: var(--ac); color: var(--ac); }
+.form-err { margin: 0; font-size: 13px; font-weight: 600; color: var(--danger); }
+.form-actions { display: flex; gap: 8px; }
+.form-actions .btn { flex: 1 1 0; min-height: 46px; }
+
+.btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 46px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background .15s, transform .1s;
+}
+.btn:active { transform: scale(.98); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.ghost { background: transparent; border-color: var(--line-strong); color: var(--text); }
+.btn.ghost:active { background: var(--panel); }
+.btn.danger { background: var(--danger-bg); color: var(--on-danger); }
+.btn.danger-ghost { background: transparent; border-color: var(--line-strong); color: var(--danger); }
+.btn.danger-ghost:active { background: var(--danger-soft); }
+
+/* ───────── 목록 ───────── */
+.list-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 0 2px;
+}
+.result-line { margin: 0; font-size: 12px; font-weight: 600; color: var(--faint); letter-spacing: .01em; }
+
+.list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+
+.stu {
+  position: relative;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  min-width: 0;
+}
+.stu.open { border-color: var(--line-strong); }
+.stu.flash { animation: flash 1.4s ease-out; }
+@keyframes flash {
+  0% { background: #1d2836; }
+  100% { background: var(--card); }
+}
+
+.stu-head {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  min-height: 68px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  color: var(--text);
+  transition: background .15s;
+}
+.stu-head:active { background: var(--panel); }
+.stu.open .stu-head { background: var(--panel); }
+
+.stu-face {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.stu-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.stu-face[data-atk]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ac);
+}
+.stu-face-letter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--quiet);
+  background: var(--panel);
+  border: 1px solid var(--line);
+}
+
+.stu-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.stu-top { display: flex; align-items: center; flex-wrap: wrap; gap: 3px 6px; min-width: 0; }
+.stu-name {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.stu-flags { display: inline-flex; align-items: center; gap: 5px; flex: 0 0 auto; }
+.tag { display: inline-flex; align-items: center; white-space: nowrap; }
+.tag-role {
+  height: 15px;
+  padding: 0 3px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  color: var(--quiet);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  line-height: 1;
+}
+.tag-tier {
+  height: 16px;
+  min-width: 16px;
+  padding: 0 4px;
+  border-radius: 4px;
+  border: 1px solid var(--line-strong);
+  color: var(--tc);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .02em;
+  line-height: 1;
+  justify-content: center;
+}
+.tag-atk {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ac);
+}
+.stu-sub {
+  display: block;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stu-sub .sep { margin: 0 6px; color: var(--faint); }
+.stu-sub .sub-meta { color: var(--meta); font-weight: 600; }
+
+.stu-meta {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.s-tag {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.s-tag-lv { color: var(--quiet); }
+.s-tag-star { color: var(--star); }
+.s-tag-uw { color: var(--uw); }
+
+/* ───────── 편집 서랍 ───────── */
+.stu-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 14px 12px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  min-width: 0;
+}
+.sec { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+}
+.sec-label { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.sec-read { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.sec-read b { color: var(--accent-strong); font-size: 15px; }
+.sec-hint { margin: 0; font-size: 11.5px; color: var(--faint); }
+
+.lv-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  background: transparent;
+  accent-color: var(--accent);
+  touch-action: pan-y;
+}
+.lv-slider::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: var(--track); }
+.lv-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 26px;
+  height: 26px;
+  margin-top: -10px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+.lv-slider::-moz-range-track { height: 6px; border-radius: 999px; background: var(--track); }
+.lv-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 3px solid var(--panel);
+}
+
+.quick-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.qbtn {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background .15s, transform .1s;
+}
+.qbtn:active { background: var(--panel-2); transform: scale(.97); }
+.qbtn-set { color: var(--accent-strong); }
+
+.star-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.sbtn {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--chip-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: background .15s, border-color .15s, color .15s, transform .1s;
+}
+.sbtn-uw { color: var(--uw); }
+.sbtn.on { background: var(--star-bg); border-color: var(--star); color: var(--star); }
+.sbtn-uw.on { background: var(--uw-bg); border-color: var(--uw); color: var(--uw); }
+.sbtn:active { transform: scale(.97); }
+
+.skill-list { display: flex; flex-direction: column; gap: 8px; }
+.skill-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.skill-name { font-size: 13px; font-weight: 600; color: var(--chip-text); min-width: 0; }
+.stepper { display: flex; align-items: center; gap: 8px; flex: 0 0 auto; }
+.step-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  transition: background .15s, transform .1s;
+}
+.step-btn:active { background: var(--panel-2); transform: scale(.96); }
+.step-val {
+  min-width: 26px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.info-sec { gap: 6px; padding-top: 2px; border-top: 1px solid var(--line); }
+.info-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.atk-static { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--ac); }
+.note-line { margin: 0; font-size: 12px; line-height: 1.5; color: var(--quiet); overflow-wrap: anywhere; }
+
+.memo-sec { gap: 6px; }
+.memo-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  font-size: 15px;
+}
+.memo-input::placeholder { color: var(--faint); }
+
+.drawer-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.drawer-actions .btn { flex: 1 1 130px; }
+
+/* ───────── 메타 순위 (유즈트렌즈 JP) ───────── */
+.src-block { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.src-line { margin: 0; font-size: 11.5px; line-height: 1.5; color: var(--faint); }
+.mlist { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.mrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  min-height: 56px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+}
+.mrank {
+  flex: 0 0 30px;
+  text-align: right;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.mface {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  overflow: hidden;
+  background: var(--panel);
+}
+.mface img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mface[data-atk]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--ac);
+}
+.mbody { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.mtop { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; min-width: 0; }
+.mname { font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.mmark { font-size: 11px; font-weight: 600; white-space: nowrap; }
+.mmark.own { color: var(--own); }
+.mmark.not { color: var(--faint); }
+.mmark.own::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--own);
+  vertical-align: 1px;
+}
+.mbar { display: block; height: 4px; border-radius: 999px; background: var(--track); overflow: hidden; }
+.mbar i { display: block; height: 100%; border-radius: 999px; background: var(--ac); }
+.mmeta { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; white-space: nowrap; }
+.mcnt { font-size: 13px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+.mstar { font-size: 11.5px; font-weight: 600; color: var(--quiet); }
+
+/* ───────── 티어표 (gacha.gg) ───────── */
+.tierlist { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tier-sec {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+}
+.tier-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; min-width: 0; }
+.tier-letter { font-size: 18px; font-weight: 800; line-height: 1; color: var(--tc); }
+.tier-name { font-size: 12.5px; font-weight: 600; color: var(--text); }
+.tier-count { margin-left: auto; font-size: 11.5px; font-weight: 600; color: var(--faint); }
+.tier-grid { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.tchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  max-width: 100%;
+  padding: 3px 8px 3px 3px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  min-width: 0;
+}
+.tchip.own { border-color: var(--line-strong); }
+.tname { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 116px; }
+.tchip:not(.own) .tname { color: var(--quiet); font-weight: 500; }
+.tdot { flex: 0 0 auto; width: 6px; height: 6px; border-radius: 50%; background: var(--own); }
+.tface {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--card);
+}
+.tface img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.tface[data-atk]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ac);
+}
+
+/* ───────── 빈 결과 · 하단 ───────── */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 12px 20px;
+  text-align: center;
+  color: var(--quiet);
+}
+.empty svg { width: 36px; height: 36px; color: var(--faint); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.empty-title { margin: 4px 0 0; font-size: 14px; font-weight: 600; color: var(--text); }
+.empty-sub { margin: 0 0 6px; font-size: 12.5px; color: var(--quiet); }
+
+.foot { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 0 4px; }
+.foot-txt { margin: 0; font-size: 11.5px; color: var(--faint); text-align: center; }
+
+/* ───────── 확인 모달 · 토스트 ───────── */
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: rgba(3, 6, 9, .72);
+  animation: fadeIn .16s ease-out;
+}
+.modal {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 18px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, .45);
+  animation: sheetUp .22s cubic-bezier(.2, .9, .3, 1);
+}
+.modal-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+.modal-body { margin: 0; font-size: 13.5px; line-height: 1.55; color: var(--quiet); }
+.modal-actions { display: flex; gap: 8px; margin-top: 6px; }
+.modal-actions .btn { flex: 1 1 0; min-height: 46px; }
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(10px);
+  z-index: 70;
+  max-width: calc(100vw - 32px);
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: var(--toast-bg);
+  color: var(--toast-fg);
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .4);
+  transition: opacity .2s, transform .25s;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ───────── 넓은 화면 ───────── */
+@media (min-width: 760px) {
+  .wrap { max-width: 920px; }
+  .list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 10px; }
+  .modal-back { align-items: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}
+
+  .hub-nav { display: flex; padding: 2px 0 0; }
+  .hub-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 0 0 1px var(--line);
+    transition: transform 120ms ease-out;
+  }
+  .hub-back:active { transform: scale(.97); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="hub-nav" aria-label="사이트 이동">
+    <a class="hub-back" href="../">← 전체 앱</a>
+  </nav>
+
+  <header class="top">
+    <h1 class="title">블루 아카이브 학생풀</h1>
+    <p class="summary" aria-live="polite">
+      <span><b id="sumTotal">57</b>명</span><span class="sum-sep" aria-hidden="true">·</span>
+      <span><span class="k">ST</span> <b id="sumStriker">33</b></span><span class="sum-sep" aria-hidden="true">·</span>
+      <span><span class="k">SP</span> <b id="sumSpecial">24</b></span><span class="sum-sep" aria-hidden="true">·</span>
+      <span><span class="k">Lv.70+</span> <b id="sumLv70">18</b></span>
+    </p>
+  </header>
+
+  <nav class="viewtabs" role="tablist" aria-label="화면 전환">
+    <button class="vtab active" id="tabMine" type="button" role="tab" data-view="mine" aria-selected="true">내 학생</button>
+    <button class="vtab" id="tabMeta" type="button" role="tab" data-view="meta" aria-selected="false">메타 순위</button>
+    <button class="vtab" id="tabTier" type="button" role="tab" data-view="tier" aria-selected="false">티어표</button>
+  </nav>
+
+  <section class="view" id="viewMine" aria-label="내 학생">
+    <div class="atk-pills" id="atkPills" role="group" aria-label="공격 속성별 인원 (누르면 속성 필터)"></div>
+
+    <section class="controls" aria-label="검색과 필터">
+    <div class="search-box">
+      <svg class="search-ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+      </svg>
+      <input class="search-input" id="searchInput" type="search" placeholder="이름·메모 검색" aria-label="학생 이름 또는 메모 검색" autocomplete="off" enterkeyhint="search">
+      <button class="search-clear" id="searchClear" type="button" aria-label="검색어 지우기" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="chiprow" id="roleChips" role="group" aria-label="포지션 필터">
+      <button type="button" class="chip active" data-val="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip role-chip" data-val="STRIKER" aria-pressed="false">STRIKER</button>
+      <button type="button" class="chip role-chip" data-val="SPECIAL" aria-pressed="false">SPECIAL</button>
+    </div>
+
+    <div class="chiprow" id="atkChips" role="group" aria-label="공격 속성 필터">
+      <button type="button" class="chip active" data-val="all" aria-pressed="true">전체 속성</button>
+      <button type="button" class="chip atk-chip" data-atk="폭발" data-val="폭발" aria-pressed="false"><i class="chip-dot" aria-hidden="true"></i>폭발</button>
+      <button type="button" class="chip atk-chip" data-atk="관통" data-val="관통" aria-pressed="false"><i class="chip-dot" aria-hidden="true"></i>관통</button>
+      <button type="button" class="chip atk-chip" data-atk="신비" data-val="신비" aria-pressed="false"><i class="chip-dot" aria-hidden="true"></i>신비</button>
+      <button type="button" class="chip atk-chip" data-atk="진동" data-val="진동" aria-pressed="false"><i class="chip-dot" aria-hidden="true"></i>진동</button>
+    </div>
+
+    <div class="chiprow" id="sortChips" role="group" aria-label="정렬">
+      <button type="button" class="chip active" data-val="lv" aria-pressed="true">레벨순</button>
+      <button type="button" class="chip" data-val="star" aria-pressed="false">성급순</button>
+      <button type="button" class="chip" data-val="name" aria-pressed="false">이름순</button>
+      <button type="button" class="chip" data-val="meta" aria-pressed="false">출전순</button>
+      <button type="button" class="chip" data-val="tier" aria-pressed="false">티어순</button>
+    </div>
+    </section>
+
+  <section class="add-box" aria-label="학생 추가">
+    <button class="add-toggle" id="addToggle" type="button" aria-expanded="false" aria-controls="addForm">+ 학생 추가</button>
+    <form class="add-form" id="addForm" hidden novalidate>
+      <label class="field">
+        <span class="field-label">이름</span>
+        <input class="input" id="addName" type="text" maxlength="30" placeholder="예: 아리스(메이드), 시로코" autocomplete="off" enterkeyhint="next">
+      </label>
+      <div class="field">
+        <span class="field-label" id="addRoleLabel">포지션</span>
+        <div class="opt-row" id="addRoles" role="group" aria-labelledby="addRoleLabel">
+          <button type="button" class="opt on" data-opt="role" data-val="STRIKER" aria-pressed="true">STRIKER</button>
+          <button type="button" class="opt" data-opt="role" data-val="SPECIAL" aria-pressed="false">SPECIAL</button>
+        </div>
+      </div>
+      <div class="field">
+        <span class="field-label" id="addAtkLabel">공격 속성</span>
+        <div class="opt-row" id="addAtks" role="group" aria-labelledby="addAtkLabel">
+          <button type="button" class="opt on" data-opt="atk" data-val="폭발" data-atk="폭발" aria-pressed="true">폭발</button>
+          <button type="button" class="opt" data-opt="atk" data-val="관통" data-atk="관통" aria-pressed="false">관통</button>
+          <button type="button" class="opt" data-opt="atk" data-val="신비" data-atk="신비" aria-pressed="false">신비</button>
+          <button type="button" class="opt" data-opt="atk" data-val="진동" data-atk="진동" aria-pressed="false">진동</button>
+        </div>
+      </div>
+      <div class="field-pair">
+        <label class="field">
+          <span class="field-label">레벨 (1~90)</span>
+          <input class="input" id="addLv" type="number" min="1" max="90" step="1" value="1" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span class="field-label">성급</span>
+          <span class="select-wrap">
+            <select class="select" id="addStar">
+              <option value="1">1★</option>
+              <option value="2">2★</option>
+              <option value="3" selected>3★</option>
+              <option value="4">4★</option>
+              <option value="5">5★</option>
+              <option value="u1">전1</option>
+              <option value="u2">전2</option>
+              <option value="u3">전3</option>
+            </select>
+          </span>
+        </label>
+      </div>
+      <label class="field">
+        <span class="field-label">메모 (선택)</span>
+        <input class="input" id="addMemo" type="text" maxlength="60" placeholder="예: 55차 종전시 추천 · 코펌핑" autocomplete="off" enterkeyhint="done">
+      </label>
+      <p class="form-err" id="addErr" role="alert" hidden></p>
+      <div class="form-actions">
+        <button class="btn ghost" id="addCancel" type="button">취소</button>
+        <button class="btn primary" id="addSubmit" type="submit">추가하기</button>
+      </div>
+    </form>
+  </section>
+
+  <div class="list-bar">
+    <p class="result-line" id="resultCount">전체 57명</p>
+  </div>
+
+  <main class="list" id="list" aria-label="학생 목록"></main>
+
+  <div class="empty" id="emptyState" hidden>
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <circle cx="11" cy="11" r="7"/>
+      <line x1="16.5" y1="16.5" x2="21" y2="21"/>
+    </svg>
+    <p class="empty-title">조건에 맞는 학생이 없어요</p>
+    <p class="empty-sub">검색어를 바꾸거나 필터를 풀어 보세요.</p>
+      <button class="btn ghost" id="clearFilters" type="button">필터 초기화</button>
+    </div>
+  </section>
+
+  <section class="view" id="viewMeta" hidden aria-label="메타 순위">
+    <div class="subtabs" id="metaServer" role="group" aria-label="서버 전환">
+      <button type="button" class="subtab active" id="metaSrvJp" data-srv="jp" aria-pressed="true">JP</button>
+      <button type="button" class="subtab" id="metaSrvKr" data-srv="kr" aria-pressed="false">KR</button>
+    </div>
+    <div class="src-block">
+      <p class="src-line" id="metaSrc1"></p>
+      <p class="src-line" id="metaSrc2"></p>
+    </div>
+    <div class="chiprow" id="metaOwnChips" role="group" aria-label="보유 필터">
+      <button type="button" class="chip active" data-val="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-val="own" aria-pressed="false">보유만</button>
+      <button type="button" class="chip" data-val="not" aria-pressed="false">미보유만</button>
+    </div>
+    <div class="chiprow" id="metaRoleChips" role="group" aria-label="포지션 필터">
+      <button type="button" class="chip active" data-val="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-val="ST" aria-pressed="false">ST</button>
+      <button type="button" class="chip" data-val="SP" aria-pressed="false">SP</button>
+    </div>
+    <p class="result-line" id="metaCount"></p>
+    <div class="mlist" id="metaList" aria-label="출전 순위 목록"></div>
+    <p class="src-line" id="metaMiss"></p>
+  </section>
+
+  <section class="view" id="viewTier" hidden aria-label="티어표">
+    <div class="src-block">
+      <p class="src-line" id="tierSrc1"></p>
+      <p class="src-line" id="tierSrc2"></p>
+      <p class="src-line" id="tierRule"></p>
+    </div>
+    <div class="chiprow" id="tierOwnChips" role="group" aria-label="보유 필터">
+      <button type="button" class="chip active" data-val="all" aria-pressed="true">전체</button>
+      <button type="button" class="chip" data-val="own" aria-pressed="false">보유만</button>
+      <button type="button" class="chip" data-val="not" aria-pressed="false">미보유만</button>
+    </div>
+    <div class="tierlist" id="tierList" aria-label="티어표 목록"></div>
+    <p class="src-line" id="tierMiss"></p>
+  </section>
+
+  <footer class="foot">
+    <p class="foot-txt">카드를 누르면 레벨·성급·스킬·메모를 바로 고칠 수 있어요. 바꾼 내용은 그때마다 저장돼요.</p>
+  </footer>
+</div>
+
+<div class="modal-back" id="modalBack" hidden>
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalBody">
+    <h3 class="modal-title" id="modalTitle"></h3>
+    <p class="modal-body" id="modalBody"></p>
+    <div class="modal-actions">
+      <button class="btn ghost" id="modalCancel" type="button">취소</button>
+      <button class="btn danger" id="modalOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+'use strict';
+
+/* ───────────────────────── 데이터 ───────────────────────── */
+var ATK_TYPES = ['폭발', '관통', '신비', '진동'];
+var ROLES = ['STRIKER', 'SPECIAL'];
+var STAR_VALUES = ['1', '2', '3', '4', '5', 'u1', 'u2', 'u3'];
+var SKILL_MIN = [1, 1, 1, 0];
+var SKILL_MAX = [5, 10, 10, 10];
+var DEFAULT_SKILLS = [1, 1, 1, 0];
+var SKILL_LABELS = ['EX 스킬', '기본 스킬', '강화 스킬', '서브 스킬'];
+
+/* 2026-12-23~24 '내 학생' 명단 스크린샷에서 옮긴 기본 명단 (STRIKER 38 · SPECIAL 26) */
+var BUILTIN = [
+  /* STRIKER (38) */
+  { id: 'hoshino_s', sid: 10045, name: '호시노(수영복)', role: 'STRIKER', atk: '폭발', lv: 74, star: '5', memo: '공증/폭발특효 서포터' },
+  { id: 'hasumi_t', sid: 16011, name: '하스미(체육복)', role: 'STRIKER', atk: '신비', lv: 74, star: '5', skills: [1, 3, 3, 3], memo: '55차 종전시 EX 마무리' },
+  { id: 'kokoro', sid: 10149, name: '코코로', role: 'STRIKER', atk: '신비', lv: 74, star: '4', memo: '기숙+EX뎀증 버퍼' },
+  { id: 'hanako_s', sid: 10074, name: '하나코(수영복)', role: 'STRIKER', atk: '진동', lv: 74, star: '5', skills: [4, 6, 6, 6], memo: '진동 광역 (특장 1.5배)' },
+  { id: 'nonomi', sid: 13004, name: '노노미', role: 'STRIKER', atk: '관통', lv: 74, star: '4' },
+  { id: 'seia_s', sid: 10123, name: '세이아(수영복)', role: 'STRIKER', atk: '관통', lv: 74, star: '4', memo: '서포터' },
+  { id: 'aru', sid: 10000, name: '아루', role: 'STRIKER', atk: '폭발', lv: 74, star: '3' },
+  { id: 'shun', sid: 10011, name: '슌', role: 'STRIKER', atk: '폭발', lv: 74, star: '3', memo: '코스트 펌핑 · 딜러 판정' },
+  { id: 'mika', sid: 10059, name: '미카', role: 'STRIKER', atk: '관통', lv: 74, star: '3', memo: '확정 치명 단일' },
+  { id: 'tsubaki', sid: 13009, name: '츠바키', role: 'STRIKER', atk: '관통', lv: 74, star: '3', memo: '탱커' },
+  { id: 'iori', sid: 10006, name: '이오리', role: 'STRIKER', atk: '관통', lv: 74, star: '3' },
+  { id: 'chise', sid: 13001, name: '치세', role: 'STRIKER', atk: '신비', lv: 72, star: '2' },
+  { id: 'moe_s', sid: 10097, name: '모에(수영복)', role: 'STRIKER', atk: '진동', lv: 62, star: '3' },
+  { id: 'tsurugi_s', sid: 16005, name: '츠루기(수영복)', role: 'STRIKER', atk: '신비', lv: 59, star: '2' },
+  { id: 'izumi', sid: 10009, name: '이즈미', role: 'STRIKER', atk: '폭발', lv: 51, star: '3' },
+  { id: 'kirara', sid: 10093, name: '키라라', role: 'STRIKER', atk: '진동', lv: 50, star: '3' },
+  { id: 'kayoko', sid: 13005, name: '카요코', role: 'STRIKER', atk: '폭발', lv: 50, star: '2' },
+  { id: 'serika', sid: 13008, name: '세리카', role: 'STRIKER', atk: '폭발', lv: 50, star: '2' },
+  { id: 'yuuka', sid: 13010, name: '유우카', role: 'STRIKER', atk: '폭발', lv: 50, star: '2', memo: '탱커' },
+  { id: 'momiji', sid: 13013, name: '모미지', role: 'STRIKER', atk: '진동', lv: 50, star: '2' },
+  { id: 'momoi', sid: 13011, name: '모모이', role: 'STRIKER', atk: '관통', lv: 50, star: '2' },
+  { id: 'koharu_s', sid: 16013, name: '코하루(수영복)', role: 'STRIKER', atk: '신비', lv: 47, star: '2' },
+  { id: 'akane', sid: 13000, name: '아카네', role: 'STRIKER', atk: '관통', lv: 19, star: '2', memo: '2코 방깎' },
+  { id: 'renge', sid: 10082, name: '렌게', role: 'STRIKER', atk: '진동', lv: 1, star: '3' },
+  { id: 'hina', sid: 10004, name: '히나', role: 'STRIKER', atk: '폭발', lv: 1, star: '3' },
+  { id: 'maki', sid: 10007, name: '마키', role: 'STRIKER', atk: '관통', lv: 1, star: '3', memo: '방깎 · 지속딜' },
+  { id: 'neru', sid: 10008, name: '네루', role: 'STRIKER', atk: '관통', lv: 1, star: '3' },
+  { id: 'izuna', sid: 10014, name: '이즈나', role: 'STRIKER', atk: '신비', lv: 1, star: '3', memo: '55차 종전시 추천 · 지속딜+이동' },
+  { id: 'pina', sid: 16004, name: '피나', role: 'STRIKER', atk: '관통', lv: 1, star: '2' },
+  { id: 'suzumi', sid: 16003, name: '스즈미', role: 'STRIKER', atk: '폭발', lv: 1, star: '2' },
+  { id: 'junko', sid: 13007, name: '준코', role: 'STRIKER', atk: '관통', lv: 1, star: '2' },
+  { id: 'kotori', sid: 16002, name: '코토리', role: 'STRIKER', atk: '관통', lv: 1, star: '2' },
+  { id: 'kirino', sid: 13012, name: '키리노', role: 'STRIKER', atk: '폭발', lv: 1, star: '2' },
+  { id: 'hasumi', sid: 13003, name: '하스미', role: 'STRIKER', atk: '관통', lv: 1, star: '2' },
+  { id: 'akari', sid: 13002, name: '아카리', role: 'STRIKER', atk: '폭발', lv: 1, star: '2' },
+  { id: 'haruka', sid: 16000, name: '하루카', role: 'STRIKER', atk: '폭발', lv: 1, star: '2', memo: '탱커' },
+  { id: 'asuna', sid: 16001, name: '아스나', role: 'STRIKER', atk: '신비', lv: 1, star: '2' },
+  { id: 'fubuki', sid: 16008, name: '후부키', role: 'STRIKER', atk: '관통', lv: 1, star: '1' },
+
+  /* SPECIAL (26) */
+  { id: 'ako', sid: 20008, name: '아코', role: 'SPECIAL', atk: '신비', lv: 74, star: '3', memo: '치명/치뎀 핵심 버퍼' },
+  { id: 'kotama', sid: 26001, name: '코타마', role: 'SPECIAL', atk: '폭발', lv: 74, star: '2', skills: [1, 1, 1, 0], memo: 'EX 공증 (3성 해금 추천)' },
+  { id: 'mari', sid: 23008, name: '마리', role: 'SPECIAL', atk: '신비', lv: 74, star: '2' },
+  { id: 'yuzu_m', sid: 26009, name: '유즈(메이드)', role: 'SPECIAL', atk: '폭발', lv: 74, star: '2' },
+  { id: 'serina', sid: 26003, name: '세리나', role: 'SPECIAL', atk: '신비', lv: 74, star: '2', memo: '힐러' },
+  { id: 'ayane_s', sid: 26007, name: '아야네(수영복)', role: 'SPECIAL', atk: '관통', lv: 74, star: '2', memo: 'T.S. 헬기 지속딜' },
+  { id: 'shimiko', sid: 26004, name: '시미코', role: 'SPECIAL', atk: '폭발', lv: 62, star: '2' },
+  { id: 'airi', sid: 23000, name: '아이리', role: 'SPECIAL', atk: '폭발', lv: 50, star: '2' },
+  { id: 'juri', sid: 26002, name: '주리', role: 'SPECIAL', atk: '폭발', lv: 50, star: '2' },
+  { id: 'saki', sid: 20014, name: '사키', role: 'SPECIAL', atk: '관통', lv: 46, star: '3', memo: '3성 서브 공증 토템' },
+  { id: 'hanako', sid: 23007, name: '하나코', role: 'SPECIAL', atk: '관통', lv: 19, star: '2', memo: '힐러' },
+  { id: 'yoshimi', sid: 26005, name: '요시미', role: 'SPECIAL', atk: '관통', lv: 15, star: '2' },
+  { id: 'shizuko', sid: 23006, name: '시즈코', role: 'SPECIAL', atk: '신비', lv: 3, star: '2' },
+  { id: 'hifumi_s', sid: 20005, name: '히후미(수영복)', role: 'SPECIAL', atk: '관통', lv: 1, star: '3', memo: 'T.S.' },
+  { id: 'haruka_ny', sid: 20025, name: '하루카(새해)', role: 'SPECIAL', atk: '폭발', lv: 1, star: '3', memo: '3성 서브 코스트 회복력↑' },
+  { id: 'michiru_d', sid: 20053, name: '미치루(드레스)', role: 'SPECIAL', atk: '폭발', lv: 1, star: '3' },
+  { id: 'haruna_t', sid: 20030, name: '하루나(체육복)', role: 'SPECIAL', atk: '진동', lv: 1, star: '3' },
+  { id: 'ayane', sid: 23005, name: '아야네', role: 'SPECIAL', atk: '관통', lv: 1, star: '2', memo: '힐러' },
+  { id: 'nodoka', sid: 26006, name: '노도카', role: 'SPECIAL', atk: '폭발', lv: 1, star: '2' },
+  { id: 'utaha', sid: 23004, name: '우타하', role: 'SPECIAL', atk: '관통', lv: 1, star: '2' },
+  { id: 'chinatsu', sid: 26000, name: '치나츠', role: 'SPECIAL', atk: '관통', lv: 1, star: '2', memo: '힐러' },
+  { id: 'fuuka', sid: 23001, name: '후우카', role: 'SPECIAL', atk: '폭발', lv: 1, star: '2', memo: '힐러' },
+  { id: 'hare', sid: 23003, name: '하레', role: 'SPECIAL', atk: '폭발', lv: 1, star: '2' },
+  { id: 'atsuko_s', sid: 26013, name: '아츠코(수영복)', role: 'SPECIAL', atk: '진동', lv: 1, star: '2' },
+  { id: 'hanae', sid: 23002, name: '하나에', role: 'SPECIAL', atk: '폭발', lv: 1, star: '2', memo: '힐러' },
+  { id: 'ichika_s', sid: 26015, name: '이치카(수영복)', role: 'SPECIAL', atk: '진동', lv: 1, star: '1', memo: '서포터' }
+];
+var META_INFO = {
+  source: '유즈트렌즈 JP (yuzutrends.app)',
+  fetched: '2026-12-25',
+  from: 'R93 드럼통 게-시가지 (2026. 9. 30.)',
+  to: 'E40 카이텐-시가지 (2026. 12. 16.)',
+  count: 12,
+  total: 284,
+  max: 6.62
+};
+/* [SchaleDB id, 이름, 평균 출전 횟수(회), JP 순위, 최다 성급 코드, 포지션, 공격 속성] */
+var META_ROWS = [
+  [20048, '나기사(수영복)', 6.62, 1, 8, 'SP', '진동'],
+  [20053, '미치루(드레스)', 4.76, 2, 8, 'SP', '폭발'],
+  [20027, '시로코(수영복)', 4.34, 3, 8, 'SP', '신비'],
+  [20060, '이부키(수영복)', 4.07, 4, 8, 'SP', '폭발'],
+  [10045, '호시노(수영복)', 3.90, 5, 9, 'ST', '폭발'],
+  [10149, '코코로', 3.84, 6, 8, 'ST', '신비'],
+  [20039, '키사키', 3.39, 7, 8, 'SP', '진동'],
+  [10134, '아리스(무장)', 3.28, 8, 10, 'ST', '신비'],
+  [10089, '아루(드레스)', 3.11, 9, 7, 'ST', '관통'],
+  [10123, '세이아(수영복)', 3.08, 10, 8, 'ST', '관통'],
+  [20041, '리오', 3.06, 11, 8, 'SP', '신비'],
+  [10059, '미카', 2.75, 12, 10, 'ST', '관통'],
+  [10105, '마리(아이돌)', 2.71, 13, 8, 'ST', '폭발'],
+  [10148, '이로하(수영복)', 2.68, 14, 10, 'ST', '폭발'],
+  [10135, '케이', 2.64, 15, 7, 'ST', '신비'],
+  [10110, '세이아', 2.53, 16, 8, 'ST', '관통'],
+  [10085, '하레(캠핑)', 2.52, 17, 8, 'ST', '폭발'],
+  [10106, '사쿠라코(아이돌)', 2.43, 18, 4, 'ST', '폭발'],
+  [10140, '쿠루미', 2.40, 19, 7, 'ST', '폭발'],
+  [16016, '미네(아이돌)', 2.39, 20, 8, 'ST', '폭발'],
+  [10139, '니코', 2.34, 21, 4, 'ST', '폭발'],
+  [10096, '칸나(수영복)', 2.24, 22, 8, 'ST', '폭발'],
+  [10086, '히나(드레스)', 2.16, 23, 10, 'ST', '폭발'],
+  [10098, '호시노(무장)', 2.10, 24, 10, 'ST', '신비'],
+  [10133, '리오(무장)', 2.01, 25, 10, 'ST', '폭발'],
+  [10153, '히후미(레이싱)', 1.97, 26, 10, 'ST', '폭발'],
+  [10147, '사츠키(수영복)', 1.90, 27, 7, 'ST', '진동'],
+  [10144, '슈에링(수영복)', 1.74, 28, 4, 'ST', '진동'],
+  [10053, '유우카(체육복)', 1.53, 29, 8, 'ST', '신비'],
+  [20063, '아즈사(레이싱)', 1.32, 30, 8, 'SP', '폭발'],
+  [20052, '야쿠모', 1.27, 31, 8, 'SP', '폭발'],
+  [10011, '슌', 1.21, 32, 3, 'ST', '폭발'],
+  [20040, '사츠키', 1.21, 33, 10, 'SP', '폭발'],
+  [20001, '카린', 1.16, 34, 10, 'SP', '관통'],
+  [20059, '무츠키(드레스)', 1.16, 35, 10, 'SP', '신비'],
+  [10112, '아스나(교복)', 1.09, 36, 3, 'ST', '폭발'],
+  [20024, '나기사', 1.09, 37, 9, 'SP', '폭발'],
+  [10084, '코타마(캠핑)', 1.04, 38, 8, 'ST', '관통'],
+  [10074, '하나코(수영복)', 1.04, 39, 10, 'ST', '진동'],
+  [10122, '미카(수영복)', 1.03, 40, 10, 'ST', '진동'],
+  [10117, '히카리', 1.00, 41, 4, 'ST', '진동'],
+  [16020, '오토기', 0.95, 42, 8, 'ST', '폭발'],
+  [20054, '히마리(무장)', 0.92, 43, 7, 'SP', '관통'],
+  [10138, '레나', 0.86, 44, 8, 'ST', '폭발'],
+  [20058, '에리카', 0.83, 45, 8, 'SP', '진동'],
+  [10034, '미모리', 0.77, 46, 10, 'ST', '신비'],
+  [10142, '나구사(수영복)', 0.75, 47, 4, 'ST', '폭발'],
+  [10145, '키사키(수영복)', 0.74, 48, 4, 'ST', '진동'],
+  [10043, '와카모(수영복)', 0.69, 49, 10, 'ST', '관통'],
+  [10014, '이즈나', 0.64, 50, 10, 'ST', '신비'],
+  [10008, '네루', 0.62, 51, 9, 'ST', '관통'],
+  [16008, '후부키', 0.54, 58, 4, 'ST', '관통'],
+  [10007, '마키', 0.42, 66, 10, 'ST', '관통'],
+  [16003, '스즈미', 0.37, 67, 10, 'ST', '폭발'],
+  [26013, '아츠코(수영복)', 0.37, 68, 8, 'SP', '진동'],
+  [13000, '아카네', 0.34, 71, 10, 'ST', '관통'],
+  [10006, '이오리', 0.32, 72, 10, 'ST', '관통'],
+  [20008, '아코', 0.29, 75, 8, 'SP', '신비'],
+  [10000, '아루', 0.21, 78, 10, 'ST', '폭발'],
+  [23008, '마리', 0.19, 80, 10, 'SP', '신비'],
+  [13005, '카요코', 0.17, 82, 10, 'ST', '폭발'],
+  [26003, '세리나', 0.07, 93, 10, 'SP', '신비'],
+  [13009, '츠바키', 0.07, 97, 10, 'ST', '관통'],
+  [16002, '코토리', 0.06, 100, 10, 'ST', '관통'],
+  [20014, '사키', 0.05, 102, 4, 'SP', '관통'],
+  [26015, '이치카(수영복)', 0.04, 111, 9, 'SP', '진동'],
+  [23004, '우타하', 0.03, 114, 10, 'SP', '관통'],
+  [20025, '하루카(새해)', 0.03, 117, 3, 'SP', '폭발'],
+  [13010, '유우카', 0.03, 119, 10, 'ST', '폭발'],
+  [10004, '히나', 0.02, 121, 10, 'ST', '폭발'],
+  [16000, '하루카', 0.02, 132, 10, 'ST', '폭발'],
+  [26000, '치나츠', 0.01, 139, 10, 'SP', '관통'],
+  [26007, '아야네(수영복)', 0.01, 144, 9, 'SP', '관통'],
+  [16013, '코하루(수영복)', 0.01, 146, 9, 'ST', '신비'],
+  [23007, '하나코', 0.01, 149, 10, 'SP', '관통'],
+  [13008, '세리카', 0.01, 158, 10, 'ST', '폭발'],
+  [26001, '코타마', 0.01, 163, 10, 'SP', '폭발'],
+  [10009, '이즈미', 0.00, 169, 9, 'ST', '폭발'],
+  [13011, '모모이', 0.00, 173, 10, 'ST', '관통'],
+  [26009, '유즈(메이드)', 0.00, 178, 9, 'SP', '폭발'],
+  [16001, '아스나', 0.00, 182, 10, 'ST', '신비'],
+  [26005, '요시미', 0.00, 187, 10, 'SP', '관통'],
+  [13013, '모미지', 0.00, 191, 8, 'ST', '진동'],
+  [13001, '치세', 0.00, 199, 10, 'ST', '신비'],
+  [23002, '하나에', 0.00, 201, 10, 'SP', '폭발'],
+  [13004, '노노미', 0.00, 203, 9, 'ST', '관통'],
+  [13007, '준코', 0.00, 211, 10, 'ST', '관통'],
+  [20005, '히후미(수영복)', 0.00, 222, 10, 'SP', '관통'],
+  [13003, '하스미', 0.00, 223, 10, 'ST', '관통'],
+  [20030, '하루나(체육복)', 0.00, 225, 3, 'SP', '진동'],
+  [23001, '후우카', 0.00, 232, 10, 'SP', '폭발'],
+  [16011, '하스미(체육복)', 0.00, 233, 10, 'ST', '신비'],
+  [23003, '하레', 0.00, 242, 10, 'SP', '폭발'],
+  [13002, '아카리', 0.00, 245, 10, 'ST', '폭발'],
+  [23005, '아야네', 0.00, 256, 10, 'SP', '관통'],
+  [23006, '시즈코', 0.00, 257, 10, 'SP', '신비'],
+  [10082, '렌게', 0.00, 258, 3, 'ST', '진동'],
+  [23000, '아이리', 0.00, 260, 10, 'SP', '폭발'],
+  [13012, '키리노', 0.00, 265, 10, 'ST', '폭발'],
+  [16005, '츠루기(수영복)', 0.00, 269, 9, 'ST', '신비'],
+  [10097, '모에(수영복)', 0.00, 272, 7, 'ST', '진동'],
+  [16004, '피나', 0.00, 273, 10, 'ST', '관통'],
+  [26002, '주리', 0.00, 276, 10, 'SP', '폭발'],
+  [10093, '키라라', 0.00, 277, 3, 'ST', '진동'],
+  [26004, '시미코', 0.00, 283, 10, 'SP', '폭발'],
+  [26006, '노도카', 0.00, 284, 3, 'SP', '폭발']
+];
+
+var KR_INFO = {
+  source: '유즈트렌즈 KR (yuzutrends.app)',
+  fetched: '2026-12-24',
+  from: 'R22 시로쿠로(실내) (2022. 9. 27.)',
+  to: 'R73 호버 (2025. 9. 2.)',
+  count: 114,
+  total: 214,
+  max: 77.64
+};
+/* [SchaleDB id, 이름, 평균 출전 횟수(회), KR 순위, 최다 성급 코드, 포지션, 공격 속성] */
+var KR_ROWS = [
+  [20008, '아코', 77.64, 1, 6, 'SP', '신비'],
+  [20020, '히마리', 66.62, 2, 6, 'SP', '관통'],
+  [10045, '호시노(수영복)', 44.36, 3, 6, 'ST', '폭발'],
+  [20022, '후우카(새해)', 35.46, 4, 8, 'SP', '관통'],
+  [10059, '미카', 32.59, 5, 6, 'ST', '관통'],
+  [20027, '시로코(수영복)', 31.84, 6, 8, 'SP', '신비'],
+  [10035, '우이', 29.18, 7, 6, 'ST', '폭발'],
+  [10085, '하레(캠핑)', 28.97, 8, 3, 'ST', '폭발'],
+  [10007, '마키', 26.66, 9, 9, 'ST', '관통'],
+  [10064, '카요코(새해)', 24.75, 10, 8, 'ST', '신비'],
+  [10017, '체리노', 23.63, 11, 6, 'ST', '관통'],
+  [20039, '키사키', 19.71, 12, 8, 'SP', '진동'],
+  [10033, '와카모', 18.28, 13, 6, 'ST', '신비'],
+  [10011, '슌', 17.40, 14, 6, 'ST', '폭발'],
+  [10053, '유우카(체육복)', 17.05, 15, 6, 'ST', '신비'],
+  [10074, '하나코(수영복)', 15.04, 16, 9, 'ST', '진동'],
+  [26008, '시즈코(수영복)', 14.09, 17, 6, 'SP', '신비'],
+  [10089, '아루(드레스)', 13.81, 18, 3, 'ST', '관통'],
+  [10046, '이즈나(수영복)', 13.46, 19, 6, 'ST', '신비'],
+  [10006, '이오리', 13.38, 20, 6, 'ST', '관통'],
+  [10050, '코코나', 12.98, 21, 7, 'ST', '관통'],
+  [10086, '히나(드레스)', 12.52, 22, 9, 'ST', '폭발'],
+  [10073, '우이(수영복)', 12.50, 23, 3, 'ST', '관통'],
+  [10029, '나츠', 11.76, 24, 6, 'ST', '신비'],
+  [26001, '코타마', 10.88, 25, 6, 'SP', '폭발'],
+  [10000, '아루', 10.83, 26, 6, 'ST', '폭발'],
+  [10032, '무츠키(새해)', 10.80, 27, 6, 'ST', '신비'],
+  [10058, '미네', 9.77, 28, 3, 'ST', '폭발'],
+  [13000, '아카네', 9.53, 29, 6, 'ST', '관통'],
+  [10098, '호시노(무장)', 9.49, 30, 9, 'ST', '신비'],
+  [10001, '에이미', 9.25, 31, 9, 'ST', '폭발'],
+  [20024, '나기사', 9.17, 32, 6, 'SP', '폭발'],
+  [10014, '이즈나', 8.93, 33, 6, 'ST', '신비'],
+  [10021, '아즈사(수영복)', 8.88, 34, 6, 'ST', '신비'],
+  [10008, '네루', 8.86, 35, 6, 'ST', '관통'],
+  [10020, '코하루', 8.66, 36, 6, 'ST', '폭발'],
+  [13009, '츠바키', 8.12, 37, 6, 'ST', '관통'],
+  [10019, '아즈사', 7.76, 38, 6, 'ST', '폭발'],
+  [10040, '츠쿠요', 7.61, 39, 3, 'ST', '신비'],
+  [13011, '모모이', 7.30, 40, 6, 'ST', '관통'],
+  [13006, '무츠키', 6.56, 41, 6, 'ST', '폭발'],
+  [23004, '우타하', 6.40, 42, 9, 'SP', '관통'],
+  [26007, '아야네(수영복)', 6.30, 43, 6, 'SP', '관통'],
+  [10049, '카즈사', 6.30, 44, 6, 'ST', '관통'],
+  [10005, '호시노', 6.09, 45, 6, 'ST', '관통'],
+  [20016, '이로하', 6.02, 46, 6, 'SP', '신비'],
+  [10030, '치나츠(온천)', 5.65, 47, 3, 'ST', '신비'],
+  [10100, '시로코*테러', 5.36, 48, 9, 'ST', '신비'],
+  [20001, '카린', 5.30, 49, 6, 'SP', '관통'],
+  [16008, '후부키', 5.18, 50, 6, 'ST', '관통'],
+  [13005, '카요코', 5.04, 52, 6, 'ST', '폭발'],
+  [16000, '하루카', 4.38, 57, 6, 'ST', '폭발'],
+  [16011, '하스미(체육복)', 4.27, 58, 6, 'ST', '신비'],
+  [26003, '세리나', 4.05, 62, 6, 'SP', '신비'],
+  [23006, '시즈코', 3.93, 64, 6, 'SP', '신비'],
+  [13004, '노노미', 3.77, 67, 6, 'ST', '관통'],
+  [13001, '치세', 2.91, 73, 6, 'ST', '신비'],
+  [13010, '유우카', 2.81, 75, 6, 'ST', '폭발'],
+  [23008, '마리', 2.52, 78, 4, 'SP', '신비'],
+  [13007, '준코', 2.19, 81, 6, 'ST', '관통'],
+  [20025, '하루카(새해)', 2.19, 82, 3, 'SP', '폭발'],
+  [16004, '피나', 2.00, 85, 6, 'ST', '관통'],
+  [20014, '사키', 1.94, 86, 3, 'SP', '관통'],
+  [10004, '히나', 1.42, 98, 9, 'ST', '폭발'],
+  [16001, '아스나', 1.36, 102, 6, 'ST', '신비'],
+  [13003, '하스미', 1.30, 106, 6, 'ST', '관통'],
+  [23002, '하나에', 1.20, 112, 6, 'SP', '폭발'],
+  [13008, '세리카', 1.05, 122, 6, 'ST', '폭발'],
+  [26000, '치나츠', 0.92, 128, 6, 'SP', '관통'],
+  [16013, '코하루(수영복)', 0.80, 130, 6, 'ST', '신비'],
+  [16003, '스즈미', 0.76, 132, 6, 'ST', '폭발'],
+  [16002, '코토리', 0.68, 135, 6, 'ST', '관통'],
+  [26009, '유즈(메이드)', 0.59, 139, 6, 'SP', '폭발'],
+  [23007, '하나코', 0.46, 144, 9, 'SP', '관통'],
+  [23000, '아이리', 0.44, 146, 6, 'SP', '폭발'],
+  [13002, '아카리', 0.42, 147, 6, 'ST', '폭발'],
+  [16005, '츠루기(수영복)', 0.37, 151, 6, 'ST', '신비'],
+  [26004, '시미코', 0.34, 152, 6, 'SP', '폭발'],
+  [26013, '아츠코(수영복)', 0.30, 153, 7, 'SP', '진동'],
+  [20005, '히후미(수영복)', 0.29, 155, 6, 'SP', '관통'],
+  [26005, '요시미', 0.26, 156, 6, 'SP', '관통'],
+  [10009, '이즈미', 0.24, 159, 6, 'ST', '폭발'],
+  [13013, '모미지', 0.20, 162, 3, 'ST', '진동'],
+  [23005, '아야네', 0.13, 172, 6, 'SP', '관통'],
+  [23001, '후우카', 0.10, 176, 6, 'SP', '폭발'],
+  [10082, '렌게', 0.08, 178, 3, 'ST', '진동'],
+  [23003, '하레', 0.05, 186, 6, 'SP', '폭발'],
+  [20030, '하루나(체육복)', 0.04, 190, 3, 'SP', '진동'],
+  [26006, '노도카', 0.03, 195, 6, 'SP', '폭발'],
+  [13012, '키리노', 0.03, 198, 6, 'ST', '폭발'],
+  [26002, '주리', 0.02, 202, 6, 'SP', '폭발'],
+  [10097, '모에(수영복)', 0.02, 203, 9, 'ST', '진동'],
+  [10093, '키라라', 0.00, 211, 3, 'ST', '진동'],
+];
+
+var TIER_INFO = { source: '커뮤니티 티어표 이미지', updated: '2026-12-24', total: 248, cross: 'game2cafe(2026-12-22) · 네이버 블로그(2026-12-02) · gacha.gg(2026-12-18) · 유즈트렌즈 JP·KR', crossDate: '2026-12-25' };
+/* 범용성·체급 종합 (커뮤니티 티어표 + game2cafe + 네이버 블로그 + gacha.gg + 유즈트렌즈 교차 · 공식 아님·참고용)
+   종합점수 = Σ(가중치 × 등급점) / Σ(가중치) — 없는 출처는 합 1로 재정규화, 점수 낮을수록 강함
+   가중치: 커뮤니티 0.45 · game2cafe 0.25 · 네이버 블로그 0.12 · gacha.gg 0.10 · 유즈트렌즈 0.08 */
+var TIER_NAMES = [['SSS', '최상위'], ['SS', '핵심'], ['S', '강함'], ['A', '우수'], ['B', '안정'], ['C', '상황별'], ['D', '약함'], ['F', '최하위']];
+var TIER_RULES = {
+  weights: { comm: 0.45, g2c: 0.25, blog: 0.12, gacha: 0.10, yuzu: 0.08 },
+  edges: [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.0],
+  commPts: { SSS: 0, SS: 1, S: 2, A: 3, B: 4, C: 6, 따개: 7 },
+  g2cPts: { SSS: 0, SS: 1, S: 2, A: 3, B: 4, C: 6 },
+  blogPts: { 'SS+': 0, SS: 1, 'S+': 2, S: 3 },
+  gachaPts: { S: 0.5, A: 1.5, B: 3.5, C: 5.5, D: 7 },
+  yuzuMax: 7, jpN: 284, krN: 214
+};
+/* [SchaleDB id, 이름, gacha.gg 원본 등급(0=S~4=D, 9=미등재·참고값), 포지션, 공격 속성] — 최종 티어는 아래 TIER_FIX 종합 점수로 결정 */
+var TIER_ROWS = [
+  [10086, '히나(드레스)', 0, 'ST', '폭발'],
+  [10045, '호시노(수영복)', 0, 'ST', '폭발'],
+  [20039, '키사키', 0, 'SP', '진동'],
+  [20041, '리오', 0, 'SP', '신비'],
+  [10134, '아리스(무장)', 0, 'ST', '신비'],
+  [10098, '호시노(무장)', 0, 'ST', '신비'],
+  [10135, '케이', 0, 'ST', '신비'],
+  [20048, '나기사(수영복)', 0, 'SP', '진동'],
+  [20008, '아코', 1, 'SP', '신비'],
+  [20020, '히마리', 1, 'SP', '관통'],
+  [10110, '세이아', 1, 'ST', '관통'],
+  [20027, '시로코(수영복)', 1, 'SP', '신비'],
+  [20022, '후우카(새해)', 1, 'SP', '관통'],
+  [10145, '키사키(수영복)', 1, 'ST', '진동'],
+  [10059, '미카', 1, 'ST', '관통'],
+  [10147, '사츠키(수영복)', 1, 'ST', '진동'],
+  [10129, '스즈미(매지컬)', 1, 'ST', '진동'],
+  [10100, '시로코*테러', 1, 'ST', '신비'],
+  [10089, '아루(드레스)', 1, 'ST', '관통'],
+  [10085, '하레(캠핑)', 1, 'ST', '폭발'],
+  [10105, '마리(아이돌)', 1, 'ST', '폭발'],
+  [10007, '마키', 1, 'ST', '관통'],
+  [13009, '츠바키', 1, 'ST', '관통'],
+  [10140, '쿠루미', 1, 'ST', '폭발'],
+  [10122, '미카(수영복)', 1, 'ST', '진동'],
+  [10074, '하나코(수영복)', 1, 'ST', '진동'],
+  [20053, '미치루(드레스)', 1, 'SP', '폭발'],
+  [20051, '레이사(매지컬)', 1, 'SP', '진동'],
+  [10117, '히카리', 1, 'ST', '진동'],
+  [10123, '세이아(수영복)', 1, 'ST', '관통'],
+  [10111, '네루(교복)', 1, 'ST', '관통'],
+  [10143, '슌(수영복)', 1, 'ST', '진동'],
+  [20055, '유즈(무장)', 1, 'SP', '신비'],
+  [10000, '아루', 1, 'ST', '폭발'],
+  [10020, '코하루', 1, 'ST', '폭발'],
+  [10139, '니코', 1, 'ST', '폭발'],
+  [10011, '슌', 1, 'ST', '폭발'],
+  [10064, '카요코(새해)', 1, 'ST', '신비'],
+  [10050, '코코나', 1, 'ST', '관통'],
+  [20024, '나기사', 1, 'SP', '폭발'],
+  [10042, '아츠코', 1, 'ST', '폭발'],
+  [10017, '체리노', 1, 'ST', '관통'],
+  [10128, '후유', 1, 'ST', '진동'],
+  [20000, '히비키', 1, 'SP', '폭발'],
+  [10006, '이오리', 1, 'ST', '관통'],
+  [10142, '나구사(수영복)', 1, 'ST', '폭발'],
+  [10109, '노아(파자마)', 1, 'ST', '관통'],
+  [20052, '야쿠모', 1, 'SP', '폭발'],
+  [26013, '아츠코(수영복)', 1, 'SP', '진동'],
+  [10136, '에이미(무장)', 1, 'ST', '폭발'],
+  [20025, '하루카(새해)', 1, 'SP', '폭발'],
+  [10124, '하스미(수영복)', 1, 'ST', '관통'],
+  [10046, '이즈나(수영복)', 1, 'ST', '신비'],
+  [10126, '카노에', 1, 'ST', '신비'],
+  [10146, '마코토(수영복)', 1, 'ST', '신비'],
+  [10032, '무츠키(새해)', 1, 'ST', '신비'],
+  [20040, '사츠키', 1, 'SP', '폭발'],
+  [10113, '세나(사복)', 1, 'ST', '진동'],
+  [10035, '우이', 1, 'ST', '폭발'],
+  [10108, '유우카(파자마)', 1, 'ST', '폭발'],
+  [23008, '마리', 2, 'SP', '신비'],
+  [10096, '칸나(수영복)', 2, 'ST', '폭발'],
+  [26003, '세리나', 2, 'SP', '신비'],
+  [10058, '미네', 2, 'ST', '폭발'],
+  [10118, '노조미', 2, 'ST', '진동'],
+  [20054, '히마리(무장)', 2, 'SP', '관통'],
+  [20023, '칸나', 2, 'SP', '관통'],
+  [10133, '리오(무장)', 2, 'ST', '폭발'],
+  [10012, '스미레', 2, 'ST', '관통'],
+  [10084, '코타마(캠핑)', 2, 'ST', '관통'],
+  [13000, '아카네', 2, 'ST', '관통'],
+  [10087, '아코(드레스)', 2, 'ST', '폭발'],
+  [20058, '에리카', 2, 'SP', '진동'],
+  [20016, '이로하', 2, 'SP', '신비'],
+  [10061, '사쿠라코', 2, 'ST', '신비'],
+  [10116, '사오리(드레스)', 2, 'ST', '진동'],
+  [13010, '유우카', 2, 'ST', '폭발'],
+  [10001, '에이미', 2, 'ST', '폭발'],
+  [10004, '히나', 2, 'ST', '폭발'],
+  [10033, '와카모', 2, 'ST', '신비'],
+  [10019, '아즈사', 2, 'ST', '폭발'],
+  [10107, '치아키', 2, 'ST', '진동'],
+  [10125, '에리', 2, 'ST', '진동'],
+  [10057, '하루나(새해)', 2, 'ST', '폭발'],
+  [10049, '카즈사', 2, 'ST', '관통'],
+  [26001, '코타마', 2, 'SP', '폭발'],
+  [20042, '마키(캠핑)', 2, 'SP', '폭발'],
+  [20033, '마코토', 2, 'SP', '관통'],
+  [10037, '마리나', 2, 'ST', '관통'],
+  [10127, '미요', 2, 'ST', '진동'],
+  [26010, '미유(수영복)', 2, 'SP', '폭발'],
+  [20010, '노도카(온천)', 2, 'SP', '폭발'],
+  [26008, '시즈코(수영복)', 2, 'SP', '신비'],
+  [10131, '타카네', 2, 'ST', '신비'],
+  [10031, '아루(새해)', 2, 'ST', '관통'],
+  [10112, '아스나(교복)', 2, 'ST', '폭발'],
+  [10114, '주리(아르바이트)', 2, 'ST', '신비'],
+  [20056, '코유키(파자마)', 2, 'SP', '신비'],
+  [10071, '미야코(수영복)', 2, 'ST', '폭발'],
+  [13011, '모모이', 2, 'ST', '관통'],
+  [10029, '나츠', 2, 'ST', '신비'],
+  [10026, '네루(바니걸)', 2, 'ST', '폭발'],
+  [10044, '노노미(수영복)', 2, 'ST', '폭발'],
+  [16018, '라브', 2, 'ST', '진동'],
+  [10115, '레이', 2, 'ST', '진동'],
+  [10068, '레이사', 2, 'ST', '관통'],
+  [10072, '사키(수영복)', 2, 'ST', '폭발'],
+  [10067, '토키(바니걸)', 2, 'ST', '폭발'],
+  [23004, '우타하', 2, 'SP', '관통'],
+  [26009, '유즈(메이드)', 2, 'SP', '폭발'],
+  [10062, '토키', 3, 'ST', '폭발'],
+  [20034, '아카리(새해)', 3, 'SP', '신비'],
+  [10066, '아리스(메이드)', 3, 'ST', '신비'],
+  [26007, '아야네(수영복)', 3, 'SP', '관통'],
+  [10021, '아즈사(수영복)', 3, 'ST', '신비'],
+  [10141, '하루카(드레스)', 3, 'ST', '폭발'],
+  [10002, '하루나', 3, 'ST', '신비'],
+  [10005, '호시노', 3, 'ST', '관통'],
+  [10014, '이즈나', 3, 'ST', '신비'],
+  [10091, '카즈사(밴드)', 3, 'ST', '폭발'],
+  [20047, '키쿄(수영복)', 3, 'SP', '진동'],
+  [10095, '미도리(메이드)', 3, 'ST', '진동'],
+  [20049, '미사키(수영복)', 3, 'SP', '폭발'],
+  [13006, '무츠키', 3, 'ST', '폭발'],
+  [16020, '오토기', 3, 'ST', '폭발'],
+  [10082, '렌게', 3, 'ST', '진동'],
+  [10106, '사쿠라코(아이돌)', 3, 'ST', '폭발'],
+  [10010, '시로코', 3, 'ST', '폭발'],
+  [10130, '스바루', 3, 'ST', '신비'],
+  [16019, '토키(무장)', 3, 'ST', '관통'],
+  [20038, '토모에(치파오)', 3, 'SP', '신비'],
+  [10081, '유카리', 3, 'ST', '진동'],
+  [10053, '유우카(체육복)', 3, 'ST', '신비'],
+  [10027, '카린(바니걸)', 3, 'ST', '신비'],
+  [16009, '미치루', 3, 'ST', '신비'],
+  [20036, '세리카(수영복)', 3, 'SP', '신비'],
+  [13005, '카요코', 3, 'ST', '폭발'],
+  [10008, '네루', 3, 'ST', '관통'],
+  [20019, '아카네(바니걸)', 3, 'SP', '신비'],
+  [20057, '아카네(교복)', 3, 'SP', '폭발'],
+  [13002, '아카리', 3, 'ST', '폭발'],
+  [10015, '아리스', 3, 'ST', '신비'],
+  [26016, '치아키(수영복)', 3, 'SP', '관통'],
+  [20032, '에이미(수영복)', 3, 'SP', '신비'],
+  [20037, '후부키(수영복)', 3, 'SP', '폭발'],
+  [16000, '하루카', 3, 'ST', '폭발'],
+  [13003, '하스미', 3, 'ST', '관통'],
+  [10003, '히후미', 3, 'ST', '관통'],
+  [10022, '히나(수영복)', 3, 'ST', '폭발'],
+  [10036, '히나타', 3, 'ST', '신비'],
+  [10102, '히요리(수영복)', 3, 'ST', '관통'],
+  [16014, '이부키', 3, 'ST', '신비'],
+  [10023, '이오리(수영복)', 3, 'ST', '폭발'],
+  [13007, '준코', 3, 'ST', '관통'],
+  [16012, '준코(새해)', 3, 'ST', '신비'],
+  [20001, '카린', 3, 'SP', '관통'],
+  [26014, '카린(교복)', 3, 'SP', '폭발'],
+  [10078, '카스미', 3, 'ST', '진동'],
+  [10088, '카요코(드레스)', 3, 'ST', '관통'],
+  [10083, '키쿄', 3, 'ST', '진동'],
+  [16013, '코하루(수영복)', 3, 'ST', '신비'],
+  [10137, '코노카', 3, 'ST', '신비'],
+  [10063, '코유키', 3, 'ST', '신비'],
+  [10103, '마리나(치파오)', 3, 'ST', '관통'],
+  [20004, '마시로(수영복)', 3, 'SP', '신비'],
+  [10060, '메구', 3, 'ST', '폭발'],
+  [10075, '메루', 3, 'ST', '관통'],
+  [10016, '미도리', 3, 'ST', '관통'],
+  [20029, '미모리(수영복)', 3, 'SP', '신비'],
+  [10038, '미야코', 3, 'ST', '관통'],
+  [20018, '모에', 3, 'SP', '관통'],
+  [10094, '모모이(메이드)', 3, 'ST', '진동'],
+  [20059, '무츠키(드레스)', 3, 'SP', '신비'],
+  [10120, '나츠(밴드)', 3, 'ST', '폭발'],
+  [20046, '니야', 3, 'SP', '진동'],
+  [13004, '노노미', 3, 'ST', '관통'],
+  [10104, '레이죠', 3, 'ST', '신비'],
+  [20050, '리츠', 3, 'SP', '신비'],
+  [10069, '루미', 3, 'ST', '폭발'],
+  [10101, '사오리(수영복)', 3, 'ST', '신비'],
+  [20006, '사야(사복)', 3, 'SP', '관통'],
+  [20011, '세리카(새해)', 3, 'SP', '관통'],
+  [20031, '시구레(온천)', 3, 'SP', '관통'],
+  [10024, '시로코(라이딩)', 3, 'ST', '신비'],
+  [20044, '스미레(아르바이트)', 3, 'SP', '관통'],
+  [10040, '츠쿠요', 3, 'ST', '신비'],
+  [10132, '츠쿠요(드레스)', 3, 'ST', '관통'],
+  [10013, '츠루기', 3, 'ST', '관통'],
+  [10073, '우이(수영복)', 3, 'ST', '관통'],
+  [10092, '요시미(밴드)', 3, 'ST', '폭발'],
+  [10121, '유카리(수영복)', 3, 'ST', '관통'],
+  [16017, '아오바', 3, 'ST', '진동'],
+  [23007, '하나코', 3, 'SP', '관통'],
+  [20026, '미노리', 3, 'SP', '폭발'],
+  [10052, '노아', 3, 'ST', '신비'],
+  [20014, '사키', 3, 'SP', '관통'],
+  [10018, '유즈', 3, 'ST', '관통'],
+  [10028, '아스나(바니걸)', 3, 'ST', '신비'],
+  [20021, '하나에(크리스마스)', 3, 'SP', '신비'],
+  [10097, '모에(수영복)', 3, 'ST', '진동'],
+  [23000, '아이리', 4, 'SP', '폭발'],
+  [16001, '아스나', 4, 'ST', '신비'],
+  [20009, '체리노(온천)', 4, 'SP', '폭발'],
+  [20013, '치히로', 4, 'SP', '관통'],
+  [26000, '치나츠', 4, 'SP', '관통'],
+  [13001, '치세', 4, 'ST', '신비'],
+  [23001, '후우카', 4, 'SP', '폭발'],
+  [23002, '하나에', 4, 'SP', '폭발'],
+  [23003, '하레', 4, 'SP', '폭발'],
+  [20005, '히후미(수영복)', 4, 'SP', '관통'],
+  [16006, '이즈미(수영복)', 4, 'ST', '폭발'],
+  [16002, '코토리', 4, 'ST', '관통'],
+  [20003, '마시로', 4, 'SP', '폭발'],
+  [10070, '미나', 4, 'ST', '폭발'],
+  [16004, '피나', 4, 'ST', '관통'],
+  [10048, '사오리', 4, 'ST', '폭발'],
+  [13008, '세리카', 4, 'ST', '폭발'],
+  [10056, '세리나(크리스마스)', 4, 'ST', '관통'],
+  [10055, '시구레', 4, 'ST', '폭발'],
+  [23006, '시즈코', 4, 'SP', '신비'],
+  [16003, '스즈미', 4, 'ST', '폭발'],
+  [16005, '츠루기(수영복)', 4, 'ST', '신비'],
+  [10043, '와카모(수영복)', 4, 'ST', '관통'],
+  [26005, '요시미', 4, 'SP', '관통'],
+  [10047, '치세(수영복)', 4, 'ST', '신비'],
+  [20015, '카에데', 4, 'SP', '폭발'],
+  [10039, '미유', 4, 'ST', '관통'],
+  [10138, '레나', 4, 'ST', '폭발'],
+  [23005, '아야네', 4, 'SP', '관통'],
+  [10030, '치나츠(온천)', 4, 'ST', '신비'],
+  [10009, '이즈미', 4, 'ST', '폭발'],
+  [26002, '주리', 4, 'SP', '폭발'],
+  [10065, '카호', 4, 'ST', '신비'],
+  [10093, '키라라', 4, 'ST', '진동'],
+  [13012, '키리노', 4, 'ST', '폭발'],
+  [26012, '키리노(수영복)', 4, 'SP', '신비'],
+  [10034, '미모리', 4, 'ST', '신비'],
+  [26006, '노도카', 4, 'SP', '폭발'],
+  [20002, '사야', 4, 'SP', '폭발'],
+  [20012, '세나', 4, 'SP', '신비'],
+  [26004, '시미코', 4, 'SP', '폭발'],
+  [16007, '토모에', 4, 'ST', '관통'],
+  /* 2026-12-24 교차 검증 추가 — gacha.gg 미등재 6명: 등급 9 = TIER_FIX 로 직접 배정 */
+  [10149, '코코로', 9, 'ST', '신비'],
+  [16008, '후부키', 9, 'ST', '관통'],
+  [26015, '이치카(수영복)', 9, 'SP', '진동'],
+  [13013, '모미지', 9, 'ST', '진동'],
+  [16011, '하스미(체육복)', 9, 'ST', '신비'],
+  [20030, '하루나(체육복)', 9, 'SP', '진동']
+];
+/* 범용성·체급 종합 티어 (2026-12-25 기준) — 248명 전원
+   [티어 인덱스(0=SSS … 7=F), 근거: 종합 점수 + 출처별 등급]
+   커뮤니티=커뮤니티 티어표 이미지(271명) · game2cafe(2026-12-22) · 네이버 블로그(2026-12-02) · gacha.gg(2026-12-18) · 유즈=유즈트렌즈 JP/KR 순위 */
+var TIER_FIX = {
+  10086: [0, '종합 0.10점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #23/KR #22'],
+  10045: [0, '종합 0.06점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #5/KR #3'],
+  20039: [0, '종합 0.07점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #7/KR #12'],
+  20041: [0, '종합 0.13점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #11/KR #51'],
+  10134: [0, '종합 0.06점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #8'],
+  10098: [0, '종합 0.11점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #24/KR #30'],
+  10135: [0, '종합 0.08점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #15'],
+  20048: [0, '종합 0.05점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg S · 유즈 JP #1'],
+  20008: [2, '종합 1.61점 · 커뮤니티 S · game2cafe SS · 네이버 블로그 S+ · gacha.gg A · 유즈 JP #75/KR #1'],
+  20020: [1, '종합 1.46점 · 커뮤니티 SS · game2cafe S · 네이버 블로그 S · gacha.gg A · 유즈 KR #2'],
+  10110: [0, '종합 0.40점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #16/KR #92'],
+  20027: [1, '종합 0.98점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #3/KR #6'],
+  20022: [2, '종합 1.80점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S+ · gacha.gg A · 유즈 KR #4'],
+  10145: [3, '종합 3.03점 · 커뮤니티 B · game2cafe A · 네이버 블로그 S+ · gacha.gg A · 유즈 JP #48'],
+  10059: [1, '종합 0.99점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #12/KR #5'],
+  10147: [1, '종합 1.02점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #27'],
+  10129: [1, '종합 1.46점 · 커뮤니티 SS · game2cafe S · 네이버 블로그 S+ · gacha.gg A'],
+  10100: [1, '종합 1.09점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 SS · gacha.gg A · 유즈 KR #48'],
+  10089: [1, '종합 0.75점 · 커뮤니티 SS · game2cafe SSS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #9/KR #18'],
+  10085: [0, '종합 0.30점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #17/KR #8'],
+  10105: [0, '종합 0.27점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg A · 유즈 JP #13/KR #84'],
+  10007: [2, '종합 1.98점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg A · 유즈 JP #66/KR #9'],
+  13009: [3, '종합 2.75점 · 커뮤니티 A · game2cafe A · 네이버 블로그 S · gacha.gg A · 유즈 JP #97/KR #37'],
+  10140: [1, '종합 0.68점 · 커뮤니티 SSS · game2cafe SS · 네이버 블로그 S+ · gacha.gg A · 유즈 JP #19'],
+  10122: [1, '종합 0.68점 · 커뮤니티 SS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg A · 유즈 JP #40'],
+  10074: [0, '종합 0.21점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg A · 유즈 JP #39/KR #16'],
+  20053: [1, '종합 0.97점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #2'],
+  20051: [1, '종합 1.05점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 SS · gacha.gg A'],
+  10117: [1, '종합 1.17점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 S+ · gacha.gg A · 유즈 JP #41'],
+  10123: [1, '종합 0.74점 · 커뮤니티 SS · game2cafe SSS · 네이버 블로그 SS · gacha.gg A · 유즈 JP #10'],
+  10111: [0, '종합 0.50점 · 커뮤니티 SSS · game2cafe SSS · 네이버 블로그 SS+ · gacha.gg A · 유즈 KR #133'],
+  10143: [3, '종합 2.71점 · 커뮤니티 A · game2cafe A · 네이버 블로그 S+ · gacha.gg A'],
+  20055: [2, '종합 2.43점 · 커뮤니티 A · game2cafe S · 네이버 블로그 S+ · gacha.gg A'],
+  10000: [2, '종합 2.02점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg A · 유즈 JP #78/KR #26'],
+  10020: [2, '종합 2.38점 · 커뮤니티 A · game2cafe S · gacha.gg A · 유즈 KR #36'],
+  10139: [2, '종합 1.58점 · 커뮤니티 S · game2cafe SS · 네이버 블로그 S+ · gacha.gg A · 유즈 JP #21'],
+  10011: [2, '종합 1.59점 · 커뮤니티 S · game2cafe SS · 네이버 블로그 S+ · gacha.gg A · 유즈 JP #32/KR #14'],
+  10064: [2, '종합 1.81점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S+ · gacha.gg A · 유즈 KR #10'],
+  10050: [2, '종합 1.84점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S+ · gacha.gg A · 유즈 KR #21'],
+  20024: [2, '종합 1.99점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg A · 유즈 JP #37/KR #32'],
+  10042: [3, '종합 3.26점 · 커뮤니티 B · game2cafe A · gacha.gg A · 유즈 KR #66'],
+  10017: [2, '종합 1.94점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg A · 유즈 KR #11'],
+  10128: [3, '종합 2.57점 · 커뮤니티 A · game2cafe S · 네이버 블로그 S · gacha.gg A'],
+  20000: [2, '종합 2.21점 · 커뮤니티 S · game2cafe A · gacha.gg A · 유즈 KR #56'],
+  10006: [2, '종합 2.38점 · 커뮤니티 A · game2cafe S · gacha.gg A · 유즈 JP #72/KR #20'],
+  10142: [5, '종합 4.50점 · 커뮤니티 따개(특정 보스) · game2cafe A · 네이버 블로그 S · gacha.gg A · 유즈 JP #47'],
+  10109: [5, '종합 4.87점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg A · 유즈 KR #91'],
+  20052: [2, '종합 2.34점 · 커뮤니티 A · game2cafe S · gacha.gg A · 유즈 JP #31'],
+  26013: [3, '종합 3.37점 · 커뮤니티 B · game2cafe A · gacha.gg A · 유즈 JP #68/KR #153'],
+  10136: [3, '종합 2.81점 · 커뮤니티 A · game2cafe A · gacha.gg A'],
+  20025: [3, '종합 3.32점 · 커뮤니티 B · game2cafe A · gacha.gg A · 유즈 JP #117/KR #82'],
+  10124: [3, '종합 3.38점 · 커뮤니티 B · game2cafe A · gacha.gg A'],
+  10046: [2, '종합 2.10점 · 커뮤니티 S · game2cafe A · gacha.gg A · 유즈 KR #19'],
+  10126: [2, '종합 2.08점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg A'],
+  10146: [5, '종합 5.46점 · 커뮤니티 따개(특정 보스) · 네이버 블로그 S · gacha.gg A'],
+  10032: [2, '종합 2.35점 · 커뮤니티 A · game2cafe S · gacha.gg A · 유즈 KR #27'],
+  20040: [4, '종합 4.35점 · 커뮤니티 따개(특정 보스) · game2cafe S · 네이버 블로그 S · gacha.gg A · 유즈 JP #33/KR #119'],
+  10113: [3, '종합 3.48점 · 커뮤니티 B · game2cafe A · gacha.gg A · 유즈 KR #138'],
+  10035: [4, '종합 4.11점 · 커뮤니티 C · game2cafe A · gacha.gg A · 유즈 KR #7'],
+  10108: [4, '종합 3.56점 · 커뮤니티 B · game2cafe A · gacha.gg A · 유즈 KR #166'],
+  23008: [2, '종합 2.48점 · 커뮤니티 S · game2cafe A · gacha.gg B · 유즈 JP #80/KR #78'],
+  10096: [1, '종합 1.39점 · 커뮤니티 SS · game2cafe SS · 네이버 블로그 S+ · gacha.gg B · 유즈 JP #22/KR #61'],
+  26003: [3, '종합 3.49점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 JP #93/KR #62'],
+  10058: [2, '종합 2.18점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg B · 유즈 KR #28'],
+  10118: [2, '종합 2.29점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg B'],
+  20054: [2, '종합 2.07점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S+ · gacha.gg B · 유즈 JP #43'],
+  20023: [6, '종합 5.52점 · 커뮤니티 C · game2cafe C · gacha.gg B · 유즈 KR #118'],
+  10133: [2, '종합 2.04점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S+ · gacha.gg B · 유즈 JP #25'],
+  10012: [4, '종합 4.47점 · 커뮤니티 B · game2cafe C · gacha.gg B · 유즈 KR #109'],
+  10084: [5, '종합 4.79점 · 커뮤니티 따개(특정 보스) · game2cafe A · 네이버 블로그 S · gacha.gg B · 유즈 JP #38/KR #108'],
+  13000: [3, '종합 3.42점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 JP #71/KR #29'],
+  10087: [4, '종합 3.53점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 KR #79'],
+  20058: [5, '종합 4.93점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg B · 유즈 JP #45'],
+  20016: [3, '종합 3.43점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 KR #46'],
+  10061: [5, '종합 4.65점 · 커뮤니티 C · game2cafe A · gacha.gg B · 유즈 KR #111'],
+  10116: [5, '종합 5.31점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg B'],
+  13010: [4, '종합 3.54점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 JP #119/KR #75'],
+  10001: [3, '종합 2.87점 · 커뮤니티 A · game2cafe A · gacha.gg B · 유즈 KR #31'],
+  10004: [4, '종합 3.86점 · 커뮤니티 B · game2cafe B · gacha.gg B · 유즈 JP #121/KR #98'],
+  10033: [2, '종합 2.47점 · 커뮤니티 A · game2cafe S · 네이버 블로그 S+ · gacha.gg B · 유즈 KR #13'],
+  10019: [3, '종합 3.18점 · 커뮤니티 A · game2cafe B · gacha.gg B · 유즈 KR #38'],
+  10107: [5, '종합 4.80점 · 커뮤니티 C · game2cafe A · gacha.gg B · 유즈 KR #163'],
+  10125: [5, '종합 5.06점 · 커뮤니티 C · game2cafe B · gacha.gg B'],
+  10057: [4, '종합 3.92점 · 커뮤니티 B · game2cafe B · gacha.gg B · 유즈 KR #114'],
+  10049: [4, '종합 4.45점 · 커뮤니티 C · game2cafe A · gacha.gg B · 유즈 KR #44'],
+  26001: [4, '종합 3.80점 · 커뮤니티 B · game2cafe B · gacha.gg B · 유즈 JP #163/KR #25'],
+  20042: [5, '종합 4.95점 · 커뮤니티 C · game2cafe A · gacha.gg B · 유즈 KR #213'],
+  20033: [5, '종합 4.84점 · 커뮤니티 따개(특정 보스) · game2cafe A · 네이버 블로그 S · gacha.gg B · 유즈 KR #89'],
+  10037: [3, '종합 3.42점 · 커뮤니티 B · game2cafe A · 네이버 블로그 S · gacha.gg B · 유즈 KR #60'],
+  10127: [4, '종합 3.62점 · 커뮤니티 B · game2cafe A · gacha.gg B'],
+  26010: [5, '종합 5.10점 · 커뮤니티 C · game2cafe B · gacha.gg B · 유즈 KR #167'],
+  20010: [5, '종합 4.81점 · 커뮤니티 C · game2cafe B · gacha.gg B · 유즈 KR #72'],
+  26008: [3, '종합 3.34점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 KR #17'],
+  10131: [4, '종합 3.94점 · 커뮤니티 B · game2cafe B · gacha.gg B'],
+  10031: [4, '종합 3.89점 · 커뮤니티 B · game2cafe B · gacha.gg B · 유즈 KR #104'],
+  10112: [5, '종합 4.56점 · 커뮤니티 따개(특정 보스) · game2cafe S · 네이버 블로그 S · gacha.gg B · 유즈 JP #36/KR #127'],
+  10114: [5, '종합 5.20점 · 커뮤니티 C · game2cafe B · gacha.gg B · 유즈 KR #200'],
+  20056: [5, '종합 5.31점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg B'],
+  10071: [4, '종합 3.74점 · 커뮤니티 B · gacha.gg B · 유즈 KR #80'],
+  13011: [3, '종합 3.04점 · 커뮤니티 A · game2cafe A · gacha.gg B · 유즈 JP #173/KR #40'],
+  10029: [5, '종합 4.90점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg B · 유즈 KR #24'],
+  10026: [4, '종합 3.70점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 KR #136'],
+  10044: [3, '종합 2.98점 · 커뮤니티 A · game2cafe A · gacha.gg B · 유즈 KR #65'],
+  16018: [4, '종합 3.62점 · 커뮤니티 B · game2cafe A · gacha.gg B'],
+  10115: [5, '종합 5.31점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg B'],
+  10068: [5, '종합 5.05점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg B · 유즈 KR #74'],
+  10072: [4, '종합 3.56점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 KR #88'],
+  10067: [4, '종합 3.78점 · 커뮤니티 B · game2cafe B · gacha.gg B · 유즈 KR #68'],
+  23004: [3, '종합 3.48점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 JP #114/KR #42'],
+  26009: [4, '종합 3.70점 · 커뮤니티 B · game2cafe A · gacha.gg B · 유즈 JP #178/KR #139'],
+  10062: [3, '종합 3.32점 · 커뮤니티 A · game2cafe A · 네이버 블로그 S · gacha.gg C · 유즈 KR #120'],
+  20034: [4, '종합 3.78점 · 커뮤니티 B · game2cafe A · 네이버 블로그 S · gacha.gg C · 유즈 KR #124'],
+  10066: [5, '종합 5.26점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C · 유즈 KR #69'],
+  26007: [4, '종합 4.03점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 JP #144/KR #43'],
+  10021: [4, '종합 3.91점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #34'],
+  10141: [3, '종합 3.00점 · 커뮤니티 A · game2cafe S · 네이버 블로그 S · gacha.gg C'],
+  10002: [6, '종합 5.57점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 KR #59'],
+  10005: [4, '종합 3.65점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #45'],
+  10014: [3, '종합 3.40점 · 커뮤니티 A · game2cafe B · gacha.gg C · 유즈 JP #50/KR #33'],
+  10091: [4, '종합 4.32점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #174'],
+  20047: [4, '종합 3.88점 · 커뮤니티 B · game2cafe A · gacha.gg C'],
+  10095: [5, '종합 5.21점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #129'],
+  20049: [6, '종합 5.56점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C'],
+  13006: [4, '종합 3.93점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #41'],
+  16020: [5, '종합 5.15점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C · 유즈 JP #42'],
+  10082: [5, '종합 5.38점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 JP #258/KR #178'],
+  10106: [5, '종합 4.73점 · 커뮤니티 따개(특정 보스) · game2cafe S · 네이버 블로그 S · gacha.gg C · 유즈 JP #18/KR #115'],
+  10010: [5, '종합 5.05점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #76'],
+  10130: [5, '종합 5.00점 · 커뮤니티 C · game2cafe A · gacha.gg C'],
+  16019: [6, '종합 5.56점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C'],
+  20038: [4, '종합 4.04점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #175'],
+  10081: [5, '종합 5.36점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #180'],
+  10053: [2, '종합 1.91점 · 커뮤니티 SS · game2cafe S · 네이버 블로그 S · gacha.gg C · 유즈 JP #29/KR #15'],
+  10027: [4, '종합 4.01점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #70'],
+  16009: [5, '종합 5.25점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #142'],
+  20036: [7, '종합 6.01점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 KR #206'],
+  13005: [4, '종합 3.69점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 JP #82/KR #52'],
+  10008: [5, '종합 5.16점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C · 유즈 JP #51/KR #35'],
+  20019: [6, '종합 5.73점 · 커뮤니티 C · gacha.gg C · 유즈 KR #137'],
+  20057: [4, '종합 3.88점 · 커뮤니티 B · game2cafe A · gacha.gg C'],
+  13002: [6, '종합 5.89점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 JP #245/KR #147'],
+  10015: [5, '종합 4.73점 · 커뮤니티 B · game2cafe C · gacha.gg C · 유즈 KR #121'],
+  26016: [6, '종합 5.88점 · 커뮤니티 따개(특정 보스) · game2cafe B · gacha.gg C'],
+  20032: [4, '종합 4.08점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #187'],
+  20037: [4, '종합 4.02점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #168'],
+  16000: [4, '종합 4.04점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 JP #132/KR #57'],
+  13003: [6, '종합 5.80점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 JP #223/KR #106'],
+  10003: [5, '종합 5.22점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C · 유즈 KR #54'],
+  10022: [5, '종합 5.06점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #77'],
+  10036: [4, '종합 3.68점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #53'],
+  10102: [5, '종합 5.12점 · 커뮤니티 C · game2cafe A · gacha.gg C · 유즈 KR #193'],
+  16014: [4, '종합 4.09점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #97'],
+  10023: [4, '종합 4.09점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #95'],
+  13007: [4, '종합 4.16점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 JP #211/KR #81'],
+  16012: [6, '종합 5.92점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 KR #177'],
+  20001: [5, '종합 4.94점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 JP #34/KR #49'],
+  26014: [4, '종합 3.95점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #145'],
+  10078: [4, '종합 4.22점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #140'],
+  10088: [5, '종합 4.82점 · 커뮤니티 C · game2cafe A · gacha.gg C · 유즈 KR #93'],
+  10083: [4, '종합 3.71점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #63'],
+  16013: [4, '종합 3.88점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 JP #146/KR #130'],
+  10137: [4, '종합 3.88점 · 커뮤니티 B · game2cafe A · gacha.gg C'],
+  10063: [5, '종합 5.37점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #182'],
+  10103: [6, '종합 5.69점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C · 유즈 KR #212'],
+  20004: [5, '종합 5.19점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #123'],
+  10060: [6, '종합 5.99점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 KR #199'],
+  10075: [4, '종합 3.85점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #110'],
+  10016: [5, '종합 5.04점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #71'],
+  20029: [4, '종합 4.30점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #165'],
+  10038: [4, '종합 4.20점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #134'],
+  20018: [5, '종합 5.18점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #117'],
+  10094: [5, '종합 5.16점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #113'],
+  20059: [4, '종합 3.60점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 JP #35'],
+  10120: [5, '종합 5.00점 · 커뮤니티 C · game2cafe A · gacha.gg C'],
+  20046: [5, '종합 5.31점 · 커뮤니티 C · game2cafe B · gacha.gg C'],
+  13004: [3, '종합 3.34점 · 커뮤니티 A · game2cafe A · gacha.gg C · 유즈 JP #203/KR #67'],
+  10104: [4, '종합 4.14점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #209'],
+  20050: [2, '종합 2.44점 · 커뮤니티 S · game2cafe S · gacha.gg C'],
+  10069: [5, '종합 5.33점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #169'],
+  10101: [6, '종합 5.67점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C · 유즈 KR #205'],
+  20006: [4, '종합 4.25점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #148'],
+  20011: [6, '종합 5.87점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 KR #158'],
+  20031: [4, '종합 3.70점 · 커뮤니티 B · game2cafe A · 네이버 블로그 S · gacha.gg C · 유즈 KR #94'],
+  10024: [7, '종합 6.39점 · 커뮤니티 따개(특정 보스) · game2cafe C · gacha.gg C · 유즈 KR #161'],
+  20044: [4, '종합 4.40점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #201'],
+  10040: [4, '종합 3.56점 · 커뮤니티 B · game2cafe A · 네이버 블로그 S · gacha.gg C · 유즈 KR #39'],
+  10132: [5, '종합 5.31점 · 커뮤니티 C · game2cafe B · gacha.gg C'],
+  10013: [4, '종합 4.07점 · 커뮤니티 B · game2cafe B · gacha.gg C · 유즈 KR #90'],
+  10073: [5, '종합 4.90점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 KR #23'],
+  10092: [6, '종합 5.62점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C · 유즈 KR #189'],
+  10121: [6, '종합 5.88점 · 커뮤니티 따개(특정 보스) · game2cafe B · gacha.gg C'],
+  16017: [6, '종합 5.56점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg C'],
+  23007: [5, '종합 4.93점 · 커뮤니티 C · game2cafe A · gacha.gg C · 유즈 JP #149/KR #144'],
+  20026: [4, '종합 3.83점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #105'],
+  10052: [3, '종합 3.40점 · 커뮤니티 A · game2cafe A · gacha.gg C · 유즈 KR #131'],
+  20014: [3, '종합 3.25점 · 커뮤니티 A · game2cafe A · gacha.gg C · 유즈 JP #102/KR #86'],
+  10018: [4, '종합 3.77점 · 커뮤니티 B · game2cafe A · gacha.gg C · 유즈 KR #83'],
+  10028: [6, '종합 5.85점 · 커뮤니티 C · game2cafe C · gacha.gg C · 유즈 KR #154'],
+  20021: [6, '종합 5.96점 · 커뮤니티 C · gacha.gg C · 유즈 KR #194'],
+  10097: [5, '종합 5.44점 · 커뮤니티 C · game2cafe B · gacha.gg C · 유즈 JP #272/KR #203'],
+  23000: [7, '종합 6.08점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #260/KR #146'],
+  16001: [6, '종합 5.92점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #182/KR #102'],
+  20009: [7, '종합 6.14점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 KR #191'],
+  20013: [4, '종합 3.61점 · 커뮤니티 A · gacha.gg D · 유즈 KR #87'],
+  26000: [6, '종합 5.91점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #139/KR #128'],
+  13001: [5, '종합 5.33점 · 커뮤니티 C · game2cafe B · gacha.gg D · 유즈 JP #199/KR #73'],
+  23001: [7, '종합 6.09점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #232/KR #176'],
+  23002: [6, '종합 5.94점 · 커뮤니티 C · gacha.gg D · 유즈 JP #201/KR #112'],
+  23003: [7, '종합 6.12점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #242/KR #186'],
+  20005: [7, '종합 6.07점 · 커뮤니티 C · gacha.gg D · 유즈 JP #222/KR #155'],
+  16006: [5, '종합 5.32점 · 커뮤니티 C · game2cafe B · gacha.gg D · 유즈 KR #107'],
+  16002: [5, '종합 4.86점 · 커뮤니티 B · game2cafe C · gacha.gg D · 유즈 JP #100/KR #135'],
+  20003: [6, '종합 5.99점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 KR #143'],
+  10070: [6, '종합 5.67점 · 커뮤니티 따개(특정 보스) · game2cafe A · gacha.gg D · 유즈 KR #150'],
+  16004: [5, '종합 4.98점 · 커뮤니티 B · game2cafe C · gacha.gg D · 유즈 JP #273/KR #85'],
+  10048: [4, '종합 4.27점 · 커뮤니티 B · game2cafe B · gacha.gg D · 유즈 KR #99'],
+  13008: [5, '종합 4.90점 · 커뮤니티 B · game2cafe C · gacha.gg D · 유즈 JP #158/KR #122'],
+  10056: [4, '종합 4.27점 · 커뮤니티 B · game2cafe B · gacha.gg D · 유즈 KR #100'],
+  10055: [7, '종합 6.04점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 KR #160'],
+  23006: [4, '종합 4.36점 · 커뮤니티 B · game2cafe B · gacha.gg D · 유즈 JP #257/KR #64'],
+  16003: [5, '종합 4.82점 · 커뮤니티 B · game2cafe C · gacha.gg D · 유즈 JP #67/KR #132'],
+  16005: [7, '종합 6.09점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #269/KR #151'],
+  10043: [6, '종합 5.75점 · 커뮤니티 따개(특정 보스) · game2cafe B · gacha.gg D · 유즈 JP #49/KR #126'],
+  26005: [7, '종합 6.01점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #187/KR #156'],
+  10047: [5, '종합 5.16점 · 커뮤니티 C · game2cafe B · gacha.gg D · 유즈 KR #55'],
+  20015: [4, '종합 4.01점 · 커뮤니티 A · game2cafe B · gacha.gg D · 유즈 KR #184'],
+  10039: [4, '종합 3.75점 · 커뮤니티 A · game2cafe B · gacha.gg D · 유즈 KR #96'],
+  10138: [3, '종합 2.55점 · 커뮤니티 S · game2cafe S · 네이버 블로그 S · gacha.gg D · 유즈 JP #44'],
+  23005: [7, '종합 6.11점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #256/KR #172'],
+  10030: [4, '종합 4.11점 · 커뮤니티 B · game2cafe B · gacha.gg D · 유즈 KR #47'],
+  10009: [5, '종합 4.97점 · 커뮤니티 B · game2cafe C · gacha.gg D · 유즈 JP #169/KR #159'],
+  26002: [7, '종합 6.18점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #276/KR #202'],
+  10065: [7, '종합 6.21점 · 커뮤니티 C · gacha.gg D · 유즈 KR #196'],
+  10093: [6, '종합 5.62점 · 커뮤니티 C · game2cafe B · gacha.gg D · 유즈 JP #277/KR #211'],
+  13012: [7, '종합 6.16점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #265/KR #198'],
+  26012: [4, '종합 3.99점 · 커뮤니티 B · game2cafe A · gacha.gg D · 유즈 KR #101'],
+  10034: [6, '종합 5.73점 · 커뮤니티 따개(특정 보스) · game2cafe B · gacha.gg D · 유즈 JP #46/KR #116'],
+  26006: [7, '종합 6.18점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #284/KR #195'],
+  20002: [7, '종합 6.11점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 KR #181'],
+  20012: [7, '종합 6.08점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 KR #171'],
+  26004: [7, '종합 6.11점 · 커뮤니티 C · game2cafe C · gacha.gg D · 유즈 JP #283/KR #152'],
+  16007: [4, '종합 4.42점 · 커뮤니티 B · game2cafe B · gacha.gg D · 유즈 KR #149'],
+  10149: [1, '종합 0.64점 · 커뮤니티 SS · game2cafe SSS · 네이버 블로그 SS · 유즈 JP #6'],
+  16008: [4, '종합 3.74점 · 커뮤니티 B · game2cafe B · 유즈 JP #58/KR #50'],
+  26015: [4, '종합 3.87점 · 커뮤니티 B · game2cafe B · 유즈 JP #111'],
+  13013: [5, '종합 5.26점 · 커뮤니티 C · game2cafe B · 유즈 JP #191/KR #162'],
+  16011: [6, '종합 5.77점 · 커뮤니티 C · game2cafe C · 유즈 JP #233/KR #58'],
+  20030: [4, '종합 4.19점 · 커뮤니티 B · game2cafe B · 유즈 JP #225/KR #190']
+};
+
+/* 비보유 학생 얼굴은 한 장의 스프라이트(faces/spr.webp, 14×14칸)에서 잘라 쓴다 */
+var SPR_ROWS = 14;
+var SPR_CELL = 80;
+var SPR_COLS = 14;
+var SPR = {};
+var SPR_IDS = [
+  10001, 10002, 10003, 10005, 10010, 10012, 10013, 10015, 10016, 10017, 10018, 10019, 10020, 10021,
+  10022, 10023, 10024, 10026, 10027, 10028, 10029, 10030, 10031, 10032, 10033, 10034, 10035, 10036,
+  10037, 10038, 10039, 10040, 10042, 10043, 10044, 10046, 10047, 10048, 10049, 10050, 10052, 10053,
+  10055, 10056, 10057, 10058, 10060, 10061, 10062, 10063, 10064, 10065, 10066, 10067, 10068, 10069,
+  10070, 10071, 10072, 10073, 10075, 10078, 10081, 10083, 10084, 10085, 10086, 10087, 10088, 10089,
+  10091, 10092, 10094, 10095, 10096, 10098, 10100, 10101, 10102, 10103, 10104, 10105, 10106, 10107,
+  10108, 10109, 10110, 10111, 10112, 10113, 10114, 10115, 10116, 10117, 10118, 10120, 10121, 10122,
+  10124, 10125, 10126, 10127, 10128, 10129, 10130, 10131, 10132, 10133, 10134, 10135, 10136, 10137,
+  10138, 10139, 10140, 10141, 10142, 10143, 10144, 10145, 10146, 10147, 10148, 10153, 13002, 13003,
+  13006, 16000, 16001, 16006, 16007, 16009, 16012, 16014, 16016, 16017, 16018, 16019, 16020, 20000,
+  20001, 20002, 20003, 20004, 20006, 20009, 20010, 20011, 20012, 20013, 20015, 20016, 20018, 20019,
+  20020, 20021, 20022, 20023, 20024, 20026, 20027, 20029, 20031, 20032, 20033, 20034, 20036, 20037,
+  20038, 20039, 20040, 20041, 20042, 20044, 20046, 20047, 20048, 20049, 20050, 20051, 20052, 20054,
+  20055, 20056, 20057, 20058, 20059, 20060, 23002, 26008, 26010, 26012, 26014, 26016,
+  20063
+];
+(function () { for (var i = 0; i < SPR_IDS.length; i++) SPR[SPR_IDS[i]] = i; })();
+
+/* SchaleDB id → 빠른 조회. SID_OWN 은 내 학생(기본 64명) id → 내부 id */
+var META_BY = {};
+var TIER_BY = {};
+var SID_OWN = {};
+(function () {
+  for (var i = 0; i < META_ROWS.length; i++) META_BY[META_ROWS[i][0]] = META_ROWS[i];
+  for (var j = 0; j < TIER_ROWS.length; j++) TIER_BY[TIER_ROWS[j][0]] = TIER_ROWS[j];
+  for (var k = 0; k < BUILTIN.length; k++) if (BUILTIN[k].sid) SID_OWN[BUILTIN[k].sid] = BUILTIN[k].id;
+})();
+
+/* 저장 키 — 첫 로드에서는 아무것도 쓰지 않고, 사용자가 고칠 때만 저장한다 */
+var K_EDIT = 'ba_edit_';
+var K_CUSTOM = 'ba_custom_students';
+var MEMO_MAX = 60;
+
+/* ───────────────────────── 상태 ───────────────────────── */
+var custom = [];   /* ba_custom_students: [{id, name, role, atk, lv, star, memo}] */
+var edits = {};    /* id -> {lv?, star?, atk?, skills?, memo?} (기본값과 다른 항목만) */
+var filter = { role: 'all', atk: 'all', q: '', sort: 'lv' };
+var view = 'mine';                                  /* 'mine' | 'meta' | 'tier' */
+var metaFilter = { server: 'jp', own: 'all', role: 'all' };   /* server: jp|kr, own: all|own|not, role: all|ST|SP */
+var tierFilter = { own: 'all' };                    /* all|own|not */
+var openId = null;
+var addOpt = { role: 'STRIKER', atk: '폭발' };
+var modalOnOk = null;
+var lastFocusEl = null;
+var toastTimer = 0;
+
+/* ───────────────────────── 유틸 ───────────────────────── */
+function $(id) { return document.getElementById(id); }
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c === '"' ? '&quot;' : '&#39;';
+  });
+}
+
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+function lsRemove(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+function setText(id, txt) {
+  var el = $(id);
+  if (el) el.textContent = String(txt);
+}
+
+function clampInt(raw, lo, hi) {
+  var n = Math.round(Number(raw));
+  if (!isFinite(n)) n = lo;
+  if (n < lo) n = lo;
+  if (n > hi) n = hi;
+  return n;
+}
+
+function validStar(v) { return STAR_VALUES.indexOf(v) >= 0; }
+function validAtk(v) { return ATK_TYPES.indexOf(v) >= 0; }
+function validRole(v) { return ROLES.indexOf(v) >= 0; }
+function validLv(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v && v >= 1 && v <= 90; }
+function validSkills(arr) {
+  if (!Array.isArray(arr) || arr.length !== 4) return false;
+  for (var i = 0; i < 4; i++) {
+    var v = arr[i];
+    if (typeof v !== 'number' || Math.floor(v) !== v || v < SKILL_MIN[i] || v > SKILL_MAX[i]) return false;
+  }
+  return true;
+}
+
+function prefersReducedMotion() {
+  try {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  } catch (e) { return false; }
+}
+
+function scrollToEl(el, block) {
+  if (!el || !el.scrollIntoView) return;
+  try { el.scrollIntoView({ block: block || 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' }); } catch (e) {}
+}
+
+/* ───────────────────────── 기본 명단 + 직접 추가 ───────────────────────── */
+function builtinById(id) {
+  for (var i = 0; i < BUILTIN.length; i++) if (BUILTIN[i].id === id) return BUILTIN[i];
+  return null;
+}
+
+function findBase(id) {
+  var b = builtinById(id);
+  if (b) return b;
+  for (var j = 0; j < custom.length; j++) if (custom[j].id === id) return custom[j];
+  return null;
+}
+
+function normalizeCustom(x) {
+  if (!x || typeof x !== 'object') return null;
+  if (typeof x.id !== 'string' || !x.id || x.id.length > 40) return null;
+  if (typeof x.name !== 'string' || !x.name.trim()) return null;
+  if (!validRole(x.role) || !validAtk(x.atk)) return null;
+  var lv = (typeof x.lv === 'number' && validLv(x.lv)) ? x.lv : 1;
+  var star = validStar(x.star) ? x.star : '3';
+  var memo = typeof x.memo === 'string' ? x.memo : '';
+  if (memo.length > MEMO_MAX) memo = memo.slice(0, MEMO_MAX);
+  return { id: x.id, name: x.name.trim(), role: x.role, atk: x.atk, lv: lv, star: star, memo: memo, custom: true };
+}
+
+function loadCustom() {
+  var raw = lsGet(K_CUSTOM);
+  if (!raw) return [];
+  var arr;
+  try { arr = JSON.parse(raw); } catch (e) { return []; }
+  if (!Array.isArray(arr)) return [];
+  var out = [], seen = {};
+  for (var i = 0; i < arr.length; i++) {
+    var c = normalizeCustom(arr[i]);
+    if (!c || seen[c.id] || builtinById(c.id)) continue;
+    seen[c.id] = 1;
+    out.push(c);
+  }
+  return out;
+}
+
+function cleanCustom() {
+  var out = [];
+  for (var i = 0; i < custom.length; i++) {
+    var c = custom[i];
+    out.push({ id: c.id, name: c.name, role: c.role, atk: c.atk, lv: c.lv, star: c.star, memo: c.memo });
+  }
+  return out;
+}
+
+function saveCustom() {
+  if (custom.length === 0) lsRemove(K_CUSTOM);
+  else lsSet(K_CUSTOM, JSON.stringify(cleanCustom()));
+}
+
+function newCustomId() {
+  var id;
+  do {
+    id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  } while (findBase(id));
+  return id;
+}
+
+/* ───────────────────────── 저장값 읽기/쓰기 ───────────────────────── */
+function loadEdits() {
+  edits = {};
+  var keys = [];
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(K_EDIT) === 0) keys.push(k);
+    }
+  } catch (e) { return; }
+  for (var j = 0; j < keys.length; j++) {
+    var id = keys[j].slice(K_EDIT.length);
+    if (!id) continue;
+    var base = findBase(id);
+    if (!base) continue;
+    var obj;
+    try { obj = JSON.parse(lsGet(keys[j])); } catch (e2) { continue; }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) continue;
+    var ed = {};
+    if (obj.lv !== undefined && validLv(obj.lv) && obj.lv !== base.lv) ed.lv = obj.lv;
+    if (obj.star !== undefined && validStar(obj.star) && obj.star !== base.star) ed.star = obj.star;
+    if (obj.memo !== undefined && typeof obj.memo === 'string') {
+      var m = obj.memo.length > MEMO_MAX ? obj.memo.slice(0, MEMO_MAX) : obj.memo;
+      if (m !== (base.memo || '')) ed.memo = m;
+    }
+    if (obj.skills !== undefined && validSkills(obj.skills) && !skillsEq(obj.skills, base.skills)) ed.skills = obj.skills.slice();
+    if (Object.keys(ed).length > 0) edits[id] = ed;
+  }
+}
+
+function copyEdit(e) {
+  var out = {};
+  if (!e) return out;
+  for (var k in e) {
+    if (!Object.prototype.hasOwnProperty.call(e, k)) continue;
+    out[k] = (k === 'skills' && Array.isArray(e.skills)) ? e.skills.slice() : e[k];
+  }
+  return out;
+}
+
+function skillsEq(a, b) {
+  if (!a && !b) return true;
+  if (!a || !b) return false;
+  for (var i = 0; i < 4; i++) if (a[i] !== b[i]) return false;
+  return true;
+}
+
+function baseValueOf(base, field) {
+  if (field === 'memo') return base.memo || '';
+  if (field === 'skills') return base.skills ? base.skills : null;
+  return base[field];
+}
+
+function setEditField(id, field, value) {
+  var base = findBase(id);
+  if (!base) return false;
+  var next = copyEdit(edits[id]);
+  var bv = baseValueOf(base, field);
+  var same = (field === 'skills') ? skillsEq(value, bv) : (value === bv);
+  if (same) delete next[field];
+  else next[field] = (field === 'skills') ? value.slice() : value;
+  if (Object.keys(next).length === 0) {
+    delete edits[id];
+    lsRemove(K_EDIT + id);
+  } else {
+    edits[id] = next;
+    lsSet(K_EDIT + id, JSON.stringify(next));
+  }
+  return true;
+}
+
+function effective(base) {
+  var e = edits[base.id] || {};
+  return {
+    id: base.id,
+    sid: base.sid || 0,
+    name: base.name,
+    role: base.role,
+    atk: base.atk,
+    lv: e.lv !== undefined ? e.lv : base.lv,
+    star: e.star !== undefined ? e.star : base.star,
+    skills: e.skills !== undefined ? e.skills.slice() : (base.skills ? base.skills.slice() : null),
+    memo: e.memo !== undefined ? e.memo : (base.memo || ''),
+    custom: !!base.custom
+  };
+}
+
+function allStudents() {
+  var out = [];
+  for (var i = 0; i < BUILTIN.length; i++) out.push(effective(BUILTIN[i]));
+  for (var j = 0; j < custom.length; j++) out.push(effective(custom[j]));
+  return out;
+}
+
+function studentById(id) {
+  var b = findBase(id);
+  return b ? effective(b) : null;
+}
+
+/* ───────────────────────── 편집 ───────────────────────── */
+function setLevel(id, raw) {
+  var n = clampInt(raw, 1, 90);
+  setEditField(id, 'lv', n);
+  return n;
+}
+function stepLevel(id, delta) {
+  var s = studentById(id);
+  if (!s) return 1;
+  return setLevel(id, s.lv + clampInt(delta, -90, 90));
+}
+function setStar(id, v) {
+  if (!validStar(v)) return false;
+  return setEditField(id, 'star', v);
+}
+function setMemo(id, text) {
+  var s = String(text == null ? '' : text);
+  s = s.replace(/^\s+|\s+$/g, '');
+  if (s.length > MEMO_MAX) s = s.slice(0, MEMO_MAX);
+  return setEditField(id, 'memo', s);
+}
+function currentSkills(id) {
+  var s = studentById(id);
+  if (!s) return DEFAULT_SKILLS.slice();
+  return s.skills ? s.skills.slice() : DEFAULT_SKILLS.slice();
+}
+function setSkillValue(id, idx, raw) {
+  if (idx < 0 || idx > 3) return null;
+  var cur = currentSkills(id);
+  cur[idx] = clampInt(raw, SKILL_MIN[idx], SKILL_MAX[idx]);
+  setEditField(id, 'skills', cur);
+  return cur;
+}
+function stepSkill(id, idx, delta) {
+  if (idx < 0 || idx > 3) return null;
+  var cur = currentSkills(id);
+  return setSkillValue(id, idx, cur[idx] + clampInt(delta, -10, 10));
+}
+function resetStudent(id) {
+  if (!edits[id]) return false;
+  delete edits[id];
+  lsRemove(K_EDIT + id);
+  return true;
+}
+
+/* ───────────────────────── 직접 추가 · 삭제 ───────────────────────── */
+function addStudent(input) {
+  var inp = input || {};
+  var name = String(inp.name == null ? '' : inp.name).trim();
+  if (!name) return { ok: false, field: 'name', error: '이름을 입력해 주세요.' };
+  if (name.length > 30) name = name.slice(0, 30);
+  if (!validRole(inp.role)) return { ok: false, field: 'role', error: '포지션을 STRIKER 또는 SPECIAL 중에서 골라 주세요.' };
+  if (!validAtk(inp.atk)) return { ok: false, field: 'atk', error: '공격 속성을 하나 골라 주세요.' };
+  var lv = clampInt(inp.lv === undefined || inp.lv === null || inp.lv === '' ? 1 : inp.lv, 1, 90);
+  var star = validStar(inp.star) ? inp.star : '3';
+  var memo = String(inp.memo == null ? '' : inp.memo).trim();
+  if (memo.length > MEMO_MAX) memo = memo.slice(0, MEMO_MAX);
+  var all = allStudents();
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].name === name) return { ok: false, field: 'name', error: '같은 이름의 학생이 이미 있어요.' };
+  }
+  var item = { id: newCustomId(), name: name, role: inp.role, atk: inp.atk, lv: lv, star: star, memo: memo, custom: true };
+  custom.push(item);
+  saveCustom();
+  var eff = effective(findBase(item.id));
+  return { ok: true, item: eff };
+}
+
+function deleteStudent(id) {
+  var idx = -1;
+  for (var i = 0; i < custom.length; i++) if (custom[i].id === id) { idx = i; break; }
+  if (idx < 0) return false;
+  custom.splice(idx, 1);
+  saveCustom();
+  delete edits[id];
+  lsRemove(K_EDIT + id);
+  if (openId === id) openId = null;
+  return true;
+}
+
+/* ───────────────────────── 집계 · 필터 · 정렬 ───────────────────────── */
+function starRank(star) {
+  if (typeof star === 'string' && star.charAt(0) === 'u') return 5 + parseInt(star.slice(1), 10);
+  return parseInt(star, 10) || 1;
+}
+function starIsUw(star) { return typeof star === 'string' && star.charAt(0) === 'u'; }
+function starLabel(star) {
+  if (starIsUw(star)) return '전' + String(star).slice(1);
+  return '★' + String(star);
+}
+function skillText(skills) { return skills ? skills.join('/') : ''; }
+
+/* 유즈트렌즈 성급 코드: 1~5 = ★1~★5(고유무기 없음) · 6 = 전용무기 해금만 · 7~10 = 전1~전4 */
+function ratingLabel(v) {
+  v = parseInt(v, 10) || 0;
+  if (v <= 0) return '-';
+  if (v <= 5) return '★' + v;
+  if (v === 6) return '전용무기';
+  return '전' + (v - 6);
+}
+function metaRankOf(s) {
+  var m = s && s.sid ? META_BY[s.sid] : null;
+  return m ? m[3] : 99999;
+}
+/* 범용성·체급 종합 점수로 매긴 8단계 티어 조회 (TIER_FIX[248] · 없으면 미평가=99) */
+function tierIdxOf(sid) {
+  var fx = sid ? TIER_FIX[sid] : null;
+  return fx ? fx[0] : 99;
+}
+
+function computeSummary() {
+  var all = allStudents();
+  var sum = { total: all.length, striker: 0, special: 0, lv70: 0, atk: {} };
+  for (var i = 0; i < ATK_TYPES.length; i++) sum.atk[ATK_TYPES[i]] = 0;
+  for (var j = 0; j < all.length; j++) {
+    var s = all[j];
+    if (s.role === 'STRIKER') sum.striker++;
+    else if (s.role === 'SPECIAL') sum.special++;
+    if (s.lv >= 70) sum.lv70++;
+    if (sum.atk[s.atk] !== undefined) sum.atk[s.atk]++;
+  }
+  return sum;
+}
+
+function studentMatches(s) {
+  if (filter.role !== 'all' && s.role !== filter.role) return false;
+  if (filter.atk !== 'all' && s.atk !== filter.atk) return false;
+  var q = String(filter.q || '').trim().toLowerCase();
+  if (q) {
+    var hay = (s.name + ' ' + (s.memo || '')).toLowerCase();
+    var toks = q.split(/\s+/);
+    for (var i = 0; i < toks.length; i++) {
+      if (toks[i] && hay.indexOf(toks[i]) < 0) return false;
+    }
+  }
+  return true;
+}
+
+function compareName(a, b) {
+  if (a.name < b.name) return -1;
+  if (a.name > b.name) return 1;
+  return 0;
+}
+
+function sortStudents(arr) {
+  var out = arr.slice();
+  var sort = filter.sort;
+  out.sort(function (a, b) {
+    var tie = (a.id < b.id) ? -1 : (a.id > b.id ? 1 : 0);
+    if (sort === 'name') return compareName(a, b) || (b.lv - a.lv) || (starRank(b.star) - starRank(a.star)) || tie;
+    if (sort === 'star') return (starRank(b.star) - starRank(a.star)) || (b.lv - a.lv) || compareName(a, b) || tie;
+    if (sort === 'meta') return (metaRankOf(a) - metaRankOf(b)) || (b.lv - a.lv) || (starRank(b.star) - starRank(a.star)) || compareName(a, b) || tie;
+    if (sort === 'tier') return (tierIdxOf(a.sid) - tierIdxOf(b.sid)) || (metaRankOf(a) - metaRankOf(b)) || (b.lv - a.lv) || compareName(a, b) || tie;
+    return (b.lv - a.lv) || (starRank(b.star) - starRank(a.star)) || compareName(a, b) || tie;
+  });
+  return out;
+}
+
+function visibleStudents() {
+  var out = [];
+  var all = allStudents();
+  for (var i = 0; i < all.length; i++) if (studentMatches(all[i])) out.push(all[i]);
+  return sortStudents(out);
+}
+
+function filterActive() {
+  return filter.role !== 'all' || filter.atk !== 'all' || String(filter.q || '').trim() !== '';
+}
+
+/* ───────────────────────── 렌더 ───────────────────────── */
+function atkPillsHTML(sum) {
+  var h = '';
+  for (var i = 0; i < ATK_TYPES.length; i++) {
+    var at = ATK_TYPES[i];
+    var on = filter.atk === at;
+    h += '<button class="atk-pill' + (on ? ' on' : '') + '" type="button" data-atk="' + at + '" data-val="' + at + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+      + '<i class="atk-dot" aria-hidden="true"></i>' + at + ' <b>' + (sum.atk[at] || 0) + '</b></button>';
+  }
+  return h;
+}
+
+function refreshSummary() {
+  var sum = computeSummary();
+  setText('sumTotal', String(sum.total));
+  setText('sumStriker', String(sum.striker));
+  setText('sumSpecial', String(sum.special));
+  setText('sumLv70', String(sum.lv70));
+  var pills = $('atkPills');
+  if (pills) pills.innerHTML = atkPillsHTML(sum);
+}
+
+function faceHTML(s) {
+  if (s.custom) {
+    var ch = String(s.name || '?').replace(/^\s+/, '').charAt(0) || '?';
+    return '<span class="stu-face stu-face-letter" data-atk="' + esc(s.atk) + '" aria-hidden="true">' + esc(ch) + '</span>';
+  }
+  return '<span class="stu-face" data-atk="' + esc(s.atk) + '">'
+    + '<img src="faces/' + esc(s.id) + '.webp" alt="" width="48" height="48" decoding="async">'
+    + '</span>';
+}
+
+function subHTML(s) {
+  var parts = [];
+  var mm = s.sid ? META_BY[s.sid] : null;
+  if (mm) parts.push('<span class="sub-meta" data-role="headMeta">JP #' + mm[3] + '</span>');
+  if (s.memo) parts.push('<span data-role="headMemo">' + esc(s.memo) + '</span>');
+  if (s.skills) parts.push('<span data-role="headSkills">스킬 ' + esc(skillText(s.skills)) + '</span>');
+  if (s.custom) parts.push('<span>직접 추가</span>');
+  if (!parts.length) return '';
+  return '<span class="stu-sub">' + parts.join('<span class="sep" aria-hidden="true">·</span>') + '</span>';
+}
+
+function headInner(s) {
+  var roleCls = s.role === 'STRIKER' ? 'striker' : 'special';
+  var roleShort = s.role === 'STRIKER' ? 'ST' : 'SP';
+  var ti = s.sid ? tierIdxOf(s.sid) : 99;
+  var tierTag = ti < TIER_NAMES.length ? '<span class="tag tag-tier" data-tier="' + TIER_NAMES[ti][0] + '" data-role="headTier" aria-label="티어 ' + TIER_NAMES[ti][0] + '">' + TIER_NAMES[ti][0] + '</span>' : '';
+  return faceHTML(s)
+    + '<span class="stu-main">'
+    + '<span class="stu-top">'
+    + '<span class="stu-name">' + esc(s.name) + '</span>'
+    + tierTag
+    + '<span class="stu-flags">'
+    + '<span class="tag tag-role ' + roleCls + '" data-role="headRole" aria-label="' + esc(s.role) + '">' + roleShort + '</span>'
+    + '<span class="tag tag-atk" data-atk="' + esc(s.atk) + '" data-role="headAtk" aria-label="공격 속성 ' + esc(s.atk) + '"></span>'
+    + '</span></span>'
+    + subHTML(s)
+    + '</span>'
+    + '<span class="stu-meta">'
+    + '<span class="s-tag s-tag-lv" data-role="headLv">Lv.' + s.lv + '</span>'
+    + '<span class="s-tag ' + (starIsUw(s.star) ? 's-tag-uw' : 's-tag-star') + '" data-role="headStar">' + esc(starLabel(s.star)) + '</span>'
+    + '</span>';
+}
+
+function drawerHTML(s) {
+  var sk = s.skills ? s.skills.slice() : DEFAULT_SKILLS.slice();
+  var h = '<div class="stu-drawer">';
+
+  /* 레벨 */
+  h += '<div class="sec">'
+    + '<div class="sec-head"><span class="sec-label">레벨</span><span class="sec-read"><b data-role="lvRead">' + s.lv + '</b> / 90</span></div>'
+    + '<input class="lv-slider" type="range" min="1" max="90" step="1" value="' + s.lv + '" data-act="lv" aria-label="' + esc(s.name) + ' 레벨, 1에서 90">'
+    + '<div class="quick-row">'
+    + '<button class="qbtn" type="button" data-act="lv-add" data-val="-5" aria-label="레벨 5 내리기">−5</button>'
+    + '<button class="qbtn" type="button" data-act="lv-add" data-val="-1" aria-label="레벨 1 내리기">−1</button>'
+    + '<button class="qbtn" type="button" data-act="lv-add" data-val="1" aria-label="레벨 1 올리기">+1</button>'
+    + '<button class="qbtn" type="button" data-act="lv-add" data-val="5" aria-label="레벨 5 올리기">+5</button>'
+    + '<button class="qbtn qbtn-set" type="button" data-act="lv-set" data-val="74">74</button>'
+    + '<button class="qbtn qbtn-set" type="button" data-act="lv-set" data-val="90">90</button>'
+    + '</div></div>';
+
+  /* 성급 */
+  h += '<div class="sec">'
+    + '<div class="sec-head"><span class="sec-label">성급</span><span class="sec-read" data-role="starRead">' + esc(starLabel(s.star)) + '</span></div>'
+    + '<div class="star-row" role="group" aria-label="' + esc(s.name) + ' 성급 선택">';
+  for (var i = 0; i < STAR_VALUES.length; i++) {
+    var v = STAR_VALUES[i];
+    var on = s.star === v;
+    var lbl = starLabel(v);
+    h += '<button class="sbtn' + (starIsUw(v) ? ' sbtn-uw' : '') + (on ? ' on' : '') + '" type="button" data-act="star" data-val="' + v + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(lbl) + '</button>';
+  }
+  h += '</div></div>';
+
+  /* 스킬 */
+  h += '<div class="sec">'
+    + '<div class="sec-head"><span class="sec-label">스킬 레벨</span><span class="sec-read" data-role="skillRead">' + esc(skillText(sk)) + '</span></div>'
+    + '<div class="skill-list">';
+  for (var k = 0; k < 4; k++) {
+    h += '<div class="skill-row" data-sk="' + k + '">'
+      + '<span class="skill-name">' + SKILL_LABELS[k] + '</span>'
+      + '<div class="stepper">'
+      + '<button class="step-btn" type="button" data-act="sk-dec" data-sk="' + k + '" aria-label="' + SKILL_LABELS[k] + ' 내리기">−</button>'
+      + '<b class="step-val" data-role="sk' + k + '">' + sk[k] + '</b>'
+      + '<button class="step-btn" type="button" data-act="sk-inc" data-sk="' + k + '" aria-label="' + SKILL_LABELS[k] + ' 올리기">+</button>'
+      + '</div></div>';
+  }
+  h += '</div><p class="sec-hint">EX 1~5 · 기본/강화 1~10 · 서브 0(미해금)~10</p></div>';
+
+  /* 공격 속성(고정) · 메타 · 티어 참고 */
+  var info = '<div class="info-row"><span class="sec-label">공격 속성</span>'
+    + '<span class="atk-static" data-role="atkStatic" data-atk="' + esc(s.atk) + '"><i class="atk-dot" aria-hidden="true"></i>' + esc(s.atk) + '</span></div>';
+  var mm = s.sid ? META_BY[s.sid] : null;
+  if (mm) {
+    info += '<p class="note-line" data-role="metaNote">유즈트렌즈 JP: #' + mm[3] + ' · 출전 ' + mm[2].toFixed(2) + '회 · 최다 성급 ' + esc(ratingLabel(mm[4]))
+      + ' (내 성급 ' + esc(starLabel(s.star)) + ')</p>';
+  }
+  var ti = s.sid ? tierIdxOf(s.sid) : 99;
+  if (ti < TIER_NAMES.length) {
+    var fx = s.sid ? TIER_FIX[s.sid] : null;
+    var tierSrc = fx ? fx[1] : 'TIER_FIX 미등재';
+    info += '<p class="note-line" data-role="tierNote">티어 ' + TIER_NAMES[ti][0] + ' · ' + esc(tierSrc) + '</p>';
+  }
+  h += '<div class="sec info-sec">' + info + '</div>';
+
+  /* 메모 */
+  h += '<label class="sec memo-sec"><span class="sec-label">한 줄 메모</span>'
+    + '<input class="memo-input" type="text" maxlength="60" data-act="memo" value="' + esc(s.memo) + '" placeholder="예: 55차 종전시 추천 · 코펌핑" autocomplete="off" enterkeyhint="done"></label>';
+
+  /* 되돌리기 · 삭제 */
+  var acts = '';
+  if (edits[s.id]) acts += '<button class="btn ghost" type="button" data-act="reset">변경 초기화</button>';
+  if (s.custom) acts += '<button class="btn danger" type="button" data-act="delete">이 학생 삭제</button>';
+  if (acts) h += '<div class="drawer-actions">' + acts + '</div>';
+
+  h += '</div>';
+  return h;
+}
+
+function cardHTML(s) {
+  var isOpen = openId === s.id;
+  return '<article class="stu' + (isOpen ? ' open' : '') + '" data-id="' + esc(s.id) + '" data-role="' + esc(s.role) + '" data-atk="' + esc(s.atk) + '">'
+    + '<button class="stu-head" type="button" data-act="toggle" aria-expanded="' + (isOpen ? 'true' : 'false') + '">' + headInner(s) + '</button>'
+    + (isOpen ? drawerHTML(s) : '')
+    + '</article>';
+}
+
+function renderList() {
+  if (openId) {
+    var os = studentById(openId);
+    if (!os || !studentMatches(os)) openId = null;
+  }
+  var vis = visibleStudents();
+  var html = '';
+  for (var i = 0; i < vis.length; i++) html += cardHTML(vis[i]);
+  var list = $('list');
+  if (list) list.innerHTML = html;
+  var empty = $('emptyState');
+  if (empty) empty.hidden = vis.length > 0;
+  var count = $('resultCount');
+  if (count) {
+    var total = BUILTIN.length + custom.length;
+    count.textContent = filterActive() ? vis.length + '명 표시 (전체 ' + total + '명)' : '전체 ' + total + '명';
+  }
+}
+
+function syncControls() {
+  var search = $('searchInput');
+  if (search && search.value !== filter.q) search.value = filter.q;
+  var clear = $('searchClear');
+  if (clear) clear.hidden = !filter.q;
+  markChips($('roleChips'), filter.role);
+  markChips($('atkChips'), filter.atk);
+  markChips($('sortChips'), filter.sort);
+}
+
+function markChips(row, val) {
+  if (!row) return;
+  var btns = row.querySelectorAll('button[data-val]');
+  for (var i = 0; i < btns.length; i++) {
+    var on = btns[i].getAttribute('data-val') === val;
+    btns[i].classList.toggle('active', on);
+    btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
+/* ───────────────────────── 메타 순위 · 티어표 ───────────────────────── */
+function metaServerInfo() { return metaFilter.server === 'kr' ? KR_INFO : META_INFO; }
+function metaServerRows() { return metaFilter.server === 'kr' ? KR_ROWS : META_ROWS; }
+function pctWidth(total, max) {
+  var p = (Number(total) || 0) / (max || 1) * 100;
+  if (p <= 0) return 0;
+  if (p > 100) p = 100;
+  return p < 1 ? 1 : p;
+}
+
+function metaVisible() {
+  var rows = metaServerRows();
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var own = !!SID_OWN[r[0]];
+    if (metaFilter.own === 'own' && !own) continue;
+    if (metaFilter.own === 'not' && own) continue;
+    if (metaFilter.role !== 'all' && r[5] !== metaFilter.role) continue;
+    out.push(r);
+  }
+  return out;
+}
+
+function sprImg(sid, size) {
+  var idx = SPR[sid];
+  if (idx === undefined) return '';
+  var col = idx % SPR_COLS, row = Math.floor(idx / SPR_COLS);
+  var w = SPR_COLS * size, h = SPR_ROWS * size;
+  return '<img src="faces/spr.webp" alt="" style="width:' + w + 'px;height:' + h + 'px;max-width:none;margin:' + (-row * size) + 'px 0 0 ' + (-col * size) + 'px" loading="lazy" decoding="async">';
+}
+
+function faceThumb(ownId, sid, size) {
+  if (ownId) return '<img src="faces/' + esc(ownId) + '.webp" alt="" width="' + size + '" height="' + size + '" loading="lazy" decoding="async">';
+  return sprImg(sid, size);
+}
+
+function metaRowHTML(r, max) {
+  var sid = r[0], ownId = SID_OWN[sid], own = !!ownId;
+  var dom = ratingLabel(r[4]);
+  return '<div class="mrow" data-sid="' + sid + '" data-atk="' + esc(r[6]) + '">'
+    + '<span class="mrank">#' + r[3] + '</span>'
+    + '<span class="mface" data-atk="' + esc(r[6]) + '">' + faceThumb(ownId, sid, 40) + '</span>'
+    + '<span class="mbody">'
+    + '<span class="mtop"><span class="mname">' + esc(r[1]) + '</span>'
+    + '<span class="tag tag-role" aria-label="' + (r[5] === 'ST' ? 'STRIKER' : 'SPECIAL') + '">' + r[5] + '</span>'
+    + '<span class="mmark ' + (own ? 'own' : 'not') + '">' + (own ? '보유' : '미보유') + '</span></span>'
+    + '<span class="mbar"><i style="width:' + pctWidth(r[2], max).toFixed(1) + '%"></i></span>'
+    + '</span>'
+    + '<span class="mmeta"><b class="mcnt">' + r[2].toFixed(2) + '회</b><span class="mstar">' + esc(dom) + '</span></span>'
+    + '</div>';
+}
+
+function metaMarkServer() {
+  var jp = $('metaSrvJp'), kr = $('metaSrvKr');
+  if (jp) {
+    jp.classList.toggle('active', metaFilter.server === 'jp');
+    jp.setAttribute('aria-pressed', metaFilter.server === 'jp' ? 'true' : 'false');
+  }
+  if (kr) {
+    kr.classList.toggle('active', metaFilter.server === 'kr');
+    kr.setAttribute('aria-pressed', metaFilter.server === 'kr' ? 'true' : 'false');
+  }
+}
+
+function renderMeta() {
+  var info = metaServerInfo();
+  var label = metaFilter.server === 'kr' ? 'KR' : 'JP';
+  setText('metaSrc1', '출처 ' + info.source + ' · ' + info.fetched + ' 수집 · 플래티넘 전체 · 평균 출전');
+  setText('metaSrc2', '총력전·대결전 ' + info.count + '건: ' + info.from + ' ~ ' + info.to + ' · ' + info.total + '명 집계 · ' + label + ' 상위 50 + 내 학생 ' + BUILTIN.length + '명');
+  var vis = metaVisible();
+  var html = '';
+  for (var i = 0; i < vis.length; i++) html += metaRowHTML(vis[i], info.max);
+  var el = $('metaList');
+  if (el) el.innerHTML = html;
+  var cnt = $('metaCount');
+  if (cnt) cnt.textContent = vis.length + '명 표시';
+  var miss = [];
+  if (metaFilter.server === 'kr') {
+    var rows = KR_ROWS, seen = {};
+    for (var k = 0; k < rows.length; k++) seen[rows[k][0]] = 1;
+    for (var j = 0; j < BUILTIN.length; j++) if (!seen[BUILTIN[j].sid]) miss.push(BUILTIN[j].name);
+  }
+  setText('metaMiss', miss.length ? 'KR 기록 없는 보유 ' + miss.length + '명(수집 시점 이후 출시 포함): ' + miss.join(', ') : '');
+  metaMarkServer();
+  markChips($('metaOwnChips'), metaFilter.own);
+  markChips($('metaRoleChips'), metaFilter.role);
+}
+
+function setMetaServer(v) {
+  metaFilter.server = (v === 'kr') ? 'kr' : 'jp';
+  renderMeta();
+}
+
+function setMetaOwn(v) {
+  metaFilter.own = (v === 'own' || v === 'not') ? v : 'all';
+  renderMeta();
+}
+function setMetaRole(v) {
+  metaFilter.role = (v === 'ST' || v === 'SP') ? v : 'all';
+  renderMeta();
+}
+
+function tierOwnOk(sid) {
+  var own = !!SID_OWN[sid];
+  if (tierFilter.own === 'own') return own;
+  if (tierFilter.own === 'not') return !own;
+  return true;
+}
+
+function tierSecHTML(ti) {
+  var rows = [];
+  for (var i = 0; i < TIER_ROWS.length; i++) {
+    if (tierIdxOf(TIER_ROWS[i][0]) === ti && tierOwnOk(TIER_ROWS[i][0])) rows.push(TIER_ROWS[i]);
+  }
+  if (!rows.length) return '';
+  var letter = TIER_NAMES[ti][0];
+  var h = '<section class="tier-sec" data-tier="' + letter + '">'
+    + '<div class="tier-head"><b class="tier-letter">' + letter + '</b>'
+    + '<span class="tier-name">' + TIER_NAMES[ti][1] + '</span>'
+    + '<span class="tier-count">' + rows.length + '명</span></div>'
+    + '<div class="tier-grid">';
+  for (var j = 0; j < rows.length; j++) {
+    var r = rows[j];
+    var ownId = SID_OWN[r[0]];
+    var own = !!ownId;
+    h += '<div class="tchip' + (own ? ' own' : '') + '" data-sid="' + r[0] + '" aria-label="' + esc(r[1]) + ' · ' + letter + (own ? ' · 보유' : ' · 미보유') + '">'
+      + '<span class="tface" data-atk="' + esc(r[4]) + '">' + faceThumb(ownId, r[0], 28) + '</span>'
+      + '<span class="tname">' + esc(r[1]) + '</span>'
+      + (own ? '<i class="tdot" aria-hidden="true"></i>' : '')
+      + '</div>';
+  }
+  h += '</div></section>';
+  return h;
+}
+
+function renderTier() {
+  setText('tierSrc1', '범용성·체급 종합 (커뮤니티 티어표 + game2cafe + 네이버 블로그 + gacha.gg + 유즈트렌즈 교차 · ' + TIER_INFO.crossDate + ' 기준) · ' + TIER_INFO.total + '명 · 공식 아님·참고용');
+  setText('tierSrc2', 'SSS 최상위 · SS 핵심 · S 강함 · A 우수 · B 안정 · C 상황별 · D 약함 · F 최하위 · 보유 학생은 밝게 + ● 표시');
+  setText('tierRule', '종합점수(낮을수록 강함) = 커뮤니티 0.45 + game2cafe 0.25 + 네이버 블로그 0.12 + gacha.gg 0.10 + 유즈트렌즈 0.08 (없는 출처는 합 1로 재정규화) · 0.5 미만 SSS / 1.5 미만 SS / 2.5 미만 S / 3.5 미만 A / 4.5 미만 B / 5.5 미만 C / 6.0 미만 D / 6.0 이상 F · 등급점: 커뮤니티·game2cafe SSS~B=0~4, C=6, 커뮤니티 따개=7 / 블로그 SS+·SS·S+·S=0~3 / gacha.gg S·A·B·C·D=0.5·1.5·3.5·5.5·7 / 유즈트렌즈=순위 백분위×7(JP 284명·KR 214명 평균)');
+  var html = '';
+  for (var ti = 0; ti < TIER_NAMES.length; ti++) html += tierSecHTML(ti);
+  var el = $('tierList');
+  if (el) el.innerHTML = html;
+  markChips($('tierOwnChips'), tierFilter.own);
+  var miss = [];
+  for (var i = 0; i < BUILTIN.length; i++) {
+    if (tierIdxOf(BUILTIN[i].sid) >= TIER_NAMES.length) {
+      var mm = META_BY[BUILTIN[i].sid];
+      miss.push(BUILTIN[i].name + (mm ? '(JP #' + mm[3] + ')' : ''));
+    }
+  }
+  var missEl = $('tierMiss');
+  if (missEl) missEl.hidden = miss.length === 0;
+  setText('tierMiss', miss.length ? '내 학생 ' + BUILTIN.length + '명 중 ' + (BUILTIN.length - miss.length) + '명 평가 · 미평가 ' + miss.length + '명: ' + miss.join(', ') : '');
+}
+
+function setTierOwn(v) {
+  tierFilter.own = (v === 'own' || v === 'not') ? v : 'all';
+  renderTier();
+}
+
+var TAB_DEFS = [['tabMine', 'mine'], ['tabMeta', 'meta'], ['tabTier', 'tier']];
+
+function switchView(v) {
+  if (v !== 'mine' && v !== 'meta' && v !== 'tier') return view;
+  view = v;
+  for (var i = 0; i < TAB_DEFS.length; i++) {
+    var b = $(TAB_DEFS[i][0]);
+    var on = TAB_DEFS[i][1] === v;
+    if (b) {
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+  }
+  var vm = $('viewMine'), vme = $('viewMeta'), vt = $('viewTier');
+  if (vm) vm.hidden = v !== 'mine';
+  if (vme) vme.hidden = v !== 'meta';
+  if (vt) vt.hidden = v !== 'tier';
+  if (v === 'meta') renderMeta();
+  else if (v === 'tier') renderTier();
+  return view;
+}
+
+/* ───────────────────────── 카드 조작 ───────────────────────── */
+function cardEl(id) {
+  var list = $('list');
+  if (!list) return null;
+  return list.querySelector('.stu[data-id="' + id + '"]');
+}
+
+function patchCardHead(id) {
+  var el = cardEl(id);
+  if (!el) return;
+  var s = studentById(id);
+  if (!s) return;
+  var head = el.querySelector('.stu-head');
+  if (head) head.innerHTML = headInner(s);
+}
+
+function toggleCard(id) {
+  openId = (openId === id) ? null : id;
+  renderList();
+  if (openId) {
+    var el = cardEl(openId);
+    if (el) setTimeout(function () { scrollToEl(el, 'nearest'); }, 60);
+  }
+  return openId;
+}
+
+function onLevelInput(id, raw) {
+  var v = setLevel(id, raw);
+  var el = cardEl(id);
+  if (el) {
+    var head = el.querySelector('.stu-head');
+    if (head) head.innerHTML = headInner(studentById(id));
+    var rd = el.querySelector('[data-role="lvRead"]');
+    if (rd) rd.textContent = String(v);
+  }
+  refreshSummary();
+  return v;
+}
+
+function onLevelChange(id, raw) {
+  var v = onLevelInput(id, raw);
+  renderList();
+  return v;
+}
+
+function onMemoInput(id, text) {
+  setMemo(id, text);
+  patchCardHead(id);
+}
+
+/* ───────────────────────── 모달 · 토스트 ───────────────────────── */
+function openModal(opts) {
+  var back = $('modalBack');
+  if (!back) return;
+  modalOnOk = typeof opts.onOk === 'function' ? opts.onOk : null;
+  setText('modalTitle', opts.title || '');
+  setText('modalBody', opts.body || '');
+  var ok = $('modalOk');
+  if (ok) {
+    ok.textContent = opts.ok || '확인';
+    ok.classList.toggle('danger', opts.danger !== false);
+    ok.classList.toggle('primary', opts.danger === false);
+  }
+  lastFocusEl = document.activeElement || null;
+  back.hidden = false;
+  var cancel = $('modalCancel');
+  if (cancel) try { cancel.focus(); } catch (e) {}
+}
+
+function closeModal() {
+  var back = $('modalBack');
+  if (back) back.hidden = true;
+  modalOnOk = null;
+  if (lastFocusEl) try { lastFocusEl.focus(); } catch (e) {}
+  lastFocusEl = null;
+}
+
+function toast(msg) {
+  var el = $('toast');
+  if (!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+}
+
+function askResetStudent(id) {
+  var s = studentById(id);
+  if (!s || !edits[id]) return;
+  openModal({
+    title: '변경을 초기화할까요?',
+    body: '‘' + s.name + '’ 학생의 레벨·성급·스킬·메모·속성 변경을 처음 값으로 되돌려요.',
+    ok: '초기화',
+    danger: true,
+    onOk: function () {
+      resetStudent(id);
+      refreshSummary();
+      renderList();
+      toast('‘' + s.name + '’ 변경을 초기화했어요');
+    }
+  });
+}
+
+function askDeleteStudent(id) {
+  var s = studentById(id);
+  if (!s || !s.custom) return;
+  openModal({
+    title: '이 학생을 삭제할까요?',
+    body: '‘' + s.name + '’ 학생이 학생풀에서 빠지고, 이 학생에게 저장한 레벨·성급·스킬·메모 기록도 함께 지워져요.',
+    ok: '삭제',
+    danger: true,
+    onOk: function () {
+      deleteStudent(id);
+      refreshSummary();
+      renderList();
+      toast('‘' + s.name + '’ 학생을 삭제했어요');
+    }
+  });
+}
+
+/* ───────────────────────── 학생 추가 폼 ───────────────────────── */
+function addError(msg) {
+  var el = $('addErr');
+  if (el) { el.textContent = msg || ''; el.hidden = !msg; }
+}
+
+function setAddFormOpen(open) {
+  var form = $('addForm'), btn = $('addToggle');
+  if (!form || !btn) return;
+  form.hidden = !open;
+  btn.hidden = open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (open) {
+    addError('');
+    var nameInput = $('addName');
+    if (nameInput) setTimeout(function () { try { nameInput.focus(); } catch (e) {} }, 60);
+  } else {
+    try { btn.focus(); } catch (e) {}
+  }
+}
+
+function markOpts(row, val) {
+  if (!row) return;
+  var btns = row.querySelectorAll('button[data-val]');
+  for (var i = 0; i < btns.length; i++) {
+    var on = btns[i].getAttribute('data-val') === val;
+    btns[i].classList.toggle('on', on);
+    btns[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+  }
+}
+
+function setAddOpt(kind, val) {
+  if (kind === 'role' && validRole(val)) {
+    addOpt.role = val;
+    markOpts($('addRoles'), val);
+  } else if (kind === 'atk' && validAtk(val)) {
+    addOpt.atk = val;
+    markOpts($('addAtks'), val);
+  }
+}
+
+function resetAddForm() {
+  var nameEl = $('addName'); if (nameEl) nameEl.value = '';
+  var memoEl = $('addMemo'); if (memoEl) memoEl.value = '';
+  var lvEl = $('addLv'); if (lvEl) lvEl.value = '1';
+  var starEl = $('addStar'); if (starEl) starEl.value = '3';
+  addOpt.role = 'STRIKER';
+  addOpt.atk = '폭발';
+  markOpts($('addRoles'), 'STRIKER');
+  markOpts($('addAtks'), '폭발');
+  addError('');
+}
+
+function submitAddForm(e) {
+  if (e && e.preventDefault) e.preventDefault();
+  var nameEl = $('addName'), lvEl = $('addLv'), starEl = $('addStar'), memoEl = $('addMemo');
+  var res = addStudent({
+    name: nameEl ? nameEl.value : '',
+    role: addOpt.role,
+    atk: addOpt.atk,
+    lv: lvEl ? lvEl.value : 1,
+    star: starEl ? starEl.value : '3',
+    memo: memoEl ? memoEl.value : ''
+  });
+  if (!res.ok) {
+    addError(res.error);
+    if (res.field === 'name' && nameEl) try { nameEl.focus(); } catch (err) {}
+    return false;
+  }
+  addError('');
+  resetAddForm();
+  setAddFormOpen(false);
+  if (!studentMatches(res.item)) {
+    filter.role = 'all';
+    filter.atk = 'all';
+    filter.q = '';
+    syncControls();
+  }
+  openId = res.item.id;
+  refreshSummary();
+  renderList();
+  var el = cardEl(res.item.id);
+  if (el) {
+    el.classList.add('flash');
+    setTimeout(function () { el.classList.remove('flash'); }, 1500);
+    setTimeout(function () { scrollToEl(el, 'nearest'); }, 80);
+  }
+  toast('‘' + res.item.name + '’ 학생을 추가했어요');
+  return true;
+}
+
+/* ───────────────────────── 이벤트 연결 ───────────────────────── */
+function closestAttr(node, root, attr) {
+  var t = node;
+  while (t && t !== root) {
+    if (t.getAttribute && t.getAttribute(attr) !== null && t.getAttribute(attr) !== undefined) return t;
+    t = t.parentNode;
+  }
+  return null;
+}
+
+function closestClass(node, root, cls) {
+  var t = node;
+  while (t && t !== root) {
+    if (t.classList && t.classList.contains(cls)) return t;
+    t = t.parentNode;
+  }
+  return null;
+}
+
+function bindValChips(row, cb) {
+  if (!row) return;
+  row.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== row && !(t.getAttribute && t.getAttribute('data-val'))) t = t.parentNode;
+    if (!t || t === row) return;
+    cb(t.getAttribute('data-val'));
+  });
+}
+
+function bindChips(row, key) {
+  if (!row) return;
+  row.addEventListener('click', function (e) {
+    var t = e.target;
+    while (t && t !== row && !(t.getAttribute && t.getAttribute('data-val'))) t = t.parentNode;
+    if (!t || t === row) return;
+    filter[key] = t.getAttribute('data-val');
+    syncControls();
+    refreshSummary();
+    renderList();
+  });
+}
+
+function bindEvents() {
+  var search = $('searchInput');
+  if (search) search.addEventListener('input', function () {
+    filter.q = search.value || '';
+    var clear = $('searchClear');
+    if (clear) clear.hidden = !filter.q;
+    renderList();
+  });
+  var clearBtn = $('searchClear');
+  if (clearBtn) clearBtn.addEventListener('click', function () {
+    filter.q = '';
+    syncControls();
+    renderList();
+    if (search) try { search.focus(); } catch (e) {}
+  });
+
+  bindChips($('roleChips'), 'role');
+  bindChips($('atkChips'), 'atk');
+  bindChips($('sortChips'), 'sort');
+
+  for (var tbi = 0; tbi < TAB_DEFS.length; tbi++) (function (id, v) {
+    var b = $(id);
+    if (b) b.addEventListener('click', function () { switchView(v); });
+  })(TAB_DEFS[tbi][0], TAB_DEFS[tbi][1]);
+  var srvJp = $('metaSrvJp'), srvKr = $('metaSrvKr');
+  if (srvJp) srvJp.addEventListener('click', function () { setMetaServer('jp'); });
+  if (srvKr) srvKr.addEventListener('click', function () { setMetaServer('kr'); });
+  bindValChips($('metaOwnChips'), setMetaOwn);
+  bindValChips($('metaRoleChips'), setMetaRole);
+  bindValChips($('tierOwnChips'), setTierOwn);
+
+  var pills = $('atkPills');
+  if (pills) pills.addEventListener('click', function (e) {
+    var t = closestAttr(e.target, pills, 'data-atk');
+    if (!t) return;
+    var val = t.getAttribute('data-atk');
+    filter.atk = (filter.atk === val) ? 'all' : val;
+    syncControls();
+    refreshSummary();
+    renderList();
+  });
+
+  var addToggle = $('addToggle');
+  if (addToggle) addToggle.addEventListener('click', function () { setAddFormOpen(true); });
+  var addCancel = $('addCancel');
+  if (addCancel) addCancel.addEventListener('click', function () { resetAddForm(); setAddFormOpen(false); });
+  var addForm = $('addForm');
+  if (addForm) addForm.addEventListener('submit', submitAddForm);
+
+  var addRoles = $('addRoles');
+  if (addRoles) addRoles.addEventListener('click', function (e) {
+    var t = closestAttr(e.target, addRoles, 'data-val');
+    if (t) setAddOpt('role', t.getAttribute('data-val'));
+  });
+  var addAtks = $('addAtks');
+  if (addAtks) addAtks.addEventListener('click', function (e) {
+    var t = closestAttr(e.target, addAtks, 'data-val');
+    if (t) setAddOpt('atk', t.getAttribute('data-val'));
+  });
+
+  var clearFilters = $('clearFilters');
+  if (clearFilters) clearFilters.addEventListener('click', function () {
+    filter.role = 'all';
+    filter.atk = 'all';
+    filter.q = '';
+    syncControls();
+    refreshSummary();
+    renderList();
+  });
+
+  var modalCancel = $('modalCancel');
+  if (modalCancel) modalCancel.addEventListener('click', closeModal);
+  var modalOk = $('modalOk');
+  if (modalOk) modalOk.addEventListener('click', function () {
+    var fn = modalOnOk;
+    closeModal();
+    if (fn) fn();
+  });
+  var modalBack = $('modalBack');
+  if (modalBack) modalBack.addEventListener('click', function (e) {
+    if (e.target === modalBack) closeModal();
+  });
+  document.addEventListener('keydown', function (e) {
+    var back = $('modalBack');
+    if (!back || back.hidden) return;
+    if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); closeModal(); return; }
+    if (e.key === 'Tab') {
+      var ok = $('modalOk'), cancel = $('modalCancel');
+      if (!ok || !cancel) return;
+      if (e.preventDefault) e.preventDefault();
+      var target = (document.activeElement === ok) ? cancel : ok;
+      try { target.focus(); } catch (err) {}
+    }
+  });
+
+  var list = $('list');
+  if (list) {
+    list.addEventListener('click', function (e) {
+      var actEl = closestAttr(e.target, list, 'data-act');
+      if (!actEl) return;
+      var card = closestClass(actEl, list, 'stu');
+      if (!card) return;
+      var id = card.getAttribute('data-id');
+      var act = actEl.getAttribute('data-act');
+      if (act === 'toggle') {
+        toggleCard(id);
+      } else if (act === 'lv-add') {
+        stepLevel(id, parseInt(actEl.getAttribute('data-val'), 10));
+        refreshSummary();
+        renderList();
+      } else if (act === 'lv-set') {
+        setLevel(id, actEl.getAttribute('data-val'));
+        refreshSummary();
+        renderList();
+      } else if (act === 'star') {
+        setStar(id, actEl.getAttribute('data-val'));
+        renderList();
+      } else if (act === 'sk-dec' || act === 'sk-inc') {
+        stepSkill(id, parseInt(actEl.getAttribute('data-sk'), 10), act === 'sk-inc' ? 1 : -1);
+        renderList();
+      } else if (act === 'reset') {
+        askResetStudent(id);
+      } else if (act === 'delete') {
+        askDeleteStudent(id);
+      }
+    });
+    list.addEventListener('input', function (e) {
+      var t = e.target;
+      var act = (t && t.getAttribute) ? t.getAttribute('data-act') : null;
+      if (act !== 'lv' && act !== 'memo') return;
+      var card = closestClass(t, list, 'stu');
+      if (!card) return;
+      var id = card.getAttribute('data-id');
+      if (act === 'lv') onLevelInput(id, t.value);
+      else onMemoInput(id, t.value);
+    });
+    list.addEventListener('change', function (e) {
+      var t = e.target;
+      var act = (t && t.getAttribute) ? t.getAttribute('data-act') : null;
+      if (act !== 'lv') return;
+      var card = closestClass(t, list, 'stu');
+      if (!card) return;
+      onLevelChange(card.getAttribute('data-id'), t.value);
+    });
+    list.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' && e.target && e.target.getAttribute && e.target.getAttribute('data-act') === 'memo') {
+        if (e.preventDefault) e.preventDefault();
+        try { e.target.blur(); } catch (err) {}
+      }
+    });
+  }
+}
+
+/* ───────────────────────── 시작 ───────────────────────── */
+function init() {
+  custom = loadCustom();
+  loadEdits();
+  syncControls();
+  refreshSummary();
+  renderList();
+  renderMeta();
+  renderTier();
+  bindEvents();
+}
+
+init();
+</script>
+</body>
+</html>
