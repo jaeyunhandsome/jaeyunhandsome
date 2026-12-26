@@ -1935,7 +1935,6 @@
 
   /* ===== 🔤 자모 워들 ===== */
   .wd-stage { gap: 12px; }
-  .wd-mode-tabs { width: 100%; }
   .wd-lang-tabs { width: 100%; }
   .wd-grid.en { grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 300px; }
   .wd-kb.en .wd-key { white-space: nowrap; }
@@ -2793,11 +2792,6 @@
         <button class="seg-tab" type="button" data-wd-lang="en" role="tab" aria-selected="false">🇺🇸 영어 (5글자)</button>
       </div>
 
-      <div class="seg-tabs sub wd-mode-tabs" role="tablist" aria-label="워들 모드">
-        <button class="seg-tab active" type="button" data-wd-mode="daily" role="tab" aria-selected="true">📅 오늘의 단어</button>
-        <button class="seg-tab" type="button" data-wd-mode="random" role="tab" aria-selected="false">🎲 무작위</button>
-      </div>
-
       <div class="result-banner">
         <div class="result-kicker" id="wd-kicker">자모 6개로 숨은 단어를 맞혀 보세요</div>
         <div class="result-name wd-result-name" id="wd-result">남은 기회 6번</div>
@@ -2807,7 +2801,7 @@
       <div class="wd-stats" id="wd-stats">승 0 · 패 0 · 연승 0 · 최고 연승 0</div>
     </div>
 
-    <button class="ghost-btn" id="wd-new" type="button">🔄 무작위 새 문제</button>
+    <button class="ghost-btn" id="wd-new" type="button">🔄 새 문제</button>
 
     <div class="card wd-kb-card">
       <div class="wd-kb" id="wd-keyboard" role="group" aria-label="두벌식 자모 키보드"></div>
@@ -9108,10 +9102,9 @@
   }
   function wdCur() {
     if (!wd) return null;
-    return wd.mode === 'random' ? wd.random : wd.daily;
+    return wd.random;
   }
   function wdSaveState() {
-    try { localStorage.setItem(WD_KEYS.daily, JSON.stringify(wd.daily)); } catch (e) {}
     if (wd.random) { try { sessionStorage.setItem(WD_KEYS.random, JSON.stringify(wd.random)); } catch (e) {} }
   }
   function wdUpdateStats(won) {
@@ -9212,14 +9205,6 @@
     h += '<div class="wd-kb-row"><button class="wd-key enter" type="button" data-wd-key="enter">입력</button></div>';
     return h;
   }
-  function wdSyncModeTabs() {
-    const tabs = document.querySelectorAll('[data-wd-mode]');
-    for (let i = 0; i < tabs.length; i++) {
-      const on = tabs[i].dataset.wdMode === (wdLang === 'en' ? wdEn.mode : wd.mode);
-      if (tabs[i].classList) tabs[i].classList.toggle('active', on);
-      tabs[i].setAttribute('aria-selected', on ? 'true' : 'false');
-    }
-  }
   function wdRender() {
     const st = wdCur();
     if (!st) return;
@@ -9269,7 +9254,6 @@
       if (kickEl) kickEl.textContent = wd.kicker || ('자모 ' + WD_LEN + '개로 숨은 단어를 맞혀 보세요');
       if (resEl) resEl.textContent = '남은 기회 ' + (WD_TRIES - st.guesses.length) + '번';
     }
-    wdSyncModeTabs();
   }
   function wdNewRandom() {
     const prev = wdCur();
@@ -9281,20 +9265,9 @@
     wd.random = { word: w.word, jamo: w.jamo.slice(), guesses: [], done: false, won: false };
     wd.mode = 'random';
     wd.input = [];
-    wd.kicker = '새 무작위 문제가 나왔어요';
+    wd.kicker = '새 문제가 나왔어요';
     wd.shifting = false;
-    try { sessionStorage.setItem('mr_wordle_mode', 'random'); } catch (e) {}
     wdSaveState();
-    wdRender();
-  }
-  function wdSetMode(mode) {
-    if (mode !== 'daily' && mode !== 'random') return;
-    if (mode === 'random' && (!wd.random || wd.random.done)) { wdNewRandom(); return; }
-    wd.mode = mode;
-    wd.input = [];
-    wd.kicker = '';
-    wd.shifting = false;
-    try { sessionStorage.setItem('mr_wordle_mode', mode); } catch (e) {}
     wdRender();
   }
   function wdOnKeyEl(el) {
@@ -9393,10 +9366,9 @@
   }
   function wdEnCur() {
     if (!wdEn) return null;
-    return wdEn.mode === 'random' ? wdEn.random : wdEn.daily;
+    return wdEn.random;
   }
   function wdEnSaveState() {
-    try { localStorage.setItem(WD_EN_KEYS.daily, JSON.stringify(wdEn.daily)); } catch (e) {}
     if (wdEn.random) { try { sessionStorage.setItem(WD_EN_KEYS.random, JSON.stringify(wdEn.random)); } catch (e) {} }
   }
   function wdEnUpdateStats(won) {
@@ -9536,7 +9508,6 @@
       if (kickEl) kickEl.textContent = wdEn.kicker || '알파벳 5글자로 숨은 영어 단어를 맞혀 보세요';
       if (resEl) resEl.textContent = '남은 기회 ' + (WD_EN_TRIES - st.guesses.length) + '번';
     }
-    wdSyncModeTabs();
   }
   function wdEnNewRandom() {
     const prev = wdEnCur();
@@ -9548,18 +9519,8 @@
     wdEn.random = { word: w, guesses: [], done: false, won: false };
     wdEn.mode = 'random';
     wdEn.input = [];
-    wdEn.kicker = '새 무작위 문제가 나왔어요';
-    try { sessionStorage.setItem(WD_EN_KEYS.mode, 'random'); } catch (e) {}
+    wdEn.kicker = '새 문제가 나왔어요';
     wdEnSaveState();
-    wdEnRender();
-  }
-  function wdEnSetMode(mode) {
-    if (mode !== 'daily' && mode !== 'random') return;
-    if (mode === 'random' && (!wdEn.random || wdEn.random.done)) { wdEnNewRandom(); return; }
-    wdEn.mode = mode;
-    wdEn.input = [];
-    wdEn.kicker = '';
-    try { sessionStorage.setItem(WD_EN_KEYS.mode, mode); } catch (e) {}
     wdEnRender();
   }
   function wdEnOnKeyEl(el) {
@@ -9585,9 +9546,6 @@
     wdSyncLangTabs();
     wdRenderActive();
   }
-  function wdSetModeActive(mode) {
-    if (wdLang === 'en') wdEnSetMode(mode); else wdSetMode(mode);
-  }
   function wdNewRandomActive() {
     if (wdLang === 'en') wdEnNewRandom(); else wdNewRandom();
   }
@@ -9596,30 +9554,24 @@
   }
 
   function wdInit() {
-    let mode = 'daily';
-    try { if (sessionStorage.getItem('mr_wordle_mode') === 'random') mode = 'random'; } catch (e) {}
-    let enMode = 'daily';
-    try { if (sessionStorage.getItem(WD_EN_KEYS.mode) === 'random') enMode = 'random'; } catch (e) {}
     try { if (localStorage.getItem(WD_EN_KEYS.lang) === 'en') wdLang = 'en'; } catch (e) {}
     wd = {
-      mode: mode,
-      daily: wdLoadDaily(),
+      mode: 'random',
       random: wdLoadRandom(),
       stats: wdLoadStats(),
       input: [], shifting: false, kicker: ''
     };
-    if (wd.mode === 'random' && !wd.random) {
+    if (!wd.random) {
       const w = WD_WORDS[Math.floor(Math.random() * WD_WORDS.length)];
       wd.random = { word: w.word, jamo: w.jamo.slice(), guesses: [], done: false, won: false };
     }
     wdEn = {
-      mode: enMode,
-      daily: wdEnLoadDaily(),
+      mode: 'random',
       random: wdEnLoadRandom(),
       stats: wdEnLoadStats(),
       input: [], kicker: ''
     };
-    if (wdEn.mode === 'random' && !wdEn.random) {
+    if (!wdEn.random) {
       const w = WD_EN_WORDS[Math.floor(Math.random() * WD_EN_WORDS.length)];
       wdEn.random = { word: w, guesses: [], done: false, won: false };
     }
@@ -9635,12 +9587,6 @@
       });
       const newBtn = $('wd-new');
       if (newBtn) newBtn.addEventListener('click', wdNewRandomActive);
-      const modeTabs = document.querySelectorAll('[data-wd-mode]');
-      for (let i = 0; i < modeTabs.length; i++) {
-        (function (btn) {
-          btn.addEventListener('click', function () { wdSetModeActive(btn.dataset.wdMode); });
-        })(modeTabs[i]);
-      }
       const langTabs = document.querySelectorAll('[data-wd-lang]');
       for (let i = 0; i < langTabs.length; i++) {
         (function (btn) {
