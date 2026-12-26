@@ -424,6 +424,28 @@
   }
   .tutor-card { gap: 10px; }
 
+  /* ---------- 자료 첨부 칩 · 원문 미디어 줄 ---------- */
+  .file-chip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .file-chip {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 4px 4px 12px;
+    border-radius: 999px; background: var(--purple-soft); border: 1px solid var(--purple-line);
+    color: var(--text); font-size: 13px; max-width: 100%; min-width: 0;
+  }
+  .file-chip-name { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+  .file-chip-size { color: var(--quiet); font-family: var(--mono); font-size: 12px; white-space: nowrap; }
+  .file-chip-x {
+    appearance: none; border: 0; background: transparent; color: var(--quiet);
+    min-width: 44px; min-height: 44px; border-radius: 999px; font-size: 16px; line-height: 1;
+  }
+  .file-chip-x:active { transform: scale(.95); }
+  .raw-media {
+    display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: baseline;
+    font-size: 13px; color: var(--quiet); line-height: 1.55;
+    background: var(--fill); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px;
+  }
+  .raw-media b { color: var(--text); font-weight: 700; }
+  .raw-media .mono { color: var(--purple); overflow-wrap: anywhere; }
+
   /* ---------- 토스트 ---------- */
   .toast {
     position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom));
@@ -576,10 +598,15 @@
           <label class="field-label" for="matContent">내용</label>
           <textarea id="matContent" class="input textarea" rows="8" placeholder="강의 원문·메모·녹취 텍스트를 붙여넣으세요."></textarea>
         </div>
-        <div class="file-row">
-          <label class="btn file-btn" for="matFile">.txt / .md 파일 불러오기</label>
-          <input id="matFile" class="file-input" type="file" accept=".txt,.md,text/plain">
+        <div class="field">
+          <label class="field-label" for="matYoutube">유튜브 강의 링크 (선택)</label>
+          <input id="matYoutube" class="input" type="url" inputmode="url" placeholder="youtu.be/... 또는 youtube.com/watch?v=..." autocomplete="off" maxlength="300">
         </div>
+        <div class="file-row">
+          <label class="btn file-btn" for="matFile">.txt / .md / .pdf 파일 불러오기</label>
+          <input id="matFile" class="file-input" type="file" accept=".txt,.md,.pdf,text/plain,application/pdf">
+        </div>
+        <div id="matPdfRow" class="file-chip-row" hidden></div>
         <p id="matError" class="form-err" hidden></p>
         <p id="matStatus" class="save-ok" hidden></p>
         <div class="mat-actions">
@@ -589,7 +616,7 @@
         <div id="aiPanel" class="ai-panel" hidden>
           <p class="ai-guide">먼저 <b>브라우저에 바로 저장</b>을 눌러 자료를 앱에 저장해 두세요. 저장한 자료를 바탕으로 AI 챗봇에 요약·마인드맵·암기 체크·플래시카드·퀴즈 정리를 요청할 수 있어요.</p>
           <p id="aiSavedLine" class="ai-saved" hidden></p>
-          <button type="button" class="btn prompt-btn wide" data-copy="AI 스터디 노트 앱의 자료 탭에 새 강의 메모를 저장해 뒀어. 읽어서 요약·마인드맵·암기 체크·플래시카드·퀴즈로 정리해 줘.">요약·퀴즈 프롬프트 클립보드 복사</button>
+          <button type="button" class="btn prompt-btn wide" data-copy="AI 스터디 노트 앱의 자료 탭에 새 강의 메모를 저장해 뒀어. 읽어서 요약·마인드맵·암기 체크·플래시카드·퀴즈로 정리해 줘." data-copy-youtube="1">요약·퀴즈 프롬프트 클립보드 복사</button>
         </div>
       </div>
 
@@ -1028,6 +1055,8 @@ var BUILTIN_NOTES = [
   }
 ];
 
+var PDF_GUIDE = 'PDF는 PC 브라우저에서 ChatGPT·제미나이·Gemini Notebook에 직접 첨부해 프롬프트와 함께 붙여넣어 주세요.';
+
 var TAB_IDS = ['notes', 'cards', 'quiz', 'materials'];
 var TAB_ELS = { notes: 'tabNotes', cards: 'tabCards', quiz: 'tabQuiz', materials: 'tabMaterials' };
 var VIEW_ELS = { notes: 'viewNotes', cards: 'viewCards', quiz: 'viewQuiz', materials: 'viewMaterials' };
@@ -1133,6 +1162,9 @@ function normalizeNote(raw, idx) {
     mindmap: normNodes(Array.isArray(raw.mindmap) ? raw.mindmap : []),
     checks: checks,
     raw: typeof raw.raw === 'string' ? raw.raw : '',
+    youtubeUrl: String(raw.youtubeUrl || raw.youtube || ''),
+    pdfName: String(raw.pdfName || ''),
+    pdfSize: Number(raw.pdfSize) || 0,
     added: true
   };
 }
@@ -1325,6 +1357,9 @@ var state = {
   matTag: '',
   matTitle: '',
   matContent: '',
+  matYoutube: '',
+  matPdfName: '',
+  matPdfSize: 0,
   matErr: '',
   matMsg: '',
   aiPanel: false,
@@ -1341,6 +1376,18 @@ function toast(msg) {
   el.classList.add('show');
   if (toastTimer !== null) clearTimeout(toastTimer);
   toastTimer = setTimeout(function () { el.classList.remove('show'); toastTimer = null; }, 1800);
+}
+function fmtBytes(n) {
+  n = Number(n) || 0;
+  if (n <= 0) return '';
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) { var kb = n / 1024; return (kb >= 10 ? Math.round(kb) : Math.round(kb * 10) / 10) + ' KB'; }
+  var mb = n / 1048576;
+  return (Math.round(mb * 10) / 10) + ' MB';
+}
+function pdfLabel(name, size) {
+  var sz = fmtBytes(size);
+  return String(name || 'PDF 파일') + (sz ? ' · ' + sz : '');
 }
 function fmtTime(sec) {
   sec = Math.max(0, Math.floor(sec || 0));
@@ -1394,7 +1441,7 @@ function show(el, on) { if (el) el.hidden = !on; }
 
 /* ================= 노트 탭 ================= */
 function noteHaystack(n) {
-  var parts = [n.subject, n.tag, n.title, n.summary];
+  var parts = [n.subject, n.tag, n.title, n.summary, n.youtubeUrl || '', n.pdfName || ''];
   var i;
   for (i = 0; i < (n.points || []).length; i++) parts.push(n.points[i]);
   for (i = 0; i < (n.formulas || []).length; i++) parts.push(n.formulas[i].label || '', n.formulas[i].text || '');
@@ -1606,9 +1653,17 @@ function checksHtml(n) {
   return h + '</div>';
 }
 function rawHtml(n) {
-  return '<p class="field-hint">강의 원문·메모·녹취를 붙여넣고 저장하면 이 노트에 남아요. 수정한 내용은 ‘원문 메모 저장’을 눌러야 반영돼요.</p>'
-    + '<textarea id="rawEditor" class="input textarea raw-editor" rows="10" placeholder="강의 원문이나 메모를 붙여넣으세요.">' + esc(getRaw(n)) + '</textarea>'
-    + '<div class="raw-foot"><button type="button" class="btn primary" data-act="raw-save">원문 메모 저장</button><span id="rawMsg" class="save-msg">' + esc(state.rawMsg || '') + '</span></div>';
+  var h = '<p class="field-hint">강의 원문·메모·녹취를 붙여넣고 저장하면 이 노트에 남아요. 수정한 내용은 ‘원문 메모 저장’을 눌러야 반영돼요.</p>';
+  if (n.youtubeUrl) {
+    h += '<p class="raw-media" id="rawYoutube"><b>유튜브 강의 링크</b><span class="mono">' + esc(n.youtubeUrl) + '</span></p>';
+  }
+  if (n.pdfName) {
+    h += '<p class="raw-media" id="rawPdf"><b>PDF 파일</b><span class="file-chip-size">' + esc(pdfLabel(n.pdfName, n.pdfSize)) + '</span></p>';
+    h += '<p class="field-hint pdf-guide">' + esc(PDF_GUIDE) + '</p>';
+  }
+  h += '<textarea id="rawEditor" class="input textarea raw-editor" rows="10" placeholder="강의 원문이나 메모를 붙여넣으세요.">' + esc(getRaw(n)) + '</textarea>';
+  h += '<div class="raw-foot"><button type="button" class="btn primary" data-act="raw-save">원문 메모 저장</button><span id="rawMsg" class="save-msg">' + esc(state.rawMsg || '') + '</span></div>';
+  return h;
 }
 function renderNoteActionButtons(n) {
   var top = $('noteActionTop'), del = $('noteDeleteArea');
@@ -2339,6 +2394,7 @@ function renderMaterialsView() {
   el = $('matTag'); if (el && el.value !== state.matTag) el.value = state.matTag;
   el = $('matTitle'); if (el && el.value !== state.matTitle) el.value = state.matTitle;
   el = $('matContent'); if (el && el.value !== state.matContent) el.value = state.matContent;
+  el = $('matYoutube'); if (el && el.value !== state.matYoutube) el.value = state.matYoutube;
   renderMatFeedback();
 }
 function renderMatFeedback() {
@@ -2350,15 +2406,41 @@ function renderMatFeedback() {
   if (panel) panel.hidden = !state.aiPanel;
   var saved = $('aiSavedLine');
   if (saved) { saved.textContent = state.aiSavedText || ''; saved.hidden = !state.aiSavedText; }
+  var pdfRow = $('matPdfRow');
+  if (pdfRow) {
+    if (state.matPdfName) {
+      pdfRow.innerHTML = '<span class="file-chip"><span class="file-chip-name">PDF · ' + esc(state.matPdfName) + '</span>'
+        + (fmtBytes(state.matPdfSize) ? '<span class="file-chip-size">' + esc(fmtBytes(state.matPdfSize)) + '</span>' : '')
+        + '<button type="button" class="file-chip-x" data-act="mat-pdf-clear" aria-label="PDF 파일 빼기">×</button></span>';
+      pdfRow.hidden = false;
+    } else {
+      pdfRow.innerHTML = '';
+      pdfRow.hidden = true;
+    }
+  }
+}
+function saveMatDraft() {
+  ssSet('asn_s_draft', JSON.stringify({
+    subject: state.matSubject, tag: state.matTag, title: state.matTitle, content: state.matContent,
+    youtubeUrl: state.matYoutube, pdfName: state.matPdfName, pdfSize: state.matPdfSize
+  }));
 }
 function syncMatDraft() {
-  var t = $('matTitle'), g = $('matTag'), c = $('matContent'), s = $('matSubject');
+  var t = $('matTitle'), g = $('matTag'), c = $('matContent'), s = $('matSubject'), y = $('matYoutube');
   state.matTitle = t ? String(t.value || '') : state.matTitle;
   state.matTag = g ? String(g.value || '') : state.matTag;
   state.matContent = c ? String(c.value || '') : state.matContent;
+  state.matYoutube = y ? String(y.value || '') : state.matYoutube;
   if (s && s.value) state.matSubject = String(s.value);
-  ssSet('asn_s_draft', JSON.stringify({ subject: state.matSubject, tag: state.matTag, title: state.matTitle, content: state.matContent }));
+  saveMatDraft();
   if (state.matErr) { state.matErr = ''; renderMatFeedback(); }
+}
+function syncMatFieldsFromDom() {
+  var t = $('matTitle'), g = $('matTag'), c = $('matContent'), y = $('matYoutube');
+  if (t) state.matTitle = String(t.value || '');
+  if (g) state.matTag = String(g.value || '');
+  if (c) state.matContent = String(c.value || '');
+  if (y) state.matYoutube = String(y.value || '');
 }
 function latestSaved() {
   var o = parseJsonObj(lsGet('asn_raw_latest'));
@@ -2371,31 +2453,38 @@ function newNoteId() {
   return id;
 }
 function saveMaterial() {
-  var titleEl = $('matTitle'), contentEl = $('matContent'), tagEl = $('matTag'), subjEl = $('matSubject');
+  var titleEl = $('matTitle'), contentEl = $('matContent'), tagEl = $('matTag'), subjEl = $('matSubject'), ytEl = $('matYoutube');
   var title = String((titleEl && titleEl.value) || '').trim();
   var content = String((contentEl && contentEl.value) || '').trim();
   var tag = String((tagEl && tagEl.value) || '').trim();
+  var youtubeUrl = String((ytEl && ytEl.value) || state.matYoutube || '').trim();
+  var pdfName = state.matPdfName || '';
+  var pdfSize = pdfName ? (Number(state.matPdfSize) || 0) : 0;
   var subject = String((subjEl && subjEl.value) || state.matSubject || getSubjects()[0] || '일반과목').trim() || '일반과목';
   if (!title) { state.matErr = '제목을 입력해 주세요.'; state.matMsg = ''; renderMatFeedback(); return false; }
-  if (!content) { state.matErr = '내용을 붙여넣거나 .txt / .md 파일을 불러와 주세요.'; state.matMsg = ''; renderMatFeedback(); return false; }
+  if (!content && !pdfName) { state.matErr = '내용을 붙여넣거나 .txt / .md / .pdf 파일을 불러와 주세요.'; state.matMsg = ''; renderMatFeedback(); return false; }
   var id = newNoteId();
   var nowIso = new Date().toISOString();
-  var note = { id: id, subject: subject, tag: tag, title: title, summary: '', points: [], formulas: [], mindmap: [], checks: [], raw: '', createdAt: nowIso, added: true };
+  var note = { id: id, subject: subject, tag: tag, title: title, summary: '', points: [], formulas: [], mindmap: [], checks: [], raw: '', youtubeUrl: youtubeUrl, pdfName: pdfName, pdfSize: pdfSize, createdAt: nowIso, added: true };
   var notes = readJsonArray('asn_notes');
   notes.push(note);
   lsSet('asn_notes', JSON.stringify(notes));
   lsSet('asn_raw_' + id, content);
-  var latest = { id: id, title: title, subject: subject, tag: tag, raw: content, savedAt: nowIso, chars: content.length };
+  var latest = { id: id, title: title, subject: subject, tag: tag, raw: content, youtubeUrl: youtubeUrl, pdfName: pdfName, pdfSize: pdfSize, savedAt: nowIso, chars: content.length };
   lsSet('asn_raw_latest', JSON.stringify(latest));
-  state.matTitle = ''; state.matContent = ''; state.matTag = '';
+  state.matTitle = ''; state.matContent = ''; state.matTag = ''; state.matYoutube = '';
+  state.matPdfName = ''; state.matPdfSize = 0;
   state.matErr = ''; state.aiPanel = false; state.aiSavedText = '';
   state.matSubject = subject;
   if (titleEl) titleEl.value = '';
   if (contentEl) contentEl.value = '';
   if (tagEl) tagEl.value = '';
+  if (ytEl) ytEl.value = '';
   var fileEl = $('matFile');
   if (fileEl) { try { fileEl.value = ''; } catch (e) {} }
-  state.matMsg = '저장됐어요 — 노트 탭에서 「' + title + '」을 열면 원문 메모를 바로 볼 수 있어요.';
+  state.matMsg = '저장됐어요 — 노트 탭에서 「' + title + '」을 열면 원문 메모를 바로 볼 수 있어요.'
+    + (pdfName ? ' PDF 파일명(' + pdfName + ')도 함께 저장했어요.' : '')
+    + (youtubeUrl ? ' 유튜브 링크도 함께 저장했어요.' : '');
   ssDel('asn_s_draft');
   renderMaterialsView();
   renderHeadMeta();
@@ -2405,23 +2494,53 @@ function saveMaterial() {
 function applyMaterialFileText(name, text) {
   text = String(text === null || text === undefined ? '' : text);
   var t = $('matTitle'), c = $('matContent');
+  syncMatFieldsFromDom();
   if (c) c.value = text;
   state.matContent = text;
   var base = String(name || '').replace(/\.[^.]+$/, '').trim();
   if (t && !String(t.value || '').trim() && base) { t.value = base; state.matTitle = base; }
   state.matErr = '';
-  if (state.matTag !== (($('matTag') && $('matTag').value) || '')) state.matTag = String(($('matTag') && $('matTag').value) || '');
   if (t && state.matTitle !== String(t.value || '')) state.matTitle = String(t.value || '');
   if (c) state.matContent = String(c.value || text);
-  ssSet('asn_s_draft', JSON.stringify({ subject: state.matSubject, tag: state.matTag, title: state.matTitle, content: state.matContent }));
+  saveMatDraft();
   state.matMsg = '파일을 불러왔어요 (' + text.length + '자). 제목·과목을 확인하고 저장해 주세요.';
   renderMatFeedback();
   toast('파일을 불러왔어요');
+}
+function applyMaterialPdf(name, size) {
+  syncMatFieldsFromDom();
+  var clean = String(name || 'PDF 파일').replace(/\s+/g, ' ').trim() || 'PDF 파일';
+  state.matPdfName = clean;
+  state.matPdfSize = Number(size) || 0;
+  state.matErr = '';
+  var base = clean.replace(/\.pdf$/i, '').trim();
+  var t = $('matTitle');
+  if (t && !String(t.value || '').trim() && base) { t.value = base; state.matTitle = base; }
+  saveMatDraft();
+  state.matMsg = PDF_GUIDE;
+  renderMatFeedback();
+  toast('PDF 파일명을 저장했어요');
+}
+function clearMaterialPdf() {
+  syncMatFieldsFromDom();
+  state.matPdfName = '';
+  state.matPdfSize = 0;
+  var f = $('matFile'); if (f) { try { f.value = ''; } catch (e) {} }
+  saveMatDraft();
+  state.matMsg = '';
+  renderMatFeedback();
+  toast('PDF 파일을 뺐어요');
 }
 function onMaterialFileChange(e) {
   var input = (e && e.target) || $('matFile');
   var file = input && input.files && input.files[0];
   if (!file) return;
+  var fname = String(file.name || '');
+  var isPdf = (file.type === 'application/pdf') || /\.pdf$/i.test(fname);
+  if (isPdf) {
+    applyMaterialPdf(fname || 'PDF 파일', file.size || 0);
+    return;
+  }
   if (typeof FileReader === 'undefined') return;
   try {
     var reader = new FileReader();
@@ -2523,6 +2642,7 @@ function handleAction(act, arg) {
 
     case 'mat-save': saveMaterial(); break;
     case 'mat-ai-ask': askAI(); break;
+    case 'mat-pdf-clear': clearMaterialPdf(); break;
   }
 }
 
@@ -2568,7 +2688,7 @@ function bindEvents() {
   });
   var si = $('subjectNameInput');
   if (si) si.addEventListener('input', function () { state.subjectDraft = String(si.value || ''); });
-  var matFields = ['matTitle', 'matTag', 'matContent'];
+  var matFields = ['matTitle', 'matTag', 'matContent', 'matYoutube'];
   for (var i = 0; i < matFields.length; i++) {
     (function (id) {
       var el = $(id);
@@ -2592,6 +2712,9 @@ function init() {
     state.matTag = String(draft.tag || '');
     state.matTitle = String(draft.title || '');
     state.matContent = String(draft.content || '');
+    state.matYoutube = String(draft.youtubeUrl || '');
+    state.matPdfName = String(draft.pdfName || '');
+    state.matPdfSize = Number(draft.pdfSize) || 0;
   }
   var savedOpen = ssGet('asn_s_open');
   if (savedOpen && noteById(savedOpen)) { state.openNoteId = savedOpen; state.noteSub = 'summary'; }
@@ -2600,6 +2723,7 @@ function init() {
   var mt = $('matTitle'); if (mt && state.matTitle) mt.value = state.matTitle;
   var mg = $('matTag'); if (mg && state.matTag) mg.value = state.matTag;
   var mc = $('matContent'); if (mc && state.matContent) mc.value = state.matContent;
+  var my = $('matYoutube'); if (my && state.matYoutube) my.value = state.matYoutube;
 
   bindEvents();
   setTab(state.tab);
@@ -2642,8 +2766,23 @@ if (typeof document !== 'undefined') {
       btn.classList.remove('copied');
     }, 1800);
   }
+  function buildCopyText(btn) {
+    var base = btn.getAttribute('data-copy') || '';
+    if (btn.getAttribute('data-copy-youtube') === null) return base;
+    var url = '';
+    var inp = document.getElementById('matYoutube');
+    if (inp && inp.value && inp.value.trim()) url = inp.value.trim();
+    if (!url) {
+      try {
+        var latest = JSON.parse(localStorage.getItem('asn_raw_latest') || 'null');
+        if (latest && latest.youtubeUrl) url = String(latest.youtubeUrl).trim();
+      } catch (e) {}
+    }
+    if (!url) return base;
+    return base + ' 유튜브 강의 링크는 ' + url + ' 야. 같이 참고해 줘.';
+  }
   function doCopy(btn) {
-    var text = btn.getAttribute('data-copy') || '';
+    var text = buildCopyText(btn);
     var ok = function () { flash(btn, '복사됐어요'); };
     var fail = function () { flash(btn, '복사 실패 — 다시 눌러 주세요'); };
     if (navigator.clipboard && navigator.clipboard.writeText) {
