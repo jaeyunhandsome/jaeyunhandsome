@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>verify · AI 스터디 노트 (320/360/390)</title>
+<style>
+  body { margin: 0; padding: 12px; background: #2a2d33; color: #e6e9ee; font-family: system-ui, sans-serif; }
+  h1 { font-size: 14px; margin: 0 0 8px; font-weight: 600; }
+  .row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+  .col { display: flex; flex-direction: column; gap: 4px; }
+  .lbl { font-size: 12px; color: #9aa4b2; }
+  iframe { border: 1px solid #555; background: #090c10; }
+  pre { margin-top: 10px; font-size: 11px; white-space: pre-wrap; word-break: break-all; background: #16181c; padding: 8px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>AI 스터디 노트 반응형 검증 (320 / 360 / 390 px)</h1>
+<div class="row" id="row">
+  <div class="col"><span class="lbl">320 px</span><iframe id="f320" width="320" height="760" src="study-note/?fw=320"></iframe></div>
+  <div class="col"><span class="lbl">360 px</span><iframe id="f360" width="360" height="760" src="study-note/?fw=360"></iframe></div>
+  <div class="col"><span class="lbl">390 px</span><iframe id="f390" width="390" height="760" src="study-note/?fw=390"></iframe></div>
+</div>
+<pre id="out">measuring…</pre>
+<script>
+(function () {
+  var results = [];
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function measure(d, win) {
+    var over = [];
+    var els = d.querySelectorAll('body *');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0 && (r.right > win.innerWidth + 1 || r.left < -1)) {
+        over.push(el.tagName + '.' + String(el.className || '').slice(0, 26) + ':' + Math.round(r.left) + '-' + Math.round(r.right));
+      }
+    }
+    return {
+      scrollW: d.documentElement.scrollWidth,
+      clientW: d.documentElement.clientWidth,
+      overCount: over.length,
+      over: over.slice(0, 5)
+    };
+  }
+  async function runIframe(frame, w) {
+    var win = frame.contentWindow;
+    var d = frame.contentDocument;
+    var res = { w: w, innerW: win.innerWidth, steps: [] };
+    async function step(name) {
+      await wait(90);
+      var m = measure(d, win);
+      m.step = name;
+      res.steps.push(m);
+    }
+    d.getElementById('tabNotes').click(); await step('notes-list');
+    var first = d.querySelector('.note-card');
+    if (first) first.click();
+    await step('note-detail-summary');
+    var subs = d.querySelectorAll('#noteSubChips .chip');
+    for (var i = 0; i < subs.length; i++) {
+      d.querySelectorAll('#noteSubChips .chip')[i].click();
+      await step('note-sub-' + (i + 1));
+    }
+    d.getElementById('tabCards').click(); await step('cards');
+    d.getElementById('tabQuiz').click(); await step('quiz-practice');
+    var examBtn = d.querySelector('#quizModes [data-arg="exam"]');
+    if (examBtn) examBtn.click();
+    await step('quiz-exam-setup');
+    d.getElementById('tabMaterials').click(); await step('materials');
+    var ai = d.querySelector('[data-act="mat-ai-ask"]');
+    if (ai) ai.click();
+    await step('materials-ai-panel');
+    d.getElementById('tabNotes').click();
+    await wait(60);
+    var body = d.querySelector('.note-card');
+    if (body) { var b = body.getBoundingClientRect(); while (b && b.top < 0) break; }
+    await wait(300);
+    return res;
+  }
+  async function main() {
+    var frames = [['f320', 320], ['f360', 360], ['f390', 390]];
+    for (var i = 0; i < frames.length; i++) {
+      var f = document.getElementById(frames[i][0]);
+      if (!f.contentDocument || f.contentDocument.readyState !== 'complete' || !f.contentDocument.getElementById('tabNotes')) {
+        await new Promise(function (resolve) { f.addEventListener('load', function () { setTimeout(resolve, 400); }, { once: true }); });
+      }
+      await wait(300);
+      try { results.push(await runIframe(f, frames[i][1])); }
+      catch (e) { results.push({ w: frames[i][1], error: String(e) }); }
+    }
+    var bad = [];
+    results.forEach(function (r) { (r.steps || []).forEach(function (s) { if (s.overCount > 0 || s.scrollW > s.clientW) bad.push(r.w + ':' + s.step); }); });
+    var summary = { bad: bad, results: results };
+    document.getElementById('out').textContent = JSON.stringify(summary);
+    window.__verifyDone = true;
+  }
+  main();
+})();
+</script>
+</body>
+</html>
