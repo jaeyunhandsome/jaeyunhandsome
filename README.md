@@ -7,16 +7,17 @@
 - 배포: GitHub Pages (`main` / `gh-pages` 브랜치, `.nojekyll` 포함 · Pages는 `gh-pages` 루트에서 서빙)
 - 화면: 다크 차콜 `#090c10` + 보라 `#a78bfa` 플랫 미니멀 (다크 전용, 그라디언트·글로우 없음)
 - 허브 `index.html`에는 **대표 웹 앱 3개**와 **미니앱 웹 모음 6개**, 분류 필터(`전체 · 웹 앱 · 공부 · 생활 · 게임 · 취미`)가 들어 있습니다.
+- PWA 설치 지원: `manifest.webmanifest` · `sw.js`(`jaeyunhub-v1`, network-first) · 플랫 아이콘 5종(`icon.svg` · `favicon-32.png` · `apple-touch-icon.png` · `icon-192.png` · `icon-512.png`). 설치하면 standalone 창으로 열리고, 서비스워커 범위는 `/jaeyunhandsome/` 안으로만 한정됩니다(다른 사이트 경로 · 외부 출처는 가로채지 않음).
 
 ## 🚀 대표 웹 앱 (독립 사이트)
 
 | 사이트 | 주소 | 내용 |
 |---|---|---|
-| **JaeyunStudy** | https://jaeyunhandsome.github.io/jaeyunstudy/ | AI 학습 노트 — 카드 SM-2 간격 반복 복습, ⚡ 스키밍, 🎯 빠른 진단 테스트, 오른쪽 스터디 패널(뽀모도로 · 백색소음 · 플리), Firebase 실시간 동기화 |
-| **JaeyunAI** | https://jaeyunhandsome.github.io/jaeyunai/ | 멀티모델 AI 비교 허브 — ChatGPT(OpenAI) · Gemini · Claude · OpenRouter 비교, ✨ 최선의 답변으로 합치기(합성 · 심사), PDF 첨부, 무료/유료 모델 분리, 남은 한도 표시, Firebase 실시간 동기화 |
-| **JaeyunWorkout** | https://jaeyunhandsome.github.io/jaeyunworkout/ | 홈트 플랜 — 72종 운동, 덤벨 · 치닝디핑 · 악력기, 유튜브 자세 직링크, Firebase 실시간 동기화 |
+| **JaeyunStudy** | https://jaeyunhandsome.github.io/jaeyunstudy/ | AI 학습 노트 — 카드 SM-2 간격 반복 복습, ⚡ 스키밍, 🎯 빠른 진단 테스트, 오답노트, 통합 검색, 시험 역산 플랜, 오른쪽 스터디 패널(뽀모도로 · 백색소음 · 플리), Firebase 실시간 동기화 |
+| **JaeyunAI** | https://jaeyunhandsome.github.io/jaeyunai/ | 멀티모델 AI 비교 허브 — ChatGPT(OpenAI) · Gemini · Claude · OpenRouter 비교, ✨ 최선의 답변으로 합치기(합성 · 심사), 블라인드 투표 · 모델 전적, 프롬프트 라이브러리, 실제 토큰 · 비용 표시, PDF 첨부, 무료/유료 모델 분리, 남은 한도 표시, Firebase 실시간 동기화 |
+| **JaeyunWorkout** | https://jaeyunhandsome.github.io/jaeyunworkout/ | 홈트 플랜 — 72종 운동(맨몸 · 덤벨 · 치닝디핑 · 악력기), 점진적 과부하 추천 · RPE, 슈퍼세트, AI 코치, 월간 캘린더 · 체중 기록, 유튜브 자세 직링크, Firebase 실시간 동기화 |
 
-세 사이트는 각각 별도 저장소(`jaeyunhandsome/jaeyunstudy` · `jaeyunhandsome/jaeyunai` · `jaeyunhandsome/jaeyunworkout`)에서 배포됩니다.
+세 사이트는 각각 별도 저장소(`jaeyunhandsome/jaeyunstudy` · `jaeyunhandsome/jaeyunai` · `jaeyunhandsome/jaeyunworkout`)에서 배포됩니다. (2026-12-28 기준 캐시 버전: JaeyunStudy `v24` · JaeyunAI `v17` · JaeyunWorkout `v18`)
 
 ## 📦 미니앱 웹 모음 (허브 내 공개 사본)
 
@@ -60,6 +61,13 @@
 │   └── posters/              # 포스터 이미지 499장
 ├── minigame/index.html       # 미니게임 10모드
 ├── routine/index.html        # 루틴 · 스터디 (허브에서 내림 · 기록 보관용)
+├── manifest.webmanifest      # PWA 매니페스트 (JaeyunHub · standalone · #090c10)
+├── sw.js                     # PWA 서비스워커 (jaeyunhub-v1 · network-first · /jaeyunhandsome/ 범위)
+├── icon.svg                  # 2×2 그리드 로고 (플랫 #090c10 + #a78bfa)
+├── favicon-32.png            # 파비콘 32×32
+├── apple-touch-icon.png      # 애플 터치 아이콘 180×180
+├── icon-192.png              # PWA 아이콘 192×192
+├── icon-512.png              # PWA 아이콘 512×512
 ├── .nojekyll
 └── README.md
 ```

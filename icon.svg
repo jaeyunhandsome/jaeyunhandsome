@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="JaeyunHub">
+  <rect width="512" height="512" fill="#090c10"/>
+  <g fill="none" stroke="#a78bfa" stroke-width="24">
+    <rect x="128" y="128" width="104" height="104" rx="28"/>
+    <rect x="128" y="280" width="104" height="104" rx="28"/>
+    <rect x="280" y="280" width="104" height="104" rx="28"/>
+  </g>
+  <rect x="280" y="128" width="104" height="104" rx="28" fill="#a78bfa"/>
+</svg>
