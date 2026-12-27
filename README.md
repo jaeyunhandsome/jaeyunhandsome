@@ -12,9 +12,9 @@
 
 | 사이트 | 주소 | 내용 |
 |---|---|---|
-| **JaeyunStudy** | https://jaeyunhandsome.github.io/jaeyunstudy/ | AI 학습 노트 — 카드 SM-2 간격 반복 복습, ⚡ 스키밍, 🎯 빠른 진단 테스트, 오른쪽 ⏱ 스터디 패널(뽀모도로 · 백색소음 · 플리), Firebase 실시간 동기화 |
+| **JaeyunStudy** | https://jaeyunhandsome.github.io/jaeyunstudy/ | AI 학습 노트 — 카드 SM-2 간격 반복 복습, ⚡ 스키밍, 🎯 빠른 진단 테스트, 오른쪽 스터디 패널(뽀모도로 · 백색소음 · 플리), Firebase 실시간 동기화 |
 | **JaeyunAI** | https://jaeyunhandsome.github.io/jaeyunai/ | 멀티모델 AI 비교 허브 — ChatGPT(OpenAI) · Gemini · Claude · OpenRouter 비교, ✨ 최선의 답변으로 합치기(합성 · 심사), PDF 첨부, 무료/유료 모델 분리, 남은 한도 표시, Firebase 실시간 동기화 |
-| **JaeyunWorkout** | https://jaeyunhandsome.github.io/jaeyunworkout/ | 홈트 플랜 — 72종 운동, 7.5kg 덤벨 · 치닝디핑 · 악력기, 유튜브 자세 직링크, Firebase 실시간 동기화 |
+| **JaeyunWorkout** | https://jaeyunhandsome.github.io/jaeyunworkout/ | 홈트 플랜 — 72종 운동, 덤벨 · 치닝디핑 · 악력기, 유튜브 자세 직링크, Firebase 실시간 동기화 |
 
 세 사이트는 각각 별도 저장소(`jaeyunhandsome/jaeyunstudy` · `jaeyunhandsome/jaeyunai` · `jaeyunhandsome/jaeyunworkout`)에서 배포됩니다.
 
