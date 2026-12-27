@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>내 캘린더</title>
+<title>캘린더 · 할 일</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -162,11 +162,12 @@
   /* ===== 상단 탭 ===== */
   .app-tabs {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 6px;
     background: var(--card);
     border-radius: 16px;
     padding: 4px;
+    min-width: 0;
   }
   .app-tab {
     appearance: none;
@@ -188,8 +189,11 @@
     cursor: pointer;
     transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
   }
+  .app-tab > span { min-width: 0; }
+  .app-tab > span:last-child { overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 380px) {
     .app-tab { font-size: 13px; gap: 3px; padding: 0 3px; }
+    .app-tab > span[aria-hidden="true"] { display: none; }
   }
   .app-tab:active { transform: scale(.97); }
   .app-tab.active {
@@ -1360,6 +1364,184 @@
   }
   .rm-tip { margin: 0; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--quiet); padding: 0 2px; }
   .rm-tip strong { color: var(--text); font-weight: 700; }
+
+  /* ===== 📝 할 일 (구 '할 일 · 스터디' 미니앱에서 통합) ===== */
+  .todo-card { padding: 14px 12px 16px; gap: 12px; }
+  .todo-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .todo-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .todo-summary {
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    padding: 5px 11px;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .todo-form { display: flex; gap: 8px; }
+  .todo-input {
+    appearance: none;
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    padding: 10px 14px;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  .todo-input::placeholder { color: var(--faint); }
+  .todo-input:focus { box-shadow: 0 0 0 2px var(--key); }
+  .todo-add {
+    appearance: none;
+    border: 0;
+    flex-shrink: 0;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    min-height: 44px;
+    padding: 0 16px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .todo-add:active { transform: scale(.97); }
+  .todo-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .todo-chip {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--quiet);
+    min-height: 44px;
+    padding: 0 14px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background 140ms ease-out, color 140ms ease-out;
+  }
+  .todo-chip:active { transform: scale(.97); }
+  .todo-chip.active { background: var(--key); color: var(--on-key); }
+  .todo-hint {
+    margin: -4px 0 0;
+    padding: 0 2px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+  .todo-list { display: flex; flex-direction: column; gap: 6px; }
+  .todo-row {
+    display: flex;
+    align-items: center;
+    min-height: 54px;
+    background: var(--fill);
+    border-radius: 14px;
+    padding: 2px 2px 2px 4px;
+  }
+  .todo-tap {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+    padding: 6px 6px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-align: left;
+    font-family: inherit;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: transform 120ms ease-out;
+  }
+  .todo-tap:active { transform: scale(.985); }
+  .todo-chk {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    border-radius: 8px;
+    border: 1.5px solid var(--quiet);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: transparent;
+    transition: background 140ms ease-out, border-color 140ms ease-out;
+  }
+  .todo-row.checked .todo-chk {
+    background: var(--key);
+    border-color: var(--key);
+    color: var(--on-key);
+  }
+  .todo-text {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .todo-name {
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.35;
+  }
+  .todo-row.checked .todo-name { opacity: .48; text-decoration: line-through; }
+  .todo-cat {
+    display: inline-block;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--card);
+    color: var(--quiet);
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .todo-del {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--quiet);
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 120ms ease-out, color 120ms ease-out;
+  }
+  .todo-del:active { transform: scale(.94); color: var(--red); }
+  .todo-empty {
+    margin: 0;
+    padding: 18px 8px 6px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--quiet);
+  }
 </style>
 </head>
 <body>
@@ -1370,7 +1552,7 @@
   <header class="topbar">
     <div class="title-group">
       <span class="title-emoji" id="headerIcon" aria-hidden="true">📅</span>
-      <h1>내 캘린더</h1>
+      <h1>캘린더 · 할 일</h1>
     </div>
     <button class="btn-primary" id="addBtn" type="button">
       <svg class="glyph" aria-hidden="true"><use href="#glyph-plus"></use></svg>
@@ -1380,6 +1562,7 @@
 
   <nav class="app-tabs" role="tablist" aria-label="미니앱 탭">
     <button class="app-tab active" id="tabCalendar" type="button" role="tab" aria-selected="true" data-tab="calendar"><span aria-hidden="true">📅</span><span>내 캘린더</span></button>
+    <button class="app-tab" id="tabTodo" type="button" role="tab" aria-selected="false" data-tab="todo"><span aria-hidden="true">📝</span><span>할 일</span></button>
     <button class="app-tab" id="tabAdmission" type="button" role="tab" aria-selected="false" data-tab="admission"><span aria-hidden="true">🎓</span><span>충원일정</span></button>
     <button class="app-tab" id="tabTimetable" type="button" role="tab" aria-selected="false" data-tab="timetable"><span aria-hidden="true">🗓️</span><span>시간표</span></button>
   </nav>
@@ -1421,6 +1604,33 @@
     </section>
 
   
+  </section>
+
+  <!-- ===== 📝 할 일 ===== -->
+  <section class="tab-panel" id="panel-todo" role="tabpanel" aria-label="할 일" hidden>
+    <section class="cal-card todo-card" aria-label="할 일 목록">
+      <div class="todo-head">
+        <h2 class="todo-title">할 일 목록</h2>
+        <span class="todo-summary" id="todoSummary" aria-live="polite">완료 0 / 전체 0</span>
+      </div>
+
+      <form class="todo-form" id="todoForm">
+        <input type="text" class="todo-input" id="todoInput" placeholder="할 일을 입력하고 추가" maxlength="120" autocomplete="off" aria-label="새 할 일">
+        <button type="submit" class="todo-add" id="todoAddBtn">+ 추가</button>
+      </form>
+
+      <div class="todo-chips" id="todoFilter" role="group" aria-label="분류">
+        <button type="button" class="todo-chip active" data-filter="전체">전체</button>
+        <button type="button" class="todo-chip" data-filter="대학 · 장학">대학 · 장학</button>
+        <button type="button" class="todo-chip" data-filter="알바">알바</button>
+        <button type="button" class="todo-chip" data-filter="여행">여행</button>
+        <button type="button" class="todo-chip" data-filter="입학 준비">입학 준비</button>
+        <button type="button" class="todo-chip" data-filter="기타">기타</button>
+      </div>
+      <p class="todo-hint" id="todoHint"></p>
+
+      <div class="todo-list" id="todoList"></div>
+    </section>
   </section>
 
   <!-- ===== 🎓 충원일정 ===== -->
@@ -2454,7 +2664,7 @@
   let currentTab = "calendar";
   try {
     const savedTab = sessionStorage.getItem("cal_tab");
-    if (savedTab === "admission" || savedTab === "timetable") currentTab = savedTab;
+    if (savedTab === "admission" || savedTab === "timetable" || savedTab === "todo") currentTab = savedTab;
   } catch (e) {}
 
   let viewYear = 0;
@@ -3393,32 +3603,216 @@
   }
 
   // =====================================================================
+  // 📝 할 일 목록 (구 '할 일 · 스터디' 미니앱에서 통합)
+  // study_todo_{id} : { id, text, done, createdAt, cat }
+  // =====================================================================
+  const TODO_PREFIX = "study_todo_";
+  const TODO_CATS = ["대학 · 장학", "알바", "여행", "입학 준비", "기타"];
+  const TODO_FILTER_KEY = "cal_todo_filter";
+
+  function todoCatOf(todo) {
+    return TODO_CATS.indexOf(todo.cat) !== -1 ? todo.cat : "기타";
+  }
+
+  function todoRo(word) {
+    const code = word.charCodeAt(word.length - 1);
+    if (!(code >= 0xAC00 && code <= 0xD7A3)) return word + "로";
+    const hasFinal = (code - 0xAC00) % 28 !== 0;
+    return word + (hasFinal ? "으로" : "로");
+  }
+
+  function todoParse(raw) {
+    if (!raw) return null;
+    try { return JSON.parse(raw); } catch (e) { return null; }
+  }
+
+  function getTodos() {
+    const list = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(TODO_PREFIX) === 0) {
+        const v = todoParse(lsGet(k));
+        if (v && typeof v === "object" && typeof v.text === "string" && v.text) {
+          list.push({
+            id: v.id || k.slice(TODO_PREFIX.length),
+            text: v.text,
+            done: !!v.done,
+            createdAt: Number(v.createdAt) || 0,
+            cat: typeof v.cat === "string" ? v.cat : ""
+          });
+        }
+      }
+    }
+    return list.sort((a, b) => (a.createdAt - b.createdAt) || String(a.id).localeCompare(String(b.id)));
+  }
+
+  let todoFilter = "전체";
+  try {
+    const savedTodoFilter = sessionStorage.getItem(TODO_FILTER_KEY);
+    if (savedTodoFilter === "전체" || TODO_CATS.indexOf(savedTodoFilter) !== -1) todoFilter = savedTodoFilter;
+  } catch (e) {}
+
+  const todoFormEl = document.getElementById("todoForm");
+  const todoInputEl = document.getElementById("todoInput");
+  const todoListEl = document.getElementById("todoList");
+  const todoSummaryEl = document.getElementById("todoSummary");
+  const todoFilterEl = document.getElementById("todoFilter");
+  const todoHintEl = document.getElementById("todoHint");
+
+  function renderTodos() {
+    if (!todoListEl) return;
+    const todos = getTodos();
+    const total = todos.length;
+    const doneCount = todos.filter(t => t.done).length;
+    if (todoSummaryEl) todoSummaryEl.textContent = "완료 " + doneCount + " / 전체 " + total;
+
+    const chips = todoFilterEl.querySelectorAll(".todo-chip");
+    for (let i = 0; i < chips.length; i++) {
+      chips[i].classList.toggle("active", chips[i].dataset.filter === todoFilter);
+    }
+    todoHintEl.textContent = todoFilter === "전체"
+      ? "분류를 고르면 새 할 일이 그 분류로 들어가요 (전체면 기타)"
+      : "새 할 일은 " + todoRo(todoFilter) + " 추가돼요";
+
+    todoListEl.innerHTML = "";
+
+    if (total === 0) {
+      const empty = document.createElement("div");
+      empty.className = "todo-empty";
+      empty.textContent = "아직 할 일이 없어요. 위에 입력해서 추가해 보세요.";
+      todoListEl.appendChild(empty);
+      return;
+    }
+
+    const shown = todoFilter === "전체" ? todos : todos.filter(t => todoCatOf(t) === todoFilter);
+    if (shown.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "todo-empty";
+      empty.textContent = "이 분류에 할 일이 없어요.";
+      todoListEl.appendChild(empty);
+      return;
+    }
+
+    shown.forEach(todo => {
+      const row = document.createElement("div");
+      row.className = "todo-row" + (todo.done ? " checked" : "");
+
+      const tap = document.createElement("button");
+      tap.type = "button";
+      tap.className = "todo-tap";
+      tap.setAttribute("aria-pressed", todo.done ? "true" : "false");
+
+      const chk = document.createElement("span");
+      chk.className = "todo-chk";
+      chk.setAttribute("aria-hidden", "true");
+      chk.innerHTML = '<svg class="glyph" style="width:14px;height:14px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"></path></svg>';
+
+      const textWrap = document.createElement("span");
+      textWrap.className = "todo-text";
+      const nameEl = document.createElement("span");
+      nameEl.className = "todo-name";
+      nameEl.textContent = todo.text;
+      const catEl = document.createElement("span");
+      catEl.className = "todo-cat";
+      catEl.textContent = todoCatOf(todo);
+      textWrap.appendChild(nameEl);
+      textWrap.appendChild(catEl);
+
+      tap.appendChild(chk);
+      tap.appendChild(textWrap);
+      tap.addEventListener("click", () => {
+        const key = TODO_PREFIX + todo.id;
+        const cur = todoParse(lsGet(key));
+        if (cur && typeof cur === "object") {
+          cur.done = !cur.done;
+          lsSet(key, JSON.stringify(cur));
+        } else {
+          lsSet(key, JSON.stringify({ id: todo.id, text: todo.text, done: !todo.done, createdAt: todo.createdAt, cat: todoCatOf(todo) }));
+        }
+        renderTodos();
+      });
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "todo-del";
+      del.setAttribute("aria-label", "삭제");
+      del.innerHTML = '<svg class="glyph" style="width:16px;height:16px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9.2 7V4.6h5.6V7M6.8 7l.8 12.2h8.8L17.2 7M10 11v5M14 11v5"></path></svg>';
+      del.addEventListener("click", () => {
+        lsRemove(TODO_PREFIX + todo.id);
+        renderTodos();
+      });
+
+      row.appendChild(tap);
+      row.appendChild(del);
+      todoListEl.appendChild(row);
+    });
+  }
+
+  if (todoFormEl) {
+    todoFormEl.addEventListener("submit", e => {
+      if (e && e.preventDefault) e.preventDefault();
+      const text = (todoInputEl.value || "").trim();
+      if (!text) return;
+      const id = "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+      lsSet(TODO_PREFIX + id, JSON.stringify({
+        id: id,
+        text: text.slice(0, 120),
+        done: false,
+        createdAt: Date.now(),
+        cat: todoFilter === "전체" ? "기타" : todoFilter
+      }));
+      todoInputEl.value = "";
+      renderTodos();
+    });
+  }
+
+  if (todoFilterEl) {
+    todoFilterEl.addEventListener("click", e => {
+      const btn = e && e.target && e.target.closest ? e.target.closest(".todo-chip") : null;
+      if (!btn || !btn.dataset) return;
+      const f = btn.dataset.filter;
+      if (f !== "전체" && TODO_CATS.indexOf(f) === -1) return;
+      todoFilter = f;
+      try { sessionStorage.setItem(TODO_FILTER_KEY, todoFilter); } catch (e2) {}
+      renderTodos();
+    });
+  }
+
+  // =====================================================================
   // 탭 전환
   // =====================================================================
   function setTab(tab) {
-    currentTab = tab === "admission" ? "admission" : (tab === "timetable" ? "timetable" : "calendar");
+    currentTab = tab === "admission" ? "admission" : (tab === "timetable" ? "timetable" : (tab === "todo" ? "todo" : "calendar"));
     try { sessionStorage.setItem("cal_tab", currentTab); } catch (e) {}
     const isCal = currentTab === "calendar";
     const isAdm = currentTab === "admission";
     const isTt = currentTab === "timetable";
+    const isTodo = currentTab === "todo";
     document.getElementById("panel-calendar").hidden = !isCal;
     document.getElementById("panel-admission").hidden = !isAdm;
     document.getElementById("panel-timetable").hidden = !isTt;
+    document.getElementById("panel-todo").hidden = !isTodo;
     const tc = document.getElementById("tabCalendar");
     const ta = document.getElementById("tabAdmission");
     const tt = document.getElementById("tabTimetable");
+    const td = document.getElementById("tabTodo");
     tc.classList.toggle("active", isCal);
     ta.classList.toggle("active", isAdm);
     tt.classList.toggle("active", isTt);
+    td.classList.toggle("active", isTodo);
     tc.setAttribute("aria-selected", isCal ? "true" : "false");
     ta.setAttribute("aria-selected", isAdm ? "true" : "false");
     tt.setAttribute("aria-selected", isTt ? "true" : "false");
-    document.getElementById("headerIcon").textContent = isCal ? "📅" : (isAdm ? "🎓" : "🗓️");
+    td.setAttribute("aria-selected", isTodo ? "true" : "false");
+    document.getElementById("headerIcon").textContent = isCal ? "📅" : (isAdm ? "🎓" : (isTt ? "🗓️" : "📝"));
+    const addBtnEl = document.getElementById("addBtn");
+    if (addBtnEl) addBtnEl.hidden = isTodo;
     const addLabel = document.getElementById("addBtnLabel");
     if (addLabel) addLabel.textContent = isTt ? "과목 추가" : "일정 추가";
     if (isCal) renderCalendar();
     else if (isAdm) renderAdmission();
-    else renderTimetable();
+    else if (isTt) renderTimetable();
+    else renderTodos();
   }
 
   function openAdmissionItemFromCalendar(itemId) {
@@ -3431,12 +3825,14 @@
   // 이벤트 연결
   // =====================================================================
   document.getElementById("tabCalendar").addEventListener("click", () => setTab("calendar"));
+  document.getElementById("tabTodo").addEventListener("click", () => setTab("todo"));
   document.getElementById("tabAdmission").addEventListener("click", () => setTab("admission"));
   document.getElementById("tabTimetable").addEventListener("click", () => setTab("timetable"));
 
   document.getElementById("addBtn").addEventListener("click", () => {
     if (currentTab === "admission") openSheet(null);
     else if (currentTab === "timetable") ttOpenSheet(null);
+    else if (currentTab === "todo") { if (todoInputEl && todoInputEl.focus) todoInputEl.focus(); }
     else openCalSheet(null, selectedKey);
   });
 

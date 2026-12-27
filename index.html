@@ -3,306 +3,521 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F7F9">
-<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101114">
-<title>내 미니앱</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#090c10">
+<meta name="description" content="공부 · AI · 홈트 · 일정 · 게임까지 — 재윤이 직접 만든 웹 앱과 미니앱을 한곳에 모은 허브.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23090c10'/%3E%3Cg fill='none' stroke='%23a78bfa' stroke-width='2.2'%3E%3Crect x='5.5' y='5.5' width='9' height='9' rx='2.6'/%3E%3Crect x='17.5' y='5.5' width='9' height='9' rx='2.6' fill='%23a78bfa'/%3E%3Crect x='5.5' y='17.5' width='9' height='9' rx='2.6'/%3E%3Crect x='17.5' y='17.5' width='9' height='9' rx='2.6'/%3E%3C/g%3E%3C/svg%3E">
+<title>JaeyunHub · 재윤의 앱 모음</title>
 <style>
+  /* JaeyunHub — 불 끈 방(#090c10) 위에 놓인 앱 런처.
+     카드 #11151d, 선 #232a36, 포인트 보라 #a78bfa 하나만 쓴다. 그라디언트·글로우·일러스트 없음. */
   :root {
-    color-scheme: light dark;
-    --ground: #F6F7F9;
-    --card: #FFFFFF;
-    --fill: #F3F4F6;
-    --text: #111214;
-    --quiet: #6B7078;
-    --faint: #9AA0A8;
-    --key: #111214;
-    --on-key: #FFFFFF;
-    --line: #E3E6EB;
-    --hero-from: #162032;
-    --hero-to: #1E293B;
-    --accent: #4F6EF7;
-    --accent-text: #3B55E0;
+    color-scheme: dark;
+    --ground: #090c10;
+    --card: #11151d;
+    --card-hover: #141a24;
+    --tile: #0b0f15;
+    --fill: #171c26;
+    --line: #232a36;
+    --line-strong: #2e3848;
+    --text: #eef2f7;
+    --quiet: #9aa4b2;
+    --faint: #7a8593;
+    --purple: #a78bfa;
+    --purple-strong: #c4b5fd;
+    --purple-text: #d8ccff;
+    --purple-soft: rgba(167, 139, 250, .13);
+    --purple-line: rgba(167, 139, 250, .45);
+    --sans: Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif;
   }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --ground: #101114;
-      --card: #1B1D22;
-      --fill: rgb(255 255 255 / .07);
-      --text: #F4F5F7;
-      --quiet: #B6BAC4;
-      --faint: #7E8490;
-      --key: #F4F5F7;
-      --on-key: #111214;
-      --line: rgb(255 255 255 / .14);
-      --accent: #8EA6FF;
-      --accent-text: #A9BCFF;
-    }
+  *, *::before, *::after { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html {
+    background: var(--ground);
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
-
-  * { box-sizing: border-box; }
-  html, body {
+  body {
     margin: 0;
-    padding: 0;
     background: var(--ground);
     color: var(--text);
-    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
     word-break: keep-all;
     overflow-wrap: break-word;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
     -webkit-tap-highlight-color: transparent;
   }
+  h1, h2, h3, p { margin: 0; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--purple); outline-offset: 2px; }
+  ::selection { background: rgba(167, 139, 250, .35); }
+
   .wrap {
-    max-width: 820px;
+    max-width: 1080px;
     margin: 0 auto;
-    padding: 16px 16px calc(32px + env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    overflow-x: clip;
+    padding: 24px clamp(14px, 4vw, 28px) calc(40px + env(safe-area-inset-bottom));
   }
 
-  .hero {
-    background: linear-gradient(135deg, var(--hero-from) 0%, var(--hero-to) 100%);
-    color: #FFFFFF;
-    border-radius: 22px;
-    padding: 26px 22px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  /* ── 머리 ── */
+  .top { display: flex; flex-direction: column; gap: 18px; margin-bottom: 28px; }
+  .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .brand-mark {
+    width: 48px; height: 48px; flex: 0 0 48px;
+    display: grid; place-items: center;
+    border-radius: 14px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    color: var(--purple);
   }
-  .hero-title {
-    margin: 0;
-    font-size: 26px;
-    font-weight: 800;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-    text-wrap: balance;
+  .brand-mark svg { width: 27px; height: 27px; display: block; }
+  .brand-text { min-width: 0; }
+  .brand-name {
+    display: flex; align-items: center;
+    font-size: 25px; font-weight: 800; letter-spacing: -.02em; line-height: 1.15;
   }
-  .hero-sub {
-    margin: 0;
-    font-size: 14.5px;
-    line-height: 1.55;
-    color: rgb(255 255 255 / .78);
+  .brand-dot {
+    width: 7px; height: 7px; margin-left: 3px; margin-top: 3px;
+    border-radius: 50%; background: var(--purple); flex: 0 0 auto;
   }
-  .hero-pills {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 4px;
-  }
-  .hero-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 6px 11px;
+  .brand-sub { margin-top: 5px; font-size: 14px; line-height: 1.5; color: var(--quiet); }
+
+  html:not(.js) .filters { display: none; }
+  .filters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .filter {
+    appearance: none; -webkit-appearance: none;
+    min-height: 44px; padding: 0 15px;
+    border: 1px solid var(--line);
     border-radius: 999px;
-    background: rgb(255 255 255 / .12);
-    color: #FFFFFF;
-    font-size: 12.5px;
-    font-weight: 600;
+    background: transparent;
+    color: var(--quiet);
+    font-family: inherit; font-size: 13.5px; font-weight: 700; line-height: 1;
     white-space: nowrap;
+    cursor: pointer;
+    transition: color .14s ease, background .14s ease, border-color .14s ease, transform .1s ease;
+  }
+  .filter:active { transform: scale(.97); }
+  .filter.active {
+    background: var(--purple-soft);
+    border-color: var(--purple-line);
+    color: var(--purple-text);
+  }
+  @media (hover: hover) {
+    .filter:hover:not(.active) { color: var(--text); border-color: var(--line-strong); }
   }
 
-  .section-title {
-    margin: 4px 2px 0;
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--quiet);
+  /* ── 묶음 ── */
+  .group + .group { margin-top: 30px; }
+  .group-head { display: flex; align-items: center; gap: 8px; }
+  .group-title { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  .group-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 24px; height: 22px; padding: 0 8px;
+    border-radius: 999px;
+    background: var(--purple-soft);
+    color: var(--purple-strong);
+    font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums;
   }
+  .group-desc { margin: 4px 0 12px; font-size: 13.5px; line-height: 1.5; color: var(--quiet); }
 
   .grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
-  @media (min-width: 640px) {
+  @media (min-width: 620px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+  @media (min-width: 960px) {
+    .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  }
 
-  .app-card {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    padding: 20px;
-    border-radius: 20px;
+  /* ── 카드 ── */
+  .card {
+    display: flex; flex-direction: column; gap: 12px;
+    min-width: 0;
+    padding: 17px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
     background: var(--card);
     color: var(--text);
     text-decoration: none;
-    box-shadow: 0 0 0 1px var(--line);
-    transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+    transition: border-color .14s ease, background .14s ease, transform .1s ease;
   }
-  .app-card:active { transform: scale(.985); }
-  .app-card:hover { box-shadow: 0 0 0 1.5px var(--key); }
-  .app-card:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .card:active { transform: scale(.992); }
+  @media (hover: hover) {
+    .card:hover { border-color: var(--purple-line); background: var(--card-hover); }
+    .card:hover .card-arrow { color: var(--purple); transform: translateX(2px); }
+  }
+  @media (min-width: 620px) {
+    .card { padding: 19px; }
+  }
 
-  .app-top {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
+  .card-top { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .icon {
+    width: 46px; height: 46px; flex: 0 0 46px;
+    display: grid; place-items: center;
+    border-radius: 13px;
+    background: var(--tile);
+    border: 1px solid var(--line);
+    color: var(--purple);
   }
-  .app-emoji {
-    width: 46px;
-    height: 46px;
-    flex: 0 0 46px;
-    border-radius: 14px;
-    background: var(--fill);
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    line-height: 1;
+  .icon svg { width: 27px; height: 27px; display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .icon .s2 { stroke: var(--purple-strong); }
+  .icon .f2 { fill: var(--purple-strong); stroke: none; }
+
+  .card-head { flex: 1 1 auto; min-width: 0; }
+  .card-name { font-size: 17px; font-weight: 800; letter-spacing: -.01em; line-height: 1.3; }
+  .card-kind { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: var(--faint); line-height: 1.4; }
+  .card-arrow {
+    flex: 0 0 auto; width: 28px; height: 28px;
+    display: grid; place-items: center;
+    color: var(--faint);
+    transition: color .14s ease, transform .14s ease;
   }
-  .app-name {
-    margin: 0;
-    font-size: 18px;
-    font-weight: 800;
-    letter-spacing: -0.01em;
-    line-height: 1.3;
-    text-wrap: balance;
-  }
-  .app-desc {
-    margin: 0;
-    font-size: 14px;
-    line-height: 1.55;
-    color: var(--quiet);
-    flex: 1;
-  }
-  .app-foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 2px;
-  }
-  .app-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    min-width: 0;
-  }
-  .app-tag {
+  .card-arrow svg { width: 18px; height: 18px; display: block; }
+
+  .card-desc { flex: 1 1 auto; font-size: 14px; line-height: 1.62; color: var(--quiet); }
+
+  .card-tags { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; }
+  .card-tags li {
+    max-width: 100%;
     padding: 4px 9px;
     border-radius: 999px;
     background: var(--fill);
     color: var(--quiet);
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-  .app-open {
-    flex: 0 0 auto;
-    font-size: 13.5px;
-    font-weight: 700;
-    color: var(--accent-text);
-    white-space: nowrap;
+    font-size: 11.5px; font-weight: 600; line-height: 1.45;
   }
 
-  .foot-note {
-    margin: 2px 2px 0;
-    font-size: 12.5px;
-    line-height: 1.6;
-    color: var(--faint);
+  /* ── 꼬리 ── */
+  .foot {
+    margin-top: 34px; padding-top: 18px;
+    border-top: 1px solid var(--line);
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
     text-align: center;
   }
+  .foot-note { font-size: 12.5px; line-height: 1.6; color: var(--faint); }
+  .foot-meta { font-size: 12px; line-height: 1.6; color: var(--faint); }
+
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
 </style>
+<script>document.documentElement.classList.add('js');</script>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <h1 class="hero-title">내 미니앱</h1>
-    <p class="hero-sub">게임 백로그부터 보고 싶은 작품, 공부 기록, 일정, 홈트·블루 아카이브까지 — 작은 앱 일곱 개를 한곳에 모았어요.</p>
-    <div class="hero-pills" aria-label="안내">
-      <span class="hero-pill">📱 설치 없이 바로</span>
-      <span class="hero-pill">🔒 내 브라우저에만 저장</span>
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32">
+          <rect x="4.5" y="4.5" width="9.5" height="9.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <rect x="18" y="4.5" width="9.5" height="9.5" rx="2.6" fill="currentColor"/>
+          <rect x="4.5" y="18" width="9.5" height="9.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+          <rect x="18" y="18" width="9.5" height="9.5" rx="2.6" fill="none" stroke="currentColor" stroke-width="2.2"/>
+        </svg>
+      </span>
+      <div class="brand-text">
+        <h1 class="brand-name">JaeyunHub<span class="brand-dot" aria-hidden="true"></span></h1>
+        <p class="brand-sub">공부 · AI · 홈트 · 일정 · 게임까지 — 직접 만든 앱 9개를 한곳에 모았어요.</p>
+      </div>
     </div>
+
+    <div class="filters" role="group" aria-label="앱 분류 필터">
+      <button type="button" class="filter active" data-filter="all" aria-pressed="true">전체</button>
+      <button type="button" class="filter" data-filter="web" aria-pressed="false">웹 앱</button>
+      <button type="button" class="filter" data-filter="study" aria-pressed="false">공부</button>
+      <button type="button" class="filter" data-filter="life" aria-pressed="false">생활</button>
+      <button type="button" class="filter" data-filter="game" aria-pressed="false">게임 · 취미</button>
+    </div>
+    <p class="sr-only" id="filterStatus" role="status" aria-live="polite"></p>
   </header>
 
-  <h2 class="section-title">앱 7개</h2>
-  <nav class="grid" aria-label="미니앱 목록">
-    <a class="app-card" href="game-backlog/">
-      <div class="app-top">
-        <span class="app-emoji" aria-hidden="true">🎮</span>
-        <h3 class="app-name">게임 백로그</h3>
+  <main>
+    <section class="group" aria-labelledby="group-web">
+      <div class="group-head">
+        <h2 class="group-title" id="group-web">대표 웹 앱</h2>
+        <span class="group-count" data-count>3</span>
       </div>
-      <p class="app-desc">하고 싶은 게임은 찜, 플레이 중인 게임은 하는 중, 엔딩 본 게임은 완료로 정리하고 0.5점 단위 별점·플레이 시간·태그·한 줄 메모를 기록해요. 추천 30편에서 골라 담을 수도 있어요.</p>
-      <div class="app-foot">
-        <div class="app-tags"><span class="app-tag">게임 백로그</span><span class="app-tag">별점</span><span class="app-tag">추천 30편</span></div>
-        <span class="app-open">열기 →</span>
-      </div>
-    </a>
+      <p class="group-desc">따로 주소가 있는 독립 사이트예요. Google 로그인 하나로 폰과 PC가 실시간 동기화돼요.</p>
 
-    <a class="app-card" href="wishlist/">
-      <div class="app-top">
-        <span class="app-emoji" aria-hidden="true">🎬</span>
-        <h3 class="app-name">영화 · 책 위시리스트</h3>
-      </div>
-      <p class="app-desc">보고 싶은 영화·시리즈와 읽고 싶은 책을 모으고, 상태와 0.5점 단위 별점, 한줄평으로 기록해요. 499편 추천 풀에서 30편씩 새 작품을 받아 볼 수 있고, 3질문으로 오늘 볼 한 편을 뽑는 추천기도 있어요.</p>
-      <div class="app-foot">
-        <div class="app-tags"><span class="app-tag">위시리스트</span><span class="app-tag">별점</span><span class="app-tag">추천 499편</span></div>
-        <span class="app-open">열기 →</span>
-      </div>
-    </a>
+      <div class="grid">
+        <a class="card" href="https://jaeyunhandsome.github.io/jaeyunstudy/" data-tags="web study">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M12 6.4C10 4.9 7.6 4.4 4.6 4.8v12.6c3-.4 5.4.1 7.4 1.6 2-1.5 4.4-2 7.4-1.6V4.8c-3-.4-5.4.1-7.4 1.6z"/>
+                <path d="M12 6.4v12.6"/>
+                <path class="s2" d="M7 9h2.4M7 11.8h1.8M14.8 9h2.4M15 11.8h2.2"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">JaeyunStudy</h3>
+              <p class="card-kind">웹 앱 · 공부</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">AI 학습 노트 사이트예요. 노트를 카드(SM-2 간격 반복)와 ⚡ 스키밍으로 훑고, 🎯 빠른 진단 테스트로 약한 부분을 짚어 줘요. 오른쪽 ⏱ 스터디 패널에는 뽀모도로 · 백색소음 · 플리가 있고, Firebase로 폰과 PC가 동기화돼요.</p>
+          <ul class="card-tags">
+            <li>SM-2 복습</li><li>⚡ 스키밍</li><li>🎯 빠른 진단</li><li>⏱ 스터디 · 플리</li><li>Firebase 동기화</li>
+          </ul>
+        </a>
 
-    <a class="app-card" href="minigame/">
-      <div class="app-top">
-        <span class="app-emoji" aria-hidden="true">🎲</span>
-        <h3 class="app-name">미니게임</h3>
-      </div>
-      <p class="app-desc">아침·점심·저녁 메뉴 돌림판과 냉장고 재료로 집밥 추천, 사다리타기, 폭탄 돌리기, 주사위, 초땡, 라이어게임, 오목(AI 대전 난이도 3종·2인 대전), 레트로 아케이드(뱀 게임·테트리스·벽돌깨기·지뢰찾기), 블랙잭, 워들(한국어 자모·영어 5글자), 트럼프 카드 게임 가이드 13종까지 한 번에 즐겨요.</p>
-      <div class="app-foot">
-        <div class="app-tags"><span class="app-tag">메뉴 돌림판</span><span class="app-tag">파티 게임</span><span class="app-tag">오목</span><span class="app-tag">아케이드</span><span class="app-tag">블랙잭</span><span class="app-tag">워들 (자모·영어)</span></div>
-        <span class="app-open">열기 →</span>
-      </div>
-    </a>
+        <a class="card" href="https://jaeyunhandsome.github.io/jaeyunai/" data-tags="web study">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3.2" y="5" width="6.6" height="14" rx="2"/>
+                <rect class="s2" x="14.2" y="5" width="6.6" height="14" rx="2"/>
+                <path class="s2" d="M10.3 10.2h3.4M12.2 8.5l1.7 1.7-1.7 1.7M13.7 13.8h-3.4M11.8 12.1l-1.7 1.7 1.7 1.7"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">JaeyunAI</h3>
+              <p class="card-kind">웹 앱 · 공부</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">ChatGPT(OpenAI) · Gemini · Claude · OpenRouter 모델을 한 화면에서 나란히 비교하고, 여러 답을 ✨ 최선의 답변으로 합쳐요. PDF 첨부, 무료/유료 모델 분리, 남은 한도 표시와 Firebase 동기화까지.</p>
+          <ul class="card-tags">
+            <li>멀티 AI 비교</li><li>합성 · 심사</li><li>PDF 첨부</li><li>무료/유료 분리</li><li>남은 한도</li><li>Firebase 동기화</li>
+          </ul>
+        </a>
 
-    <a class="app-card" href="ba-roster/">
-      <div class="app-top">
-        <span class="app-emoji" aria-hidden="true">📘</span>
-        <h3 class="app-name">블루 아카이브 학생풀</h3>
+        <a class="card" href="https://jaeyunhandsome.github.io/jaeyunworkout/" data-tags="web life">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="2.4" y="8.8" width="2.6" height="6.4" rx="1.2"/>
+                <rect x="19" y="8.8" width="2.6" height="6.4" rx="1.2"/>
+                <rect class="s2" x="5" y="10.4" width="2.4" height="3.2" rx="1"/>
+                <rect class="s2" x="16.6" y="10.4" width="2.4" height="3.2" rx="1"/>
+                <path d="M7.4 12h9.2"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">JaeyunWorkout</h3>
+              <p class="card-kind">웹 앱 · 생활</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">72종 홈트 플랜 사이트예요. 7.5kg 덤벨 · 치닝디핑 · 악력기에 맞춘 루틴을 짜고 세트 체크와 휴식 타이머로 기록해요. 운동마다 유튜브 자세 직링크가 있고, Firebase로 동기화돼요.</p>
+          <ul class="card-tags">
+            <li>72종 홈트</li><li>덤벨 · 치닝디핑 · 악력기</li><li>유튜브 직링크</li><li>Firebase 동기화</li>
+          </ul>
+        </a>
       </div>
-      <p class="app-desc">보유 학생의 레벨·성급·메모를 정리하고, 유즈트렌즈 JP·KR 출전 순위와 8단계 티어표(SSS~F)로 전체 248명의 범용성 체급을 한눈에 봐요. 검색·필터·정렬과 학생 추가·편집도 지원해요.</p>
-      <div class="app-foot">
-        <div class="app-tags"><span class="app-tag">학생풀</span><span class="app-tag">메타 순위</span><span class="app-tag">티어표</span></div>
-        <span class="app-open">열기 →</span>
-      </div>
-    </a>
+    </section>
 
-    <a class="app-card" href="homefit/">
-      <div class="app-top">
-        <span class="app-emoji" aria-hidden="true">💪</span>
-        <h3 class="app-name">홈트 플랜</h3>
+    <section class="group" aria-labelledby="group-mini">
+      <div class="group-head">
+        <h2 class="group-title" id="group-mini">미니앱 웹 모음</h2>
+        <span class="group-count" data-count>6</span>
       </div>
-      <p class="app-desc">맨몸·덤벨·치닝디핑·악력기 운동 72종 중 오늘 할 운동을 골라 세트 체크와 휴식 타이머로 기록해요. 키울 부위·뺄 부위·운동 횟수·시간·강도를 고르면 맞춤 루틴을 설계해 주고, 도감에서 제외한 운동은 루틴에서 빼요.</p>
-      <div class="app-foot">
-        <div class="app-tags"><span class="app-tag">홈트</span><span class="app-tag">맞춤 설계</span><span class="app-tag">운동 도감</span><span class="app-tag">기록</span></div>
-        <span class="app-open">열기 →</span>
-      </div>
-    </a>
+      <p class="group-desc">앱 안에서 쓰는 미니앱의 공개 웹 사본이에요. 설치 없이 브라우저에서 바로 열리고, 입력한 내용은 이 기기에만 저장돼요.</p>
 
-    <a class="app-card" href="routine/">
-      <div class="app-top">
-        <span class="app-emoji" aria-hidden="true">✅</span>
-        <h3 class="app-name">루틴 · 스터디</h3>
-      </div>
-      <p class="app-desc">매일 루틴 체크와 연속 일수, 뽀모도로 스터디 타이머, 과목별 공부 기록, 집중 백색소음 믹서(빗소리·모닥불·카페·파도·브라운), 천안 날씨, 그리고 루미 다마고치 펫까지 함께 키워요.</p>
-      <div class="app-foot">
-        <div class="app-tags"><span class="app-tag">루틴 체크</span><span class="app-tag">스터디 타이머</span><span class="app-tag">백색소음</span><span class="app-tag">펫</span></div>
-        <span class="app-open">열기 →</span>
-      </div>
-    </a>
+      <div class="grid">
+        <a class="card" href="calendar/" data-tags="mini life">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3.4" y="5" width="17.2" height="15.4" rx="3.2"/>
+                <path d="M3.4 9.6h17.2M8.2 3.4v3.2M15.8 3.4v3.2"/>
+                <path class="s2" d="M8.4 14.8l2.4 2.4 4.8-4.8"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">캘린더 · 할 일</h3>
+              <p class="card-kind">미니앱 · 생활</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">한국 공휴일이 표시된 월간 달력에 일정을 추가하고, 할 일을 분류별로 모아 체크해요. 대학 충원일정과 주간 시간표(1학년 1학기 가상 시간표 3안 · 바이오의약 4년 로드맵)도 함께 정리해요.</p>
+          <ul class="card-tags">
+            <li>월간 달력</li><li>공휴일</li><li>할 일</li><li>충원일정</li><li>시간표</li><li>4년 로드맵</li>
+          </ul>
+        </a>
 
-    <a class="app-card" href="calendar/">
-      <div class="app-top">
-        <span class="app-emoji" aria-hidden="true">📅</span>
-        <h3 class="app-name">내 캘린더</h3>
-      </div>
-      <p class="app-desc">한국 공휴일이 표시된 월간 달력에 내 일정을 추가·수정·삭제하고, 대학 충원일정도 상태와 예비 번호로 정리해요. 과목·강의실·학점을 넣어 주간 시간표를 짜 보는 시간표 빌더에는 1학년 1학기 가상 시간표 3안과 바이오의약 4년 로드맵 카드도 담겨 있어요.</p>
-      <div class="app-foot">
-        <div class="app-tags"><span class="app-tag">월간 달력</span><span class="app-tag">공휴일</span><span class="app-tag">충원일정</span><span class="app-tag">시간표</span><span class="app-tag">4년 로드맵</span></div>
-        <span class="app-open">열기 →</span>
-      </div>
-    </a>
-  </nav>
+        <a class="card" href="homefit/" data-tags="mini life">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M3.6 11.4L12 4l8.4 7.4"/>
+                <path d="M5.8 9.9v9.7h12.4V9.9"/>
+                <path class="s2" d="M8.9 14.6h6.2M8.2 12.8v3.6M15.8 12.8v3.6"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">홈트 플랜</h3>
+              <p class="card-kind">미니앱 · 생활</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">JaeyunWorkout의 미니앱 버전이에요. 맨몸 · 덤벨 · 치닝디핑 · 악력기 운동 72종을 부위별로 골라 맞춤 루틴을 짜고, 세트 체크 · 휴식 타이머로 기록해요. 도감 탭에서는 루틴에서 뺄 운동을 관리해요.</p>
+          <ul class="card-tags">
+            <li>72종 운동</li><li>맞춤 설계</li><li>운동 도감</li><li>세트 기록</li>
+          </ul>
+        </a>
 
-  <p class="foot-note">입력한 내용은 서버로 보내지 않고 이 브라우저의 저장소(localStorage)에만 남아요.</p>
+        <a class="card" href="ba-roster/" data-tags="mini game">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="3.4" y="5" width="17.2" height="14" rx="3.2"/>
+                <circle cx="8.6" cy="10.4" r="1.9"/>
+                <path d="M5.6 16.1c.5-1.8 1.6-2.7 3-2.7s2.5.9 3 2.7"/>
+                <path class="s2" d="M13.6 9.4h3.8M13.6 12.2h3.8M13.6 15h2.4"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">블루 아카이브 학생풀</h3>
+              <p class="card-kind">미니앱 · 게임 · 취미</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">보유 학생의 레벨 · 성급 · 메모 · 스킬을 정리하고, 유즈트렌즈 JP · KR 출전 순위와 8단계 범용성 티어표(SSS~F, 전체 248명)를 봐요. 검색 · 필터 · 정렬과 학생 추가 · 편집을 지원해요.</p>
+          <ul class="card-tags">
+            <li>학생풀</li><li>메타 순위</li><li>티어표</li>
+          </ul>
+        </a>
+
+        <a class="card" href="game-backlog/" data-tags="mini game">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M7.4 7.6h9.2a4.2 4.2 0 0 1 4.1 3.3l.9 4.4a2.4 2.4 0 0 1-4 2.1l-1.8-1.7H8.2l-1.8 1.7a2.4 2.4 0 0 1-4-2.1l.9-4.4a4.2 4.2 0 0 1 4.1-3.3z"/>
+                <path d="M8.2 10.2v3M6.7 11.7h3"/>
+                <circle cx="15" cy="10.6" r="1" fill="currentColor" stroke="none"/>
+                <circle cx="17" cy="12.6" r="1" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">게임 백로그</h3>
+              <p class="card-kind">미니앱 · 게임 · 취미</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">찜 · 하는 중 · 완료 · 유기 상태로 게임을 정리하고, 0.5점 단위 별점 · 플레이 시간 · 태그 · 한 줄 메모를 남겨요. 203편 추천 풀에서 30편씩 새 추천을 받아 담을 수 있어요.</p>
+          <ul class="card-tags">
+            <li>찜 · 하는 중 · 완료 · 유기</li><li>0.5점 별점</li><li>추천 203편</li>
+          </ul>
+        </a>
+
+        <a class="card" href="wishlist/" data-tags="mini game">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <path d="M6.4 5.6A1.6 1.6 0 0 1 8 4h8a1.6 1.6 0 0 1 1.6 1.6V20l-5.6-3.4L6.4 20z"/>
+                <path class="f2" d="M10.7 8.5l4.5 2.8-4.5 2.8z"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">영화 · 책 위시리스트</h3>
+              <p class="card-kind">미니앱 · 게임 · 취미</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">보고 싶은 영화 · 시리즈와 읽고 싶은 책을 상태, 0.5점 단위 별점, 한줄평, 포스터로 기록해요. 499편 추천 풀에서 30편씩 새로 받고, 3질문으로 오늘 볼 한 편을 뽑는 추천기도 있어요.</p>
+          <ul class="card-tags">
+            <li>상태 · 별점</li><li>추천 499편</li><li>🍿 오늘 뭐 보지?</li>
+          </ul>
+        </a>
+
+        <a class="card" href="minigame/" data-tags="mini game">
+          <div class="card-top">
+            <span class="icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24">
+                <rect x="4" y="4" width="16" height="16" rx="4"/>
+                <circle cx="8.6" cy="8.6" r="1.15" fill="currentColor" stroke="none"/>
+                <circle cx="15.4" cy="8.6" r="1.15" fill="currentColor" stroke="none"/>
+                <circle cx="12" cy="12" r="1.15" fill="currentColor" stroke="none"/>
+                <circle cx="8.6" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>
+                <circle cx="15.4" cy="15.4" r="1.15" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <div class="card-head">
+              <h3 class="card-name">미니게임</h3>
+              <p class="card-kind">미니앱 · 게임 · 취미</p>
+            </div>
+            <span class="card-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+            </span>
+          </div>
+          <p class="card-desc">메뉴 돌림판(요기요 인기 메뉴 · 냉장고 집밥 레시피), 사다리타기, 폭탄 돌리기, 주사위, 초땡, 라이어게임, 오목(AI 3난이도 · 2인), 레트로 아케이드 4종, 블랙잭, 워들(한국어 자모 · 영어 5글자).</p>
+          <ul class="card-tags">
+            <li>메뉴 돌림판</li><li>오목 AI</li><li>레트로 아케이드</li><li>블랙잭</li><li>워들</li>
+          </ul>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="foot-note">입력한 내용은 서버로 보내지 않고 이 브라우저(localStorage)에만 저장돼요.</p>
+    <p class="foot-meta">jaeyunhandsome · 2026.12.27 정리</p>
+  </footer>
 </div>
+
+<script>
+(function () {
+  var filters = Array.prototype.slice.call(document.querySelectorAll('.filter'));
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  var groups = Array.prototype.slice.call(document.querySelectorAll('.group'));
+  var status = document.getElementById('filterStatus');
+
+  function apply(filter) {
+    var i;
+    for (i = 0; i < filters.length; i++) {
+      var on = filters[i].getAttribute('data-filter') === filter;
+      filters[i].classList.toggle('active', on);
+      filters[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    for (i = 0; i < cards.length; i++) {
+      var tags = (cards[i].getAttribute('data-tags') || '').split(' ');
+      cards[i].hidden = !(filter === 'all' || tags.indexOf(filter) !== -1);
+    }
+    var shown = 0;
+    for (i = 0; i < groups.length; i++) {
+      var visible = groups[i].querySelectorAll('.card:not([hidden])').length;
+      groups[i].hidden = visible === 0;
+      var count = groups[i].querySelector('[data-count]');
+      if (count) count.textContent = String(visible);
+      shown += visible;
+    }
+    if (status) status.textContent = '앱 ' + shown + '개';
+  }
+
+  filters.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      apply(btn.getAttribute('data-filter'));
+    });
+  });
+
+  apply('all');
+})();
+</script>
 </body>
 </html>
